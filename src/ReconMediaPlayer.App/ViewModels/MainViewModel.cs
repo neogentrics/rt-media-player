@@ -218,6 +218,11 @@ public partial class MainViewModel : ObservableObject
         if (!_fillingTracks && value is not null) Engine.SubtitleTrack = value.Id;
     }
 
+    /// <summary>Decode video on the graphics card. Off unless the person turns it on.</summary>
+    [ObservableProperty] private bool _hardwareDecoding;
+
+    partial void OnHardwareDecodingChanged(bool value) => Engine.HardwareDecoding = value;
+
     partial void OnSubtitleSizeIndexChanged(int value) => ApplySubtitleStyle();
 
     partial void OnSubtitleColourIndexChanged(int value) => ApplySubtitleStyle();
@@ -236,6 +241,7 @@ public partial class MainViewModel : ObservableObject
         settings.Shuffle = Shuffle;
         settings.Repeat = RepeatIndex;
         settings.ShowQueue = ShowQueue;
+        settings.HardwareDecoding = HardwareDecoding;
         settings.SubtitleSize = SubtitleSizeIndex;
         settings.SubtitleColour = SubtitleColourIndex;
         settings.CheckUpdates = CheckUpdates;
@@ -262,6 +268,7 @@ public partial class MainViewModel : ObservableObject
         RepeatIndex = Math.Clamp(settings.Repeat, 0, RepeatChoices.Count - 1);
         ShowQueue = settings.ShowQueue;
         LayoutIndex = Enum.TryParse<PlayerLayout>(settings.Layout, out var layout) && Enum.IsDefined(layout) ? (int)layout : 0;
+        HardwareDecoding = settings.HardwareDecoding;
         SubtitleSizeIndex = Math.Clamp(settings.SubtitleSize, 0, SubtitleSizes.Count - 1);
         SubtitleColourIndex = Math.Clamp(settings.SubtitleColour, 0, SubtitleColours.Count - 1);
         Shuffle = settings.Shuffle;

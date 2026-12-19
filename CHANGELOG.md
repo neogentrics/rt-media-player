@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Hardware video decoding**, a switch in Settings (Video), the Tools menu and the command list. It is off until you turn it on: with it on, large videos take less of the processor, but on some computers the subtitles may not show. Turn it off again if a video stutters, shows no picture or no subtitles.
+
 ## [0.1.0-alpha.5] - unreleased
 
 ### Changed
