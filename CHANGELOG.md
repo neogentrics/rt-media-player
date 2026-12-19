@@ -6,9 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **Spanish, French and German.** Settings, Language picks one, or Automatic follows the computer; the words change at once. Every word the player shows is in one table (`words.tsv`), and the tests fail if a phrase lacks a language, a blank, or a menu key. The Help Center guides are still English only.
+- **Access checks.** A test makes sure every button, slider, list and box has a name a screen reader can say, that Tab reaches them all, and that every word on screen is in the table. Contrast is now checked for the page's own words, a chosen row and the accent in every theme and look, and High Contrast is held to 7:1.
 - **Help Center** (`F1`): a home page and nine searchable guides, with buttons that jump to the setting a guide explains. **Tutorial**: a hands-on tour with a practice sound, offered on the first start (and to anyone updating from an alpha), which can be skipped, picked up again and replayed from Help. **About**: the version, links to the website, the release notes, the issue forms and the source, the details to copy into a report, and the licence and notices. The Help menu is now in the same order as the other Recon apps.
 - **Open a web address** (File menu, `Ctrl+L`): paste a link to a video, a sound or a radio stream and it plays. Only web addresses starting with http or https are played, and only when you ask: a playlist that names one still isn't opened, and nothing is fetched in the background.
 - **Hardware video decoding**, a switch in Settings (Video), the Tools menu and the command list. It is off until you turn it on: with it on, large videos take less of the processor, but on some computers the subtitles may not show. Turn it off again if a video stutters, shows no picture or no subtitles.
+
+### Changed
+- The quieter words in the playlist (numbers, artists, times) are smaller instead of faded, so they stay readable in every theme and look.
 
 ## [0.1.0-alpha.5] - unreleased
 

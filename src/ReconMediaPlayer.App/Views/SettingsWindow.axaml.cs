@@ -10,6 +10,7 @@ public partial class SettingsWindow : Window
 
     public SettingsWindow(MainViewModel model, Action restartToUpdate) : this()
     {
+        Localizer.Follow(this);
         DataContext = model;
         CheckNowButton.Click += async (_, _) => await model.LookForUpdate(asked: true);
         RestartNowButton.Click += (_, _) => restartToUpdate();

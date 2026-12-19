@@ -23,6 +23,10 @@
     </Window.Styles>
 
     <StackPanel Margin="20,6,20,18" Spacing="8">
+        <TextBlock Classes="heading" Text="Language"/>
+        <ComboBox AutomationProperties.Name="Language" ItemsSource="{Binding LanguageChoices}" SelectedIndex="{Binding LanguageIndex}"/>
+        <TextBlock Text="The guides in the Help Center are in English." FontSize="12" Opacity="0.8"/>
+
         <TextBlock Classes="heading" Text="Appearance"/>
         <Grid ColumnDefinitions="90,*">
             <TextBlock Classes="label" Text="Layout"/>

@@ -2,6 +2,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ReconMediaPlayer.Core.Language;
 using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Queue;
 using ReconMediaPlayer.Core.Session;
@@ -10,11 +11,18 @@ using ReconMediaPlayer.Core.Theming;
 namespace ReconMediaPlayer.App.ViewModels;
 
 /// <param name="Id">What is saved: a theme's id, or "auto".</param>
-public sealed record ThemeChoice(string Id, string Label);
+public sealed partial class ThemeChoice(string id, string label) : ObservableObject
+{
+    public string Id { get; } = id;
+
+    /// <summary>What the picker shows. Only Auto's is words: the others are the themes' own names.</summary>
+    [ObservableProperty] private string _label = label;
+}
 
 public partial class MainViewModel : ObservableObject
 {
-    private const string Nothing = "Open a file or a folder, or drop one here";
+    private const string NothingKey = "Open a file or a folder, or drop one here";
+    private static string Nothing => Words.T(NothingKey);
 
     private QueueItem? _shown; // the entry the title and cover are about
     private QueueItem? _resume; // where the last run stopped, until something is played
@@ -35,7 +43,7 @@ public partial class MainViewModel : ObservableObject
         Engine = engine;
         ThemeChoices =
         [
-            new ThemeChoice("auto", "Auto (follow the system)"),
+            new ThemeChoice("auto", Words.T("Auto (follow the system)")),
             .. ReconThemes.All.Select(t => new ThemeChoice(t.Id, t.Label))
         ];
         _selectedTheme = ThemeChoices[0];
@@ -52,17 +60,19 @@ public partial class MainViewModel : ObservableObject
 
     public IReadOnlyList<string> LookChoices { get; } = Enum.GetValues<Look>().Select(look => look.Label()).ToList();
 
-    public IReadOnlyList<string> LayoutChoices { get; } = Enum.GetNames<PlayerLayout>();
+    [ObservableProperty] private IReadOnlyList<string> _layoutChoices = Enum.GetNames<PlayerLayout>().Select(Words.T).ToList();
 
     [ObservableProperty] private int _layoutIndex;
 
     public IReadOnlyList<double> Speeds { get; } = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 
-    public IReadOnlyList<string> RepeatChoices { get; } = ["Repeat off", "Repeat all", "Repeat one"];
+    [ObservableProperty] private IReadOnlyList<string> _repeatChoices = Said("Repeat off", "Repeat all", "Repeat one");
 
-    public IReadOnlyList<string> SubtitleSizes { get; } = ["Small", "Normal", "Large", "Very large"];
+    [ObservableProperty] private IReadOnlyList<string> _subtitleSizes = Said("Small", "Normal", "Large", "Very large");
 
-    public IReadOnlyList<string> SubtitleColours { get; } = ["White", "Yellow", "Cyan", "Green"];
+    [ObservableProperty] private IReadOnlyList<string> _subtitleColours = Said("White", "Yellow", "Cyan", "Green");
+
+    private static List<string> Said(params string[] english) => english.Select(Words.T).ToList();
 
     private static readonly int[] Scales = [75, 100, 150, 200];
     private static readonly int[] Colours = [0xFFFFFF, 0xFFFF00, 0x00FFFF, 0x00FF00];
@@ -149,7 +159,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (!WebAddress.TryParse(AddressText, out var address, out var why))
         {
-            AddressProblem = why;
+            AddressProblem = Words.T(why);
             return;
         }
         ShowAddress = false;
@@ -192,7 +202,7 @@ public partial class MainViewModel : ObservableObject
     {
         _asking.AddRange(added.Where(i => i.Computer is not null));
         var computers = _asking.Select(i => i.Computer!).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        Question = computers.Count == 0 ? "" : $"This playlist uses files on {string.Join(", ", computers)}. Open them?";
+        Question = computers.Count == 0 ? "" : Words.F("This playlist uses files on {0}. Open them?", string.Join(", ", computers));
     }
 
     private void Wait()
@@ -226,7 +236,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (Engine.State is not (PlayerState.Playing or PlayerState.Paused or PlayerState.Opening))
         {
-            Message = "Play a video first, then add its subtitles.";
+            Message = Words.T("Play a video first, then add its subtitles.");
             return;
         }
         foreach (var path in paths) Engine.AddSubtitleFile(path);
@@ -240,7 +250,7 @@ public partial class MainViewModel : ObservableObject
         SelectedSound = SoundTracks.FirstOrDefault(t => t.Id == Engine.SoundTrack);
         SubtitleTracks = Engine.SubtitleTracks.Count == 0
             ? []
-            : [new TrackInfo(-1, "Off"), .. Engine.SubtitleTracks];
+            : [new TrackInfo(-1, Words.T("Off")), .. Engine.SubtitleTracks];
         SelectedSubtitle = SubtitleTracks.FirstOrDefault(t => t.Id == Engine.SubtitleTrack);
         _fillingTracks = false;
     }
@@ -279,6 +289,7 @@ public partial class MainViewModel : ObservableObject
         settings.Repeat = RepeatIndex;
         settings.ShowQueue = ShowQueue;
         settings.HardwareDecoding = HardwareDecoding;
+        settings.Language = LanguageSetting;
         settings.SubtitleSize = SubtitleSizeIndex;
         settings.SubtitleColour = SubtitleColourIndex;
         settings.CheckUpdates = CheckUpdates;
@@ -306,6 +317,8 @@ public partial class MainViewModel : ObservableObject
         ShowQueue = settings.ShowQueue;
         LayoutIndex = Enum.TryParse<PlayerLayout>(settings.Layout, out var layout) && Enum.IsDefined(layout) ? (int)layout : 0;
         HardwareDecoding = settings.HardwareDecoding;
+        LanguageSetting = settings.Language is Words.Auto || Words.Languages.Any(l => l.Code == settings.Language) ? settings.Language : Words.Auto;
+        OnLanguageSettingChanged(LanguageSetting); // also when it is "auto" and was before: the computer's language still has to be taken
         SubtitleSizeIndex = Math.Clamp(settings.SubtitleSize, 0, SubtitleSizes.Count - 1);
         SubtitleColourIndex = Math.Clamp(settings.SubtitleColour, 0, SubtitleColours.Count - 1);
         Shuffle = settings.Shuffle;
@@ -368,7 +381,7 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Message = $"Couldn't save the playlist: {e.Message}";
+            Message = Words.F("Couldn't save the playlist: {0}", e.Message);
         }
     }
 
@@ -461,9 +474,9 @@ public partial class MainViewModel : ObservableObject
         _over = true;
         MoveOn(item.Problem switch
         {
-            QueueProblem.WebAddress => $"{item.Title} is a web address in a playlist, which isn't opened. To play it, use File, Open web address.",
-            QueueProblem.OtherComputer => $"{item.Title} is on another computer, so it wasn't opened.",
-            _ => $"{item.Title} is a playlist inside a playlist, which isn't played."
+            QueueProblem.WebAddress => Words.F("{0} is a web address in a playlist, which isn't opened. To play it, use File, Open web address.", item.Title),
+            QueueProblem.OtherComputer => Words.F("{0} is on another computer, so it wasn't opened.", item.Title),
+            _ => Words.F("{0} is a playlist inside a playlist, which isn't played.", item.Title)
         });
     }
 
@@ -520,7 +533,7 @@ public partial class MainViewModel : ObservableObject
                 break;
             case PlayerState.Ended or PlayerState.Failed when !_over:
                 _over = true;
-                MoveOn($"Can't play {(WebAddress.Is(Engine.Path) ? _shown?.Title : Path.GetFileName(Engine.Path))}.");
+                MoveOn(Words.F("Can't play {0}.", WebAddress.Is(Engine.Path) ? _shown?.Title : Path.GetFileName(Engine.Path)));
                 break;
             case PlayerState.Stopped:
                 HasPicture = false;
@@ -554,8 +567,8 @@ public partial class MainViewModel : ObservableObject
     }
 
     private static string WhyNothing(QueueSource source) => source.Unreadable.Count > 0
-        ? $"Couldn't read {Path.GetFileName(source.Unreadable[0])}."
-        : "Nothing there that can be played.";
+        ? Words.F("Couldn't read {0}.", Path.GetFileName(source.Unreadable[0]))
+        : Words.T("Nothing there that can be played.");
 
     internal static string Clock(TimeSpan time) =>
         time.TotalHours >= 1 ? time.ToString(@"h\:mm\:ss") : time.ToString(@"m\:ss");

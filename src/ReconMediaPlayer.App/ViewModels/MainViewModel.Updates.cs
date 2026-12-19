@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ReconMediaPlayer.App.Updates;
+using ReconMediaPlayer.Core.Language;
 
 namespace ReconMediaPlayer.App.ViewModels;
 
@@ -14,10 +15,10 @@ public partial class MainViewModel
     public IUpdater? Updater { get; set; }
 
     public string VersionText => Updater?.Version is { } version
-        ? Updater.Portable ? $"Version {version}, portable copy"
-          : Updater.ByHand ? $"Version {version}. New versions are downloaded by hand."
-          : $"Version {version}"
-        : "This copy doesn't update itself.";
+        ? Updater.Portable ? Words.F("Version {0}, portable copy", version)
+          : Updater.ByHand ? Words.F("Version {0}. New versions are downloaded by hand.", version)
+          : Words.F("Version {0}", version)
+        : Words.T("This copy doesn't update itself.");
 
     [ObservableProperty] private bool _checkUpdates = true;
     [ObservableProperty]
@@ -28,18 +29,18 @@ public partial class MainViewModel
 
     private bool ByHand => Updater?.ByHand == true;
 
-    public string ReadyText => ByHand ? $"Version {ReadyVersion} is out." : $"Version {ReadyVersion} is ready to install.";
+    public string ReadyText => ByHand ? Words.F("Version {0} is out.", ReadyVersion) : Words.F("Version {0} is ready to install.", ReadyVersion);
 
-    public string RestartText => ByHand ? $"Get version {ReadyVersion}" : $"Restart to update ({ReadyVersion})";
+    public string RestartText => ByHand ? Words.F("Get version {0}", ReadyVersion) : Words.F("Restart to update ({0})", ReadyVersion);
 
-    public string UpdateAction => ByHand ? "Open the download page" : "Restart to update";
+    public string UpdateAction => ByHand ? Words.T("Open the download page") : Words.T("Restart to update");
 
     /// <param name="asked">The person chose "Check for updates", so say what came of it.</param>
     public async Task LookForUpdate(bool asked)
     {
         if (Updater?.Version is null)
         {
-            if (asked) Message = "This copy doesn't update itself.";
+            if (asked) Message = Words.T("This copy doesn't update itself.");
             return;
         }
         if (_looking) return;
@@ -50,12 +51,12 @@ public partial class MainViewModel
             if (asked) _later = null;
             ReadyVersion = ready;
             UpdateNotice();
-            if (asked && ready is null) Message = "You have the newest version.";
+            if (asked && ready is null) Message = Words.T("You have the newest version.");
         }
         catch (Exception)
         {
             // No connection, or nothing released yet. Only worth saying to someone who asked.
-            if (asked) Message = "Couldn't check for updates.";
+            if (asked) Message = Words.T("Couldn't check for updates.");
         }
         finally
         {

@@ -12,6 +12,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Using Include="ReconMediaPlayer.Core.Language" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../ReconMediaPlayer.Core/ReconMediaPlayer.Core.csproj" />
   </ItemGroup>
 
