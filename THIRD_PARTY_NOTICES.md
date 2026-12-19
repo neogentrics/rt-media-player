@@ -12,7 +12,7 @@ Nothing has been released yet. This is what the Windows installer holds. The lic
 | [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | How the app's code is organised | MIT | `communitytoolkit-mvvm.txt` |
 | [LibVLCSharp](https://github.com/videolan/libvlcsharp) | The .NET wrapper for the player engine | LGPL 2.1 or later | `LGPL-2.1.txt` |
 | [LibVLC](https://www.videolan.org/vlc/libvlc.html) 3.0.24, a trimmed set from `VideoLAN.LibVLC.Windows` | Playing sound and video | LGPL 2.1 or later | `LGPL-2.1.txt` |
-| The libraries inside that engine, listed in [the player engine](docs/player-engine.md) | Reading and decoding | LGPL, BSD, MIT, ISC, zlib, FreeType and IJG licences | `engine-libraries.txt`, `LGPL-2.1.txt` |
+| The libraries inside that engine, listed in [the player engine](docs/player-engine.md) | Reading and decoding, and the secure part of web addresses (GnuTLS, with Nettle and GMP under the LGPL 3) | LGPL, BSD, MIT, ISC, zlib, FreeType and IJG licences | `engine-libraries.txt`, `LGPL-2.1.txt`, `LGPL-3.0.txt` |
 | [TagLibSharp](https://github.com/mono/taglib-sharp) | Titles, artists, albums and covers | LGPL 2.1 | `LGPL-2.1.txt` |
 | [Velopack](https://velopack.io/) | The installer and updates | MIT | `velopack.txt` |
 | The Rust parts inside Velopack's installer and updater, and Microsoft's WebView2 loader | The installer and updates | MIT, Apache 2.0, BSD, ISC, zlib, Unicode and CDLA licences | `velopack-rust-parts.txt` |
