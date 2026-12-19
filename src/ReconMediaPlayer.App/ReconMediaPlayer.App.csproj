@@ -2,7 +2,8 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <!-- The program's file name. Windows remembers it, so it must not change. -->
-    <AssemblyName>ReconMediaPlayer</AssemblyName>
+    <AssemblyName>RTMediaPlayer</AssemblyName>
+    <Product>RT Media Player</Product>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>

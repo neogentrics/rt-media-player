@@ -3,7 +3,7 @@
         xmlns:vm="using:ReconMediaPlayer.App.ViewModels"
         x:Class="ReconMediaPlayer.App.Views.SettingsWindow"
         x:DataType="vm:MainViewModel"
-        Title="Settings - Recon Media Player"
+        Title="Settings - RT Media Player"
         Icon="/icon.ico"
         Width="420" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner">

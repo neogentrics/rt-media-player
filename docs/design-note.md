@@ -1,10 +1,10 @@
-# Design note: how Recon Media Player is built
+# Design note: how RT Media Player is built
 
 Written 1 December 2026 by the Dev Department, with the roadmap. For each main choice: the options, what each costs, and the pick with its reason. The owner accepted all the picks on 1 December 2026 ([decisions](decisions.md)); building starts only when he says so. Facts about licences came from the projects' own pages and are marked **check** where step zero or the first `THIRD_PARTY_NOTICES.md` must confirm them from the real package. This is not legal advice.
 
 ## The one thing that is different from the other apps
 
-Every other Recon Towers app is a web-style app (Electron). The shared themes (`recon-theme`) are CSS, and the shared code (`recon-core`) is JavaScript. Recon Media Player's skeleton is C# with Avalonia. That is a good fit for a media player, but it means the two shared repos can't be dropped in as they are. Both ways of dealing with that are below.
+Every other Recon Towers app is a web-style app (Electron). The shared themes (`recon-theme`) are CSS, and the shared code (`recon-core`) is JavaScript. RT Media Player's skeleton is C# with Avalonia. That is a good fit for a media player, but it means the two shared repos can't be dropped in as they are. Both ways of dealing with that are below.
 
 ## 1. What the app is written in
 

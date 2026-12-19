@@ -171,7 +171,7 @@ public partial class MainWindow : Window
         if (e.PropertyName == nameof(MainViewModel.ShowUpdateCard)) PlaceUpdateCard();
         if (e.PropertyName is nameof(MainViewModel.SelectedTheme) or nameof(MainViewModel.LookIndex) && _skin is not null)
             ApplyTheme();
-        if (e.PropertyName == nameof(MainViewModel.Title)) Title = $"{Model.Title} - Recon Media Player";
+        if (e.PropertyName == nameof(MainViewModel.Title)) Title = $"{Model.Title} - RT Media Player";
     }
 
     private async void OpenFiles(object? sender, RoutedEventArgs e) => OpenItems(await PickFiles("Open"));

@@ -1,4 +1,4 @@
-name: Build & Package Recon Media Player
+name: Build & Package RT Media Player
 
 on:
   push:
@@ -64,7 +64,7 @@ jobs:
     - name: Upload Build Artifacts
       uses: actions/upload-artifact@v7
       with:
-        name: ReconMediaPlayer-${{ matrix.os }}
+        name: RTMediaPlayer-${{ matrix.os }}
         path: publish/
 
     # The installer, proved by installing, updating and uninstalling it. Its version is below
@@ -80,7 +80,7 @@ jobs:
       if: runner.os == 'Windows'
       uses: actions/upload-artifact@v7
       with:
-        name: ReconMediaPlayer-Setup
+        name: RTMediaPlayer-Setup
         path: installer/
 
   # The Mac and Linux downloads, made as the release makes them and started once.
@@ -119,5 +119,5 @@ jobs:
 
     - uses: actions/upload-artifact@v7
       with:
-        name: ReconMediaPlayer-download-${{ matrix.os }}
+        name: RTMediaPlayer-download-${{ matrix.os }}
         path: download/

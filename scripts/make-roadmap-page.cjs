@@ -247,12 +247,12 @@ const script = `
 
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recon Media Player Roadmap</title>
+<title>RT Media Player Roadmap</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>${css}</style></head><body>
 <div class="bar"><div class="bar-in">
-  <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="var(--accent)"/><circle cx="12" cy="12" r="8" fill="var(--on-accent)"/><path d="M10 8.5l6 3.5-6 3.5z" fill="var(--accent)"/></svg>Recon Media Player roadmap</div>
+  <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="var(--accent)"/><circle cx="12" cy="12" r="8" fill="var(--on-accent)"/><path d="M10 8.5l6 3.5-6 3.5z" fill="var(--accent)"/></svg>RT Media Player roadmap</div>
   <nav aria-label="Sections"><a class="lead" href="#now">Now</a><a href="#coming">Coming up</a><a href="#later">Later</a><a href="#decisions">Decisions</a><a href="#questions">Your questions</a></nav>
 </div></div>
 <div class="wrap">
@@ -298,7 +298,7 @@ const html = `<!DOCTYPE html>
   <details class="more"><summary>${page.questions.length} answers</summary><div class="inside">${page.questions.map((item, at) => `<div class="answer"><span class="dot">${at + 1}</span><div><p><b>${item.q}</b> ${item.a}</p></div></div>`).join('\n')}</div></details>
 </section>
 <div class="key"><span><b class="chip s">Small</b> about a day</span><span><b class="chip m">Medium</b> a few days</span><span><b class="chip l">Large</b> a week or more</span><span><b class="chip safety">Safety gate</b> needs a legal or safety check</span></div>
-<footer>Recon Media Player · © 2026 Recon Towers. Updated ${today} from ROADMAP.md. Sizes are rough, and every release goes through the same automated tests on Windows, Mac and Linux.</footer>
+<footer>RT Media Player · © 2026 Recon Towers. Updated ${today} from ROADMAP.md. Sizes are rough, and every release goes through the same automated tests on Windows, Mac and Linux.</footer>
 </div>
 <script>${script}</script>
 </body></html>

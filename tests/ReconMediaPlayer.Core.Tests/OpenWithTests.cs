@@ -5,7 +5,7 @@ namespace ReconMediaPlayer.Core.Tests;
 
 public class OpenWithTests
 {
-    private const string Exe = @"C:\Apps\Recon Media Player\ReconMediaPlayer.exe";
+    private const string Exe = @"C:\Apps\RT Media Player\ReconMediaPlayer.exe";
 
     [Fact]
     public void ItOffersItselfAndTakesOverNothing()
@@ -49,6 +49,35 @@ public class OpenWithTests
                 Assert.Equal(["Other.Player"], offers.GetValueNames());
             Assert.Null(software.OpenSubKey(@"Classes\ReconMediaPlayer.Audio"));
             Assert.Null(software.OpenSubKey(@"Classes\Applications\ReconMediaPlayer.exe"));
+        }
+        finally
+        {
+            Registry.CurrentUser.DeleteSubKeyTree(name, throwOnMissingSubKey: false);
+        }
+    }
+
+    [Fact]
+    public void TwoInstallsShareTheNamesAndTheLastOneOpensFiles()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        const string other = @"C:\Apps\RT Media Player\RTMediaPlayer.exe";
+        var name = $@"Software\ReconMediaPlayerTest-{Guid.NewGuid():N}";
+        using var software = Registry.CurrentUser.CreateSubKey(name);
+        try
+        {
+            OpenWith.Register(software, Exe);
+            OpenWith.Register(software, other); // started last: opens files
+            using (var open = software.OpenSubKey(@"Classes\ReconMediaPlayer.Audio\shell\open\command")!)
+                Assert.Equal($"\"{other}\" \"%1\"", open.GetValue(""));
+
+            OpenWith.Unregister(software, Exe); // the one that is not in use goes: nothing shared is lost
+            Assert.Null(software.OpenSubKey(@"Classes\Applications\ReconMediaPlayer.exe"));
+            Assert.NotNull(software.OpenSubKey(@"Classes\Applications\RTMediaPlayer.exe"));
+            Assert.NotNull(software.OpenSubKey(@"Classes\ReconMediaPlayer.Audio"));
+
+            OpenWith.Unregister(software, other);
+            Assert.Null(software.OpenSubKey(@"Classes\ReconMediaPlayer.Audio"));
+            Assert.Null(software.OpenSubKey(@"Classes\Applications\RTMediaPlayer.exe"));
         }
         finally
         {

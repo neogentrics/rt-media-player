@@ -15,7 +15,9 @@ public sealed record RegistryEntry(string Key, string Name, string Value);
 /// </summary>
 public static class OpenWith
 {
-    private const string App = "Recon Media Player";
+    private const string App = "RT Media Player";
+    // What the app was called when it was registered by the first four alphas.
+    private const string OldApp = "Recon Media Player";
     private const string Capabilities = @"ReconTowers\ReconMediaPlayer\Capabilities";
 
     private static readonly (string Id, string Name)[] Kinds =
@@ -67,9 +69,17 @@ public static class OpenWith
         return entries;
     }
 
+    /// <summary>
+    /// The names below are the same for every install of the app: the old one (kept for people who
+    /// already had an alpha) and the new one register the same ones, so an update in place never
+    /// leaves a dead entry, and whichever started last is what opens files. Each also has its
+    /// own entry under Applications, named after its program file.
+    /// </summary>
     [SupportedOSPlatform("windows")]
     public static void Register(RegistryKey software, string exe)
     {
+        using (var registered = software.OpenSubKey("RegisteredApplications", writable: true))
+            registered?.DeleteValue(OldApp, throwOnMissingValue: false);
         foreach (var entry in Entries(exe))
         {
             using var key = software.CreateSubKey(entry.Key);
@@ -81,15 +91,21 @@ public static class OpenWith
     [SupportedOSPlatform("windows")]
     public static void Unregister(RegistryKey software, string exe)
     {
+        software.DeleteSubKeyTree($@"Classes\Applications\{FileName(exe)}", throwOnMissingSubKey: false);
+        // Another install of the app may be the one that opens files now. Leave that alone.
+        using (var open = software.OpenSubKey($@"Classes\{Kinds[0].Id}\shell\open\command"))
+            if (open?.GetValue("") is string command && command != $"\"{exe}\" \"%1\"") return;
         foreach (var type in Types)
         {
             using var key = software.OpenSubKey($@"Classes\{type}\OpenWithProgids", writable: true);
             key?.DeleteValue(KindOf(type), throwOnMissingValue: false);
         }
         using (var registered = software.OpenSubKey("RegisteredApplications", writable: true))
+        {
             registered?.DeleteValue(App, throwOnMissingValue: false);
+            registered?.DeleteValue(OldApp, throwOnMissingValue: false);
+        }
         foreach (var (id, _) in Kinds) software.DeleteSubKeyTree($@"Classes\{id}", throwOnMissingSubKey: false);
-        software.DeleteSubKeyTree($@"Classes\Applications\{FileName(exe)}", throwOnMissingSubKey: false);
         software.DeleteSubKeyTree(@"ReconTowers\ReconMediaPlayer", throwOnMissingSubKey: false);
     }
 

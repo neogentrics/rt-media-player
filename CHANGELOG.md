@@ -1,12 +1,23 @@
 # Changelog
 
-All notable changes to Recon Media Player are documented here.
+All notable changes to RT Media Player (called Recon Media Player until 0.1.0-alpha.4) are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
 ### Added
 - **Open a web address** (File menu, `Ctrl+L`): paste a link to a video, a sound or a radio stream and it plays. Only web addresses starting with http or https are played, and only when you ask: a playlist that names one still isn't opened, and nothing is fetched in the background.
+
+## [0.1.0-alpha.5] - unreleased
+
+### Changed
+- **The app is now RT Media Player**, in the RT Essentials family, and lives at github.com/neogentrics/rt-media-player. Every name a person sees says so: the window, the installer, the Start menu, Open With, the list of installed apps, and the file names of the downloads.
+- **Alphas you already have update in place and keep their folder** (`ReconTowers.ReconMediaPlayer`, the program file still `ReconMediaPlayer.exe`), and take the new name. **New downloads install to their own folder** (`ReconTowers.RTMediaPlayer`, `RTMediaPlayer.exe`). Both work side by side. The release makes two Windows packages from one build, and the installer test proves the update in place on Windows.
+- Open With keeps its registered names, so an update in place never leaves a dead entry; uninstalling one install leaves the other's alone.
+- The downloads for Mac and Linux are named `RTMediaPlayer-<version>-...`.
+- **The installed file** for the other apps is now `installed/rt-media-player.json`, with the id `rt-media-player`.
+- Updates are looked for at github.com/neogentrics/rt-media-player.
+- Settings and the queue stay where they were (the `ReconMediaPlayer` folder in the app data), so nothing is lost.
 
 ## [0.1.0-alpha.4] - 2026-12-15
 

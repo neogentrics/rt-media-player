@@ -9,23 +9,23 @@ public sealed class InstalledFileTests : IDisposable
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
-    private string Written => Path.Combine(_folder, "installed", "recon-media-player.json");
+    private string Written => Path.Combine(_folder, "installed", "rt-media-player.json");
 
     [Fact]
     public void ItSaysWhatTheOtherAppsExpect()
     {
-        InstalledFile.Write(_folder, "/opt/player/ReconMediaPlayer", "1.0.0");
-        InstalledFile.Write(_folder, "/opt/player/ReconMediaPlayer", "1.0.1"); // each start writes it again
+        InstalledFile.Write(_folder, "/opt/player/RTMediaPlayer", "1.0.0");
+        InstalledFile.Write(_folder, "/opt/player/RTMediaPlayer", "1.0.1"); // each start writes it again
 
         using var json = JsonDocument.Parse(File.ReadAllText(Written));
         var said = json.RootElement.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.ToString());
         Assert.Equal(
             new Dictionary<string, string>
             {
-                ["id"] = "recon-media-player",
-                ["name"] = "Recon Media Player",
+                ["id"] = "rt-media-player",
+                ["name"] = "RT Media Player",
                 ["version"] = "1.0.1",
-                ["launch"] = "/opt/player/ReconMediaPlayer",
+                ["launch"] = "/opt/player/RTMediaPlayer",
                 ["protocol"] = "1"
             },
             said);
@@ -35,7 +35,7 @@ public sealed class InstalledFileTests : IDisposable
     [Fact]
     public void UninstallingTakesOnlyOurFileAway()
     {
-        InstalledFile.Write(_folder, "/opt/player/ReconMediaPlayer", "1.0.0");
+        InstalledFile.Write(_folder, "/opt/player/RTMediaPlayer", "1.0.0");
         var other = Path.Combine(_folder, "installed", "rt-markdown-reader.json");
         File.WriteAllText(other, "{}");
 
@@ -47,11 +47,11 @@ public sealed class InstalledFileTests : IDisposable
     }
 
     [Theory]
-    [InlineData("/opt/player/ReconMediaPlayer", null, null, "/opt/player/ReconMediaPlayer")]
-    [InlineData("/Applications/Recon Media Player.app/Contents/MacOS/ReconMediaPlayer", null, null, "/Applications/Recon Media Player.app")]
-    [InlineData("/tmp/.mount_x/usr/bin/ReconMediaPlayer", "/home/me/Player.AppImage", "/tmp/.mount_x", "/home/me/Player.AppImage")]
+    [InlineData("/opt/player/RTMediaPlayer", null, null, "/opt/player/RTMediaPlayer")]
+    [InlineData("/Applications/RT Media Player.app/Contents/MacOS/RTMediaPlayer", null, null, "/Applications/RT Media Player.app")]
+    [InlineData("/tmp/.mount_x/usr/bin/RTMediaPlayer", "/home/me/Player.AppImage", "/tmp/.mount_x", "/home/me/Player.AppImage")]
     // Started by another app that is an AppImage: its variables are not ours.
-    [InlineData("/opt/player/ReconMediaPlayer", "/home/me/Other.AppImage", "/tmp/.mount_y", "/opt/player/ReconMediaPlayer")]
+    [InlineData("/opt/player/RTMediaPlayer", "/home/me/Other.AppImage", "/tmp/.mount_y", "/opt/player/RTMediaPlayer")]
     [InlineData("/usr/bin/dotnet", null, null, null)]
     public void LaunchIsWhatAPersonWouldRun(string program, string? appImage, string? appDir, string? expected) =>
         Assert.Equal(expected, InstalledFile.Launch(program, appImage, appDir));

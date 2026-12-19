@@ -1,5 +1,5 @@
 ---
-title: Recon Media Player Roadmap
+title: RT Media Player Roadmap
 subtitle: A skinnable media player for the desktop
 author: Recon Towers Dev Department
 date: 2026-12-01
@@ -8,9 +8,9 @@ tags: [roadmap, planning]
 
 # Roadmap
 
-Recon Media Player plays your music, videos, audiobooks and discs, in a window that can look like anything. It is a Recon-branded extra app: it has no job in the RT apps' writing and publishing workflow, but it is the place to *listen* to what they make (an audiobook from RT Audio Studio, for one). Building started on 7 December 2026.
+RT Media Player plays your music, videos, audiobooks and discs, in a window that can look like anything. It is a Recon-branded extra app: it has no job in the RT apps' writing and publishing workflow, but it is the place to *listen* to what they make (an audiobook from RT Audio Studio, for one). Building started on 7 December 2026.
 
-This plan was written on 1 December 2026. The reasons for the main choices are in the [design note](docs/design-note.md), and the owner's answers are in [decisions](docs/decisions.md). Step zero is done and the [third alpha is out](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.3), with clearer buttons and the Crystal look. What step zero found is in the [design note](docs/design-note.md) and [the player engine](docs/player-engine.md).
+This plan was written on 1 December 2026. The reasons for the main choices are in the [design note](docs/design-note.md), and the owner's answers are in [decisions](docs/decisions.md). Step zero is done and the [third alpha is out](https://github.com/neogentrics/rt-media-player/releases/tag/v0.1.0-alpha.3), with clearer buttons and the Crystal look. What step zero found is in the [design note](docs/design-note.md) and [the player engine](docs/player-engine.md).
 
 > [!TIP]
 > This file is written in Markdown, so it looks best opened in RT Markdown Reader.
@@ -27,8 +27,8 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 |---|---|---|
 | [Step zero](#step-zero--prove-the-hard-parts) | Prove the hard parts | ✅ Done |
 | [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | ✅ Released 8 December 2026, since replaced by the second alpha |
-| [Second alpha](#second-alpha--0101-alpha2) | The new look: three layouts and a menu bar | ✅ [Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.2) 8 December 2026, a Windows test build |
-| [Next update](#next-update--010-alpha3) | Clearer buttons and the Crystal look | ✅ [Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.3) 9 December 2026, a Windows test build |
+| [Second alpha](#second-alpha--0101-alpha2) | The new look: three layouts and a menu bar | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v0.1.0-alpha.2) 8 December 2026, a Windows test build |
+| [Next update](#next-update--010-alpha3) | Clearer buttons and the Crystal look | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v0.1.0-alpha.3) 9 December 2026, a Windows test build |
 | [v1.0](#v10--play-it) | Play it: the alpha, finished on all three systems | Planned |
 | [v1.1](#v11--your-library) | Your library and playlists | Planned |
 | [v1.2](#v12--audiobooks) | Audiobooks: pick up where you stopped | Planned |
@@ -76,7 +76,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 
 ## Second alpha — `0.1.0-alpha.2`
 
-**[Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.2) on 8 December 2026**, as a Windows test build.
+**[Released](https://github.com/neogentrics/rt-media-player/releases/tag/v0.1.0-alpha.2) on 8 December 2026**, as a Windows test build.
 
 🙋 The owner tried the first alpha: it works, but looks like a box that plays music. This release is only about how it looks and where things are (decision 15).
 
@@ -91,7 +91,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 
 ## Next update — `0.1.0-alpha.3`
 
-🙋 The owner's rule of 8 December 2026: every app takes the shared themes `v0.5.0` in its very next update, and no release goes out without it. **[Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.3) on 9 December 2026**, as a Windows test build: the shared themes at `v0.5.0` with the clearer buttons and Crystal, the Library bottom bar lined up, and the song-length fix for silent variable-rate MP3s.
+🙋 The owner's rule of 8 December 2026: every app takes the shared themes `v0.5.0` in its very next update, and no release goes out without it. **[Released](https://github.com/neogentrics/rt-media-player/releases/tag/v0.1.0-alpha.3) on 9 December 2026**, as a Windows test build: the shared themes at `v0.5.0` with the clearer buttons and Crystal, the Library bottom bar lined up, and the song-length fix for silent variable-rate MP3s.
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -107,6 +107,21 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 
 What v1.0 still needs after it: a person trying the Mac and Linux builds, real installers for both (and VLC shipped inside them), Help Center and tutorial, Spanish, French and German, hardware video decoding with its switch, and Open a web address.
 
+## Fifth alpha — `0.1.0-alpha.5`
+
+18 December 2026: the app is renamed **RT Media Player**, in the RT Essentials family (with RT Calculator and RT Photos). Alphas you already have update in place and keep their folder; new downloads install to a new RT Media Player folder; both work. Settings and the queue stay where they were. Nothing else changes.
+
+## Follow-up — retire the old install folder
+
+After 1.0, as its own tested release. **Not part of 1.0.** Until then both folders work side by side, and an alpha is updated in place.
+
+- On an update inside the old folder, the app (old id) downloads the new-id package, then closes itself.
+- A helper (the new id's `Update.exe`) installs the new folder while the old one is closed. The old folder is left untouched until the new one has started once and reported OK.
+- Shortcuts (desktop, Start menu), file associations and the App Link installed file are re-pointed to the new folder. The person's data is shared and never moved.
+- If any step fails (install, first start, re-pointing), roll back: the old folder, shortcuts and associations stay as they were, and the app says so once. Only after a successful first start in the new folder is the old one removed, and only the old program folder, never the data.
+
+**Test:** update from the real previous alpha on a clean Windows runner; kill the helper at every step and prove the old install still starts after each failure.
+
 ## v1.0 — Play it
 
 The alpha, finished. Everything the suite promises of every app, on all three systems.
@@ -115,11 +130,11 @@ The alpha, finished. Everything the suite promises of every app, on all three sy
 |---|:-:|---|
 | Windows, Mac and Linux | L | Installers for all three, tested by the tests on all three. |
 | Updates on Mac and Linux | M | The alpha's updater on the other two systems. Where the app can't replace itself, the notice offers the download page. |
-| Help Center, tutorial and command palette | M | Same shape and wording as the other apps: *Help Center* (`F1`), *Tutorial*, *Check for Updates…*, *About Recon Media Player*. |
+| Help Center, tutorial and command palette | M | Same shape and wording as the other apps: *Help Center* (`F1`), *Tutorial*, *Check for Updates…*, *About RT Media Player*. |
 | Checked for access and languages | M | Every button has a name, every theme and look passes WCAG AA contrast, Windows high contrast works, everything works from the keyboard. Words live in tables, with Spanish, French and German as in the other apps. |
 | Hardware video decoding | M | On by default where the system supports it, with a switch to turn it off if a computer misbehaves. |
 | ✅ Open a web address | S | File, *Open web address* (`Ctrl+L`): paste a link (http or https) to a video, audio file or radio stream and play it. Only when the person does it: nothing is fetched in the background, and a playlist or a saved queue still never makes the app reach out by itself. Links with a name and password in them are refused. |
-| ✅ Installed file | S | Writes `installed/recon-media-player.json` in the App Link folder so the other apps can find it. App Link itself stays off until v1.7. |
+| ✅ Installed file | S | Writes `installed/rt-media-player.json` in the App Link folder so the other apps can find it. App Link itself stays off until v1.7. |
 | ✅ Crash-safe | S | If a file can't be played, damaged ones included, the app says which file and carries on with the next one. |
 
 **Test:** the alpha's tests on all three systems; install on a clean machine, update from the installed alpha to this one, with no reinstall and without losing the queue; a broken file in the middle of a queue is skipped with a message.
@@ -206,7 +221,7 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 |---|:-:|---|
 | App Link, off until turned on | M | The same rules as the other apps, written for this app in its own language. Nothing listens until the person turns it on. |
 | Apps panel and status icon | M | The same small icon and panel as every other app, with the same words. |
-| Open in Media Player | S | Other apps can hand it a file with no link, the way *Open With* works. RT Audio Studio can offer *Open in Recon Media Player* on its clips and finished audiobooks, so the owner can hear how they sound. The button shows only when Media Player is installed; if it isn't, the file opens in whatever the system normally uses. No app needs another. 🙋 Idea from 9 December, a plan only: nothing is built until the owner says, and not before 1.0. Known limit to fix first: opening several files at once starts one window per file. |
+| Open in Media Player | S | Other apps can hand it a file with no link, the way *Open With* works. RT Audio Studio can offer *Open in RT Media Player* on its clips and finished audiobooks, so the owner can hear how they sound. The button shows only when Media Player is installed; if it isn't, the file opens in whatever the system normally uses. No app needs another. 🙋 Idea from 9 December, a plan only: nothing is built until the owner says, and not before 1.0. Known limit to fix first: opening several files at once starts one window per file. |
 | Link all on first launch | S | When an app finds other installed Recon Towers apps it isn't linked to, it asks once: "Link all of them?" Yes opens each one in turn, and the person clicks Link in that app: one yes never links everything silently. Linked apps stay linked through updates (to be checked). 🙋 Idea from 9 December, a plan only, shared across the apps and built once in `recon-core` (it needs apps to find each other when closed). |
 | Subtitles from Audio Studio | S | If a transcript from RT Audio Studio is next to the audio, offer it as subtitles. Only if the file kind is one the player reads. |
 
