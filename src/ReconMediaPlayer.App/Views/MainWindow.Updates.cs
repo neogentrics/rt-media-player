@@ -1,5 +1,4 @@
 using Avalonia.Threading;
-using ReconMediaPlayer.Core.Windows;
 
 namespace ReconMediaPlayer.App.Views;
 
@@ -19,22 +18,12 @@ public partial class MainWindow
         Opened += (_, _) =>
         {
             if (Model.Updater?.Version is not null) _updates.Start();
-            if (_store is not null && OperatingSystem.IsWindows())
-                CheckOldInstall(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
         };
         Closed += (_, _) =>
         {
             _updates.Stop();
             if (Model.ReadyVersion is not null) Model.Updater?.InstallAfterExit();
         };
-    }
-
-    // Once only: the rename made a new install, so an old alpha can still be on the computer.
-    public void CheckOldInstall(string localAppData)
-    {
-        if (_settings.OldInstallNoticeShown || !OldInstall.Remains(localAppData)) return;
-        _settings.OldInstallNoticeShown = true;
-        Model.Message = OldInstall.Notice;
     }
 
     public void RestartToUpdate()

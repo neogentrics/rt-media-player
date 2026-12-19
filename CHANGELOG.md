@@ -9,8 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - **The app is now RT Media Player**, in the RT Essentials family, and lives at github.com/neogentrics/rt-media-player. Every name a person sees says so: the window, the installer, the Start menu, Open With, the list of installed apps, and the file names of the downloads.
-- **A new installer identity** (`ReconTowers.RTMediaPlayer`, with its own install folder). It installs fresh and **never as an update of the old alphas**, which cannot update to it. Uninstall the old one from Windows' list of installed apps. The app says so once on its first start if the old install folder is still there.
-- The program file is now `RTMediaPlayer` (`RTMediaPlayer.exe` on Windows). The downloads for Mac and Linux are named `RTMediaPlayer-<version>-...`.
+- **Alphas you already have update in place and keep their folder** (`ReconTowers.ReconMediaPlayer`, the program file still `ReconMediaPlayer.exe`), and take the new name. **New downloads install to their own folder** (`ReconTowers.RTMediaPlayer`, `RTMediaPlayer.exe`). Both work side by side. The release makes two Windows packages from one build, and the installer test proves the update in place on Windows.
+- Open With keeps its registered names, so an update in place never leaves a dead entry; uninstalling one install leaves the other's alone.
+- The downloads for Mac and Linux are named `RTMediaPlayer-<version>-...`.
 - **The installed file** for the other apps is now `installed/rt-media-player.json`, with the id `rt-media-player`.
 - Updates are looked for at github.com/neogentrics/rt-media-player.
 - Settings and the queue stay where they were (the `ReconMediaPlayer` folder in the app data), so nothing is lost.

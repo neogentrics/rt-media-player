@@ -20,8 +20,6 @@ public sealed class Settings
     public int SubtitleSize { get; set; } = 1;
     public int SubtitleColour { get; set; }
     public bool CheckUpdates { get; set; } = true;
-    // The one-time "old Recon Media Player is still installed" notice (the rename in 0.1.0-alpha.5).
-    public bool OldInstallNoticeShown { get; set; }
     public string Theme { get; set; } = "auto";
     public string Look { get; set; } = "Solid";
     public string Layout { get; set; } = "Library";

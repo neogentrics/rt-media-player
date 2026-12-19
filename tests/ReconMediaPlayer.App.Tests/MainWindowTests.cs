@@ -44,27 +44,6 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void TheOldInstallIsSaidOnceAndOnlyWhenItIsThere()
-    {
-        var localAppData = Path.Combine(_folder, "local");
-        Directory.CreateDirectory(localAppData);
-
-        var first = OpenRemembering();
-        first.CheckOldInstall(localAppData);
-        Assert.Equal("", first.Model.Message); // no old folder, nothing to say
-
-        Directory.CreateDirectory(Path.Combine(localAppData, "ReconTowers.ReconMediaPlayer"));
-        first.CheckOldInstall(localAppData);
-        Assert.Contains("old Recon Media Player is still installed", first.Model.Message);
-        first.Close(); // keeps the settings
-
-        var second = OpenRemembering();
-        second.CheckOldInstall(localAppData);
-        Assert.Equal("", second.Model.Message); // said once already
-        second.Close();
-    }
-
-    [AvaloniaFact]
     public async Task ReopeningLandsAtTheSameSecondAndWaitsForPlay()
     {
         MediaFactory.WriteWav(Path.Combine(_folder, "one.wav"), seconds: 3);

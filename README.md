@@ -27,9 +27,15 @@ it is a good place to *listen* to what they make, such as an audiobook from RT A
 > queue, subtitles, covers and names, the shared themes, and a Windows installer that updates itself. The rest of the
 > [plan](ROADMAP.md) is still to come, and nothing here is a promise of a date.
 >
-> **Renamed.** This app used to be called Recon Media Player. It is now **RT Media Player**, in the RT Essentials family. The new
-> installer is a separate app, so **the old alphas (0.1.0-alpha.4 and before) cannot update to it**. Install it fresh, then
-> uninstall the old one from Windows' list of installed apps. Your queue and settings stay, because the settings folder keeps its old name.
+> **Renamed.** This app used to be called Recon Media Player. It is now **RT Media Player**, in the RT Essentials family.
+> If you already have an alpha, it updates itself in place and keeps its folder. New downloads install to the RT Media Player folder.
+> Both work. Your queue and settings are shared, and nothing is lost.
+>
+> | Where it lives on Windows | |
+> |---|---|
+> | New downloads | `%LocalAppData%\ReconTowers.RTMediaPlayer` |
+> | An alpha you already had (updated in place) | `%LocalAppData%\ReconTowers.ReconMediaPlayer` |
+> | Queue and settings, for both | `%AppData%\ReconMediaPlayer` |
 
 ### What it looks like
 

@@ -109,7 +109,18 @@ What v1.0 still needs after it: a person trying the Mac and Linux builds, real i
 
 ## Fifth alpha — `0.1.0-alpha.5`
 
-18 December 2026: the app is renamed **RT Media Player**, in the RT Essentials family (with RT Calculator and RT Photos). It has a new installer identity, so it installs fresh: the old alphas can't update to it. Settings and the queue stay where they were. Nothing else changes.
+18 December 2026: the app is renamed **RT Media Player**, in the RT Essentials family (with RT Calculator and RT Photos). Alphas you already have update in place and keep their folder; new downloads install to a new RT Media Player folder; both work. Settings and the queue stay where they were. Nothing else changes.
+
+## Follow-up — retire the old install folder
+
+After 1.0, as its own tested release. **Not part of 1.0.** Until then both folders work side by side, and an alpha is updated in place.
+
+- On an update inside the old folder, the app (old id) downloads the new-id package, then closes itself.
+- A helper (the new id's `Update.exe`) installs the new folder while the old one is closed. The old folder is left untouched until the new one has started once and reported OK.
+- Shortcuts (desktop, Start menu), file associations and the App Link installed file are re-pointed to the new folder. The person's data is shared and never moved.
+- If any step fails (install, first start, re-pointing), roll back: the old folder, shortcuts and associations stay as they were, and the app says so once. Only after a successful first start in the new folder is the old one removed, and only the old program folder, never the data.
+
+**Test:** update from the real previous alpha on a clean Windows runner; kill the helper at every step and prove the old install still starts after each failure.
 
 ## v1.0 — Play it
 
