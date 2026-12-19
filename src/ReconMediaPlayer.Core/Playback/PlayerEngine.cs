@@ -33,6 +33,7 @@ public sealed class PlayerEngine : IDisposable
     private double _speed = 1.0;
     private SubtitleStyle _style = new();
     private SubtitleStyle _builtStyle = new();
+    private bool _hardware, _builtHardware;
     private readonly List<string> _addedSubtitles = [];
     private int? _soundChoice;
     private int? _subtitleChoice;
@@ -55,13 +56,18 @@ public sealed class PlayerEngine : IDisposable
         Build();
     }
 
+    private bool NeedsRebuild => _style != _builtStyle || _hardware != _builtHardware;
+
     private void Build()
     {
         _builtStyle = _style;
-        // No hardware video decoding: the engine can't draw subtitles on its pictures (seen on a
-        // Mac). The Mac's decoder has a switch of its own, which other systems don't know.
-        string[] software = OperatingSystem.IsMacOS()
-            ? ["--avcodec-hw=none", "--no-videotoolbox"]
+        _builtHardware = _hardware;
+        // Hardware video decoding is the person's choice and off until chosen: the engine couldn't
+        // draw subtitles on its pictures with it on (seen on a Mac). The Mac's decoder has a
+        // switch of its own, which other systems don't know. With it on, the engine uses what the
+        // system has and falls back to software for what the system can't do.
+        string[] software = _hardware ? []
+            : OperatingSystem.IsMacOS() ? ["--avcodec-hw=none", "--no-videotoolbox"]
             : ["--avcodec-hw=none"];
         // We choose the subtitle files ourselves. Their size and colour are only read when the
         // engine starts, so changing them means building it again.
@@ -239,12 +245,28 @@ public sealed class PlayerEngine : IDisposable
         }
     }
 
+    /// <summary>
+    /// Decode video on the graphics card where the system can. Off unless chosen. Like the
+    /// subtitle style it is read when the engine starts, so it takes effect at once while playing
+    /// (from the same place) and otherwise when play next starts.
+    /// </summary>
+    public bool HardwareDecoding
+    {
+        get => _hardware;
+        set
+        {
+            if (_disposed || value == _hardware) return;
+            _hardware = value;
+            if (State is PlayerState.Playing or PlayerState.Opening) Start(Position);
+        }
+    }
+
     public void Play()
     {
         if (_disposed) return;
         if (State == PlayerState.Paused)
         {
-            if (_style == _builtStyle) _player.SetPause(false);
+            if (!NeedsRebuild) _player.SetPause(false);
             else Start(Position);
         }
         else if (State is not (PlayerState.Playing or PlayerState.Opening) && Path is not null) Start(TimeSpan.Zero);
@@ -295,7 +317,7 @@ public sealed class PlayerEngine : IDisposable
         lock (_shutdown)
         {
             _starts++;
-            if (_style != _builtStyle)
+            if (NeedsRebuild)
             {
                 Release();
                 Build();

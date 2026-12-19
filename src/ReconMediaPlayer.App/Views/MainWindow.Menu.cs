@@ -39,6 +39,8 @@ public partial class MainWindow
         ]);
         Fill(ToolsMenu, () =>
         [
+            Tick("_Hardware video decoding", Model.HardwareDecoding, () => Model.HardwareDecoding = !Model.HardwareDecoding,
+                "Hardware video decoding on or off"),
             Run("All _commands…", "Show all commands"),
             Run("_Settings…", "Settings")
         ]);

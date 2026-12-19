@@ -132,8 +132,8 @@ The alpha, finished. Everything the suite promises of every app, on all three sy
 | Updates on Mac and Linux | M | The alpha's updater on the other two systems. Where the app can't replace itself, the notice offers the download page. |
 | Help Center, tutorial and command palette | M | Same shape and wording as the other apps: *Help Center* (`F1`), *Tutorial*, *Check for Updates…*, *About RT Media Player*. |
 | Checked for access and languages | M | Every button has a name, every theme and look passes WCAG AA contrast, Windows high contrast works, everything works from the keyboard. Words live in tables, with Spanish, French and German as in the other apps. |
-| Hardware video decoding | M | On by default where the system supports it, with a switch to turn it off if a computer misbehaves. |
 | ✅ Open a web address | S | File, *Open web address* (`Ctrl+L`): paste a link (http or https) to a video, audio file or radio stream and play it. Only when the person does it: nothing is fetched in the background, and a playlist or a saved queue still never makes the app reach out by itself. Links with a name and password in them are refused. |
+| ✅ Hardware video decoding (switch) | M | A switch in Settings, Tools and the command list. Built and tested for not breaking playback, but **off by default** until it has been tried on real hardware: with it on, the engine could not draw subtitles on a Mac. Turning it on by default needs that try on Windows (subtitles, a 4K file). |
 | ✅ Installed file | S | Writes `installed/rt-media-player.json` in the App Link folder so the other apps can find it. App Link itself stays off until v1.7. |
 | ✅ Crash-safe | S | If a file can't be played, damaged ones included, the app says which file and carries on with the next one. |
 

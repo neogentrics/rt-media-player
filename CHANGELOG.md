@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - **Open a web address** (File menu, `Ctrl+L`): paste a link to a video, a sound or a radio stream and it plays. Only web addresses starting with http or https are played, and only when you ask: a playlist that names one still isn't opened, and nothing is fetched in the background.
+- **Hardware video decoding**, a switch in Settings (Video), the Tools menu and the command list. It is off until you turn it on: with it on, large videos take less of the processor, but on some computers the subtitles may not show. Turn it off again if a video stutters, shows no picture or no subtitles.
 
 ## [0.1.0-alpha.5] - unreleased
 
