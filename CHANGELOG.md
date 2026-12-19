@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- **Open a web address** (File menu, `Ctrl+L`): paste a link to a video, a sound or a radio stream and it plays. Only web addresses starting with http or https are played, and only when you ask: a playlist that names one still isn't opened, and nothing is fetched in the background.
+- **Open a web address** (File menu, `Ctrl+L`): paste a link to a video, a sound or a radio stream and it plays. Only web addresses starting with http or https are played, and only when you ask: a playlist that names one still isn't opened, and nothing is fetched in the background. On Windows the engine now carries the web readers (HTTP, HTTPS and GnuTLS, all LGPL), which the first build of this had left out.
 
 ## [0.1.0-alpha.5] - unreleased
 

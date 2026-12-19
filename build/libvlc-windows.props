@@ -19,6 +19,8 @@
     <VlcWindowsX64IncludeFiles Include="libvlc.dll;libvlccore.dll" />
 
     <VlcWindowsX64IncludeFiles Include="plugins\access\libfilesystem_plugin.dll;plugins\access\libattachment_plugin.dll;plugins\access\libidummy_plugin.dll;plugins\access\libimem_plugin.dll;plugins\access\libaccess_imem_plugin.dll;plugins\access\libaccess_concat_plugin.dll" />
+    <!-- Open a web address (http and https): the readers, and GnuTLS for https. All say LGPL 2.1 or later; see docs/player-engine.md. -->
+    <VlcWindowsX64IncludeFiles Include="plugins\access\libhttp_plugin.dll;plugins\access\libhttps_plugin.dll;plugins\misc\libgnutls_plugin.dll" />
 
     <VlcWindowsX64IncludeFiles Include="plugins\audio_filter\%2A.dll;plugins\audio_mixer\%2A.dll;plugins\audio_output\%2A.dll" />
     <VlcWindowsX64IncludeFiles Include="plugins\codec\%2A.dll;plugins\demux\%2A.dll;plugins\packetizer\%2A.dll" />
