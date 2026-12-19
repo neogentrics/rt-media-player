@@ -15,6 +15,7 @@ public partial class MainWindow
         [
             Run("_Open file…", "Open file"),
             Run("Open _folder…", "Open folder"),
+            Run("Open _web address…", "Open web address"),
             new Separator(),
             Run("_Add files to the playlist…", "Add files to the playlist"),
             Run("Add a folder to the playlist…", "Add a folder to the playlist"),
