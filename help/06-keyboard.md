@@ -1,0 +1,25 @@
+# 6. Every key
+
+Press Ctrl+K and type a few letters to find any command by name. The keys:
+
+## Playing
+
+- Space: play or pause. S: stop. N: next. P: previous.
+- Left and Right: skip 5 seconds. Ctrl with them: 30 seconds.
+- Up and Down: volume. M: mute.
+- ] and [: faster and slower. Backspace: normal speed.
+- H: shuffle. R: repeat.
+
+## Files
+
+- Ctrl+O: open files. Ctrl+Shift+O: open a folder. Ctrl+L: open a web address. Ctrl+S: save the playlist.
+- Q: show or hide the playlist. Delete: remove the selected entries.
+
+## Video
+
+- F: full screen. V: subtitles on or off. Shift+V: next subtitle track. B: next sound track.
+
+## The rest
+
+- Ctrl+K: all commands. Ctrl+, : Settings. F1: this Help Center.
+[[button: Show all commands | commands]]

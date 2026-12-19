@@ -52,6 +52,26 @@ public sealed class PlayerEngineTests : IDisposable
     }
 
     [Fact]
+    public void HardwareDecodingIsOffUntilChosen() => Assert.False(_engine.HardwareDecoding);
+
+    [Fact]
+    public async Task VideoStillPlaysWithHardwareDecodingOnAndSwitchesWhilePlaying()
+    {
+        // No graphics card here, so the engine falls back to software: this proves the switch
+        // does not break playing, not that a card is used.
+        _engine.HardwareDecoding = true;
+        _engine.Open(Make("clip.avi", seconds: 10));
+        await Until(() => Colour() == "red");
+        _engine.Seek(TimeSpan.FromSeconds(4.2));
+        await Until(() => Colour() == "green");
+
+        _engine.HardwareDecoding = false; // while playing: carries on from the same place
+        await Until(() => _engine.State == PlayerState.Playing && _engine.Position > TimeSpan.FromSeconds(4));
+        await Until(() => Colour() == "green");
+        Assert.InRange(_engine.Position.TotalSeconds, 4, 8);
+    }
+
+    [Fact]
     public async Task PausingHoldsTheTime()
     {
         _engine.Open(Make("tone.wav", seconds: 8));

@@ -23,6 +23,10 @@
     </Window.Styles>
 
     <StackPanel Margin="20,6,20,18" Spacing="8">
+        <TextBlock Classes="heading" Text="Language"/>
+        <ComboBox AutomationProperties.Name="Language" ItemsSource="{Binding LanguageChoices}" SelectedIndex="{Binding LanguageIndex}"/>
+        <TextBlock Text="The guides in the Help Center are in English." FontSize="12" Opacity="0.8"/>
+
         <TextBlock Classes="heading" Text="Appearance"/>
         <Grid ColumnDefinitions="90,*">
             <TextBlock Classes="label" Text="Layout"/>
@@ -55,6 +59,12 @@
                       ItemsSource="{Binding SubtitleColours}" SelectedIndex="{Binding SubtitleColourIndex}"/>
         </Grid>
         <TextBlock Text="Styled .ass subtitles keep their own look." FontSize="12" Opacity="0.8"/>
+
+        <TextBlock Classes="heading" Text="Video"/>
+        <CheckBox Content="Use the graphics card to decode video" IsChecked="{Binding HardwareDecoding}"
+                  AutomationProperties.Name="Use the graphics card to decode video"/>
+        <TextBlock Text="Takes less of the processor on large videos. Turn it off if a video stutters, shows no picture or no subtitles."
+                   TextWrapping="Wrap" FontSize="12" Opacity="0.8"/>
 
         <TextBlock Classes="heading" Text="Updates"/>
         <TextBlock Text="{Binding VersionText}" TextWrapping="Wrap"/>

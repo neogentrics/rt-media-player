@@ -28,7 +28,7 @@ A player needs none of them, and each is a separate file. **So we ship a trimmed
 | Folder | Kept |
 |---|---|
 | `libvlc.dll`, `libvlccore.dll` | Yes |
-| `access` | Reading local files only. Network, disc and capture readers are left out until a release needs them |
+| `access` | Reading local files, and web addresses (`libhttp`, `libhttps`, with `misc/libgnutls` for the secure part). Disc, capture and the other network readers are left out until a release needs them |
 | `demux`, `codec`, `packetizer` | The readers and decoders. Left out: the x264 maker, other encoders, teletext, MIDI, tracker and game music |
 | `audio_filter`, `audio_mixer`, `audio_output` | Yes, without the two GPL effects and the write-to-file output |
 | `video_chroma`, `video_filter`, `d3d11`, `d3d9` | Yes |
@@ -54,12 +54,16 @@ The Windows package carries no licence texts, so each licence below was read fro
 | libass, fontconfig, libgsm | ISC or a similar short permissive licence |
 | zlib, libpng | zlib and libpng licences |
 | libjpeg | Independent JPEG Group licence (asks for a credit) |
+| GnuTLS 3.8.13 (the version it names itself; inside `libgnutls_plugin.dll`, for https) | LGPL 2.1 or later |
+| Nettle and GMP (built into the same plug-in, for GnuTLS) | LGPL 3 or later, the choice we take (both also offer the GPL 2, which we do not use). Text in `licenses/LGPL-3.0.txt` |
 
 Two credits are owed in the app's About box or notices: *"Portions of this software are copyright The FreeType Project"* and *"This software is based in part on the work of the Independent JPEG Group."*
 
-## Hardware video decoding is off
+## Hardware video decoding is off unless chosen
 
-On a Mac the engine showed the picture but drew no subtitles on ordinary H.264 video: its hardware decoder makes pictures the subtitles can't be drawn on. Windows with a graphics card is likely to do the same, and the test machines have none, so hardware decoding is off on every system (`--avcodec-hw=none`, and `--no-videotoolbox` on a Mac). The cost is more processor use, and very large (4K) video may stutter on a slow computer. Turning it back on needs a test on real hardware.
+On a Mac the engine showed the picture but drew no subtitles on ordinary H.264 video: its hardware decoder makes pictures the subtitles can't be drawn on. Windows with a graphics card is likely to do the same, and the test machines have none, so hardware decoding is off on every system unless the person turns it on (`--avcodec-hw=none`, and `--no-videotoolbox` on a Mac). The cost is more processor use, and very large (4K) video may stutter on a slow computer.
+
+**The switch** (Settings, Video; Tools menu; command list) leaves those options out, so the engine uses what the system has and falls back to software for what it can't do. It is read when the engine starts, so it takes effect at once while playing, from the same place. The tests have no graphics card, so they prove the switch does not break playing, not that a card is used. **Before it is on by default**, try it on real hardware: a video with subtitles (do they show?), a large video (is it smoother, is the processor quieter?), on Windows first, then Mac and Linux.
 
 ## Discs (for v1.8)
 
