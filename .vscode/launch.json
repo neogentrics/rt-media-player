@@ -6,7 +6,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build",
-      "program": "${workspaceFolder}/src/ReconMediaPlayer.App/bin/Debug/net10.0/ReconMediaPlayer.App.dll",
+      "program": "${workspaceFolder}/src/ReconMediaPlayer.App/bin/Debug/net10.0/RTMediaPlayer.dll",
       "args": [],
       "cwd": "${workspaceFolder}/src/ReconMediaPlayer.App",
       "stopAtEntry": false,

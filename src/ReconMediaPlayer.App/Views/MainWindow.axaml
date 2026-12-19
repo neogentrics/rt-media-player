@@ -6,7 +6,7 @@
         xmlns:playback="using:ReconMediaPlayer.Core.Playback"
         x:Class="ReconMediaPlayer.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Title="Recon Media Player"
+        Title="RT Media Player"
         Icon="/icon.ico"
         Width="1040" Height="660" MinWidth="900" MinHeight="480"
         DragDrop.AllowDrop="True"

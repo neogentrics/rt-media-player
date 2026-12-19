@@ -32,7 +32,7 @@ public interface IUpdater
 /// </summary>
 public sealed class Updater : IUpdater
 {
-    private const string Repository = "https://github.com/neogentrics/ReconMediaPlayer";
+    private const string Repository = "https://github.com/neogentrics/rt-media-player";
 
     private readonly UpdateManager? _manager;
     private VelopackAsset? _ready;

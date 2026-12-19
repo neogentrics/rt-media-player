@@ -1,6 +1,6 @@
 # Third-party notices
 
-Recon Media Player uses open-source parts, each under its own licence. This page lists them. It is kept up to date at every release, and each licence is read from the package itself when the part is added (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+RT Media Player uses open-source parts, each under its own licence. This page lists them. It is kept up to date at every release, and each licence is read from the package itself when the part is added (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 Nothing has been released yet. This is what the Windows installer holds. The licence texts are in the `licenses` folder of every copy. Each was read from the package itself; where a package carries no text, it was read from the project's own source for the version used, and the file says where.
 

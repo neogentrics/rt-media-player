@@ -11,7 +11,7 @@ namespace ReconMediaPlayer.App.Updates;
 /// </summary>
 public sealed class LooseUpdater(string version, Func<Task<string>>? releases = null) : IUpdater
 {
-    public const string Page = "https://github.com/neogentrics/ReconMediaPlayer/releases";
+    public const string Page = "https://github.com/neogentrics/rt-media-player/releases";
 
     /// <summary>Put beside the program by scripts/pack-unix.sh, so a developer's build never asks.</summary>
     public const string Marker = "release-copy.txt";
@@ -62,8 +62,8 @@ public sealed class LooseUpdater(string version, Func<Task<string>>? releases = 
     private static async Task<string> Fetch()
     {
         using var web = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-        web.DefaultRequestHeaders.UserAgent.ParseAdd("ReconMediaPlayer");
-        return await web.GetStringAsync("https://api.github.com/repos/neogentrics/ReconMediaPlayer/releases?per_page=30");
+        web.DefaultRequestHeaders.UserAgent.ParseAdd("RTMediaPlayer");
+        return await web.GetStringAsync("https://api.github.com/repos/neogentrics/rt-media-player/releases?per_page=30");
     }
 
     // Always the same address, whatever the answer from the web said.

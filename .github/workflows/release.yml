@@ -118,10 +118,29 @@ jobs:
       shell: bash
       run: |
         cd release
-        zip=ReconTowers.ReconMediaPlayer-win-Portable.zip
+        zip=ReconTowers.RTMediaPlayer-win-Portable.zip
         test -f "$zip"
         sha256sum "$zip" | sed 's/ \*/  /' > "$zip.sha256"
         cat "$zip.sha256"
+
+    # Two Windows packages from one build: the new one people download, and the old id, which
+    # is only there so installed alphas update in place. Its Setup must never be offered.
+    - name: Check the files
+      shell: bash
+      env:
+        VERSION: ${{ steps.check.outputs.version }}
+      run: |
+        cd release
+        ls
+        for f in ReconTowers.RTMediaPlayer-win-Setup.exe ReconTowers.RTMediaPlayer-win-Portable.zip \
+                 releases.rtwin.json "ReconTowers.RTMediaPlayer-$VERSION-rtwin-full.nupkg" \
+                 releases.win.json "ReconTowers.ReconMediaPlayer-$VERSION-full.nupkg" \
+                 "RTMediaPlayer-$VERSION-linux-x64.tar.gz" "RTMediaPlayer-$VERSION-macos-arm64.zip"; do
+          test -f "$f" || { echo "::error::Missing $f"; exit 1; }
+        done
+        for f in ReconTowers.ReconMediaPlayer-win-Setup.exe ReconTowers.ReconMediaPlayer-win-Portable.zip; do
+          if test -f "$f"; then echo "::error::$f must not be released"; exit 1; fi
+        done
 
     - name: Publish the release
       shell: bash
@@ -133,4 +152,4 @@ jobs:
         kind=()
         case "$VERSION" in *-*) kind=(--prerelease) ;; esac
         gh release create "v$VERSION" release/* --target "$GITHUB_SHA" "${kind[@]}" \
-          --title "Recon Media Player $VERSION" --notes-file "docs/release-notes/v$VERSION.md"
+          --title "RT Media Player $VERSION" --notes-file "docs/release-notes/v$VERSION.md"

@@ -1,6 +1,6 @@
 @echo off
 echo ========================================================
-echo   Launching Recon Media Player (Alpha Build)
+echo   Launching RT Media Player (Alpha Build)
 echo ========================================================
 echo.
 dotnet run --project src\ReconMediaPlayer.App\ReconMediaPlayer.App.csproj

@@ -13,6 +13,8 @@ public sealed class SessionStore(string folder)
 
     /// <summary>
     /// Apart from where the app is installed, so an update or a reinstall leaves it alone.
+    /// The folder is still called ReconMediaPlayer after the rename to RT Media Player, so
+    /// nobody loses their queue and settings.
     /// </summary>
     public static SessionStore Default() => new(
         Environment.GetEnvironmentVariable("RMP_DATA_DIR")

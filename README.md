@@ -1,11 +1,11 @@
 <div align="center">
 
-<a href="ROADMAP.md"><img src="docs/brand/banner.png" width="100%" alt="Recon Media Player by the Recon Towers Dev Department. Music, video and discs, your way."></a>
+<a href="ROADMAP.md"><img src="docs/brand/banner.png" width="100%" alt="RT Media Player by the Recon Towers Dev Department. Music, video and discs, your way."></a>
 
 <br>
 
-[![Build](https://img.shields.io/github/actions/workflow/status/neogentrics/ReconMediaPlayer/build.yml?branch=main&style=for-the-badge&label=build&labelColor=150e22)](https://github.com/neogentrics/ReconMediaPlayer/actions/workflows/build.yml)
-[![Status](https://img.shields.io/badge/status-fourth%20alpha%20out-9b1c31?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
+[![Build](https://img.shields.io/github/actions/workflow/status/neogentrics/rt-media-player/build.yml?branch=main&style=for-the-badge&label=build&labelColor=150e22)](https://github.com/neogentrics/rt-media-player/actions/workflows/build.yml)
+[![Status](https://img.shields.io/badge/status-fifth%20alpha-9b1c31?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
 [![Platforms](https://img.shields.io/badge/windows%20%7C%20macOS%20%7C%20linux-b79cff?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
 [![Price](https://img.shields.io/badge/price-free-f2b417?style=for-the-badge&labelColor=150e22)](LICENSE)
 
@@ -18,14 +18,24 @@
 Play your music, videos, audiobooks and discs on your own computer, in a window that can look like anything. You won't need
 an account, and nothing is sent anywhere unless you ask.
 
-Recon Media Player is a **Recon**-branded extra app from the Recon Towers Dev Department. It stands on its own. It isn't part
+RT Media Player is a **Recon**-branded extra app from the Recon Towers Dev Department. It stands on its own. It isn't part
 of the writing and publishing apps (RT Markdown Reader, RT Story Tracker, RT Author Desk, RT Press and RT Audio Studio), but
 it is a good place to *listen* to what they make, such as an audiobook from RT Audio Studio.
 
-> **Status: the fourth alpha is out, as a test build for Windows, Mac (Apple silicon) and Linux.**
-> [Download 0.1.0-alpha.4](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.4). It plays sound and video with a
+> **Status: the fifth alpha (0.1.0-alpha.5) is a test build for Windows, Mac (Apple silicon) and Linux.**
+> Get it from the [releases page](https://github.com/neogentrics/rt-media-player/releases). It plays sound and video with a
 > queue, subtitles, covers and names, the shared themes, and a Windows installer that updates itself. The rest of the
 > [plan](ROADMAP.md) is still to come, and nothing here is a promise of a date.
+>
+> **Renamed.** This app used to be called Recon Media Player. It is now **RT Media Player**, in the RT Essentials family.
+> If you already have an alpha, it updates itself in place and keeps its folder. New downloads install to the RT Media Player folder.
+> Both work. Your queue and settings are shared, and nothing is lost.
+>
+> | Where it lives on Windows | |
+> |---|---|
+> | New downloads | `%LocalAppData%\ReconTowers.RTMediaPlayer` |
+> | An alpha you already had (updated in place) | `%LocalAppData%\ReconTowers.ReconMediaPlayer` |
+> | Queue and settings, for both | `%AppData%\ReconMediaPlayer` |
 
 ### What it looks like
 
@@ -75,7 +85,7 @@ It plays sound and video files. On Linux you need VLC's libraries installed (`li
 
 ## Help, security and licence
 
-- Something wrong, or an idea: use an [issue form](https://github.com/neogentrics/ReconMediaPlayer/issues/new/choose). The forms have places for screenshots.
+- Something wrong, or an idea: use an [issue form](https://github.com/neogentrics/rt-media-player/issues/new/choose). The forms have places for screenshots.
 - A security problem goes privately, as [SECURITY.md](SECURITY.md) says. A media player opens files from many places, so a file that crashes it counts.
 - [Contributing](CONTRIBUTING.md): the source is public, but code contributions are by invitation only.
 - [Third-party notices](THIRD_PARTY_NOTICES.md): the open-source parts used, and their licences.

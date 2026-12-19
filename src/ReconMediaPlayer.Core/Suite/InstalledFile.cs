@@ -4,13 +4,13 @@ namespace ReconMediaPlayer.Core.Suite;
 
 /// <summary>
 /// Says this app is here, so the other Recon apps can find it while it is closed:
-/// installed/recon-media-player.json in the suite's App Link folder, in the shape the other apps
+/// installed/rt-media-player.json in the suite's App Link folder, in the shape the other apps
 /// write (docs/app-link.md in RT Markdown Reader, "The installed list"). It holds no secrets.
 /// App Link itself, apps talking to each other, is not part of this.
 /// </summary>
 public static class InstalledFile
 {
-    public const string Id = "recon-media-player";
+    public const string Id = "rt-media-player";
 
     /// <summary>The folder the Recon apps share on this computer, for this person.</summary>
     public static string AppLinkFolder()
@@ -47,7 +47,7 @@ public static class InstalledFile
     public static void Write(string appLinkFolder, string launch, string version)
     {
         var file = At(appLinkFolder);
-        var json = JsonSerializer.Serialize(new { id = Id, name = "Recon Media Player", version, launch, protocol = 1 });
+        var json = JsonSerializer.Serialize(new { id = Id, name = "RT Media Player", version, launch, protocol = 1 });
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);

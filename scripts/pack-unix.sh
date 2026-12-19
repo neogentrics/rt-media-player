@@ -23,16 +23,16 @@ stays_open() {
 
 case "$(uname -s)" in
 Linux)
-  folder="$work/ReconMediaPlayer-$version-linux-x64"
+  folder="$work/RTMediaPlayer-$version-linux-x64"
   publish linux-x64 "$folder"
-  archive="$out/ReconMediaPlayer-$version-linux-x64.tar.gz"
+  archive="$out/RTMediaPlayer-$version-linux-x64.tar.gz"
   tar -C "$work" -czf "$archive" "$(basename "$folder")"
   mkdir "$work/try"
   tar -C "$work/try" -xzf "$archive"
-  stays_open "$work/try/$(basename "$folder")/ReconMediaPlayer"
+  stays_open "$work/try/$(basename "$folder")/RTMediaPlayer"
   ;;
 Darwin)
-  app="$work/Recon Media Player.app"
+  app="$work/RT Media Player.app"
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
   publish osx-arm64 "$app/Contents/Resources/app"
 
@@ -43,10 +43,10 @@ for vlc in "/Applications/VLC.app" "$HOME/Applications/VLC.app"; do
   if [ -d "$vlc/Contents/MacOS/lib" ]; then
     export RMP_LIBVLC_DIR="$vlc/Contents/MacOS/lib"
     export VLC_PLUGIN_PATH="$vlc/Contents/MacOS/plugins"
-    exec "$here/Resources/app/ReconMediaPlayer" "$@"
+    exec "$here/Resources/app/RTMediaPlayer" "$@"
   fi
 done
-osascript -e 'display alert "Recon Media Player needs VLC" message "Install VLC from videolan.org into Applications, then open Recon Media Player again."'
+osascript -e 'display alert "RT Media Player needs VLC" message "Install VLC from videolan.org into Applications, then open RT Media Player again."'
 LAUNCH
   chmod +x "$app/Contents/MacOS/launcher"
 
@@ -62,7 +62,7 @@ LAUNCH
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>Recon Media Player</string>
+  <key>CFBundleName</key><string>RT Media Player</string>
   <key>CFBundleIdentifier</key><string>com.recontowers.mediaplayer</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleExecutable</key><string>launcher</string>
@@ -74,15 +74,15 @@ LAUNCH
 PLIST
 
   # Not notarised. An Apple silicon Mac still refuses code with no signature at all.
-  find "$app/Contents/Resources/app" -type f \( -name '*.dylib' -o -name ReconMediaPlayer -o -name createdump \) -exec codesign --force --sign - {} \;
+  find "$app/Contents/Resources/app" -type f \( -name '*.dylib' -o -name RTMediaPlayer -o -name createdump \) -exec codesign --force --sign - {} \;
   codesign --force --sign - "$app"
   codesign --verify "$app"
 
-  archive="$out/ReconMediaPlayer-$version-macos-arm64.zip"
+  archive="$out/RTMediaPlayer-$version-macos-arm64.zip"
   ditto -c -k --keepParent "$app" "$archive"
   mkdir "$work/try"
   ditto -x -k "$archive" "$work/try"
-  stays_open "$work/try/Recon Media Player.app/Contents/MacOS/launcher"
+  stays_open "$work/try/RT Media Player.app/Contents/MacOS/launcher"
   ;;
 *) echo "Linux or macOS only"; exit 1 ;;
 esac
