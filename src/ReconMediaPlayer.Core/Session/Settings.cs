@@ -20,6 +20,11 @@ public sealed class Settings
     public int SubtitleSize { get; set; } = 1;
     public int SubtitleColour { get; set; }
     public bool CheckUpdates { get; set; } = true;
+    public bool HardwareDecoding { get; set; }
+    // The tutorial: where it stopped (1 and up, 0 for not started), skipped, finished.
+    public int TutorialStep { get; set; }
+    public bool TutorialSkipped { get; set; }
+    public bool TutorialDone { get; set; }
     public string Theme { get; set; } = "auto";
     public string Look { get; set; } = "Solid";
     public string Layout { get; set; } = "Library";

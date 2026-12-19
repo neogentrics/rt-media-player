@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ReconMediaPlayer.App.Views.AboutWindow"
+        Title="About RT Media Player"
+        Icon="/icon.ico"
+        Width="460" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="24,20,24,20" Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="14">
+            <Image Source="/icon.ico" Width="56" Height="56" AutomationProperties.Name="RT Media Player icon"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="RT Media Player" FontSize="22" FontWeight="SemiBold"/>
+                <TextBlock Name="VersionText"/>
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Name="Links" Spacing="6" Margin="0,10,0,0"/>
+
+        <TextBlock Name="DetailsText" FontSize="12" Opacity="0.85" TextWrapping="Wrap" Margin="0,10,0,0"/>
+        <Button Name="CopyButton" Content="Copy details" AutomationProperties.Name="Copy details" HorizontalAlignment="Left"/>
+
+        <TextBlock Name="Footer" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Name="LicenceButton" Content="Licence" AutomationProperties.Name="Licence"/>
+            <Button Name="NoticesButton" Content="Open-source notices" AutomationProperties.Name="Open-source notices"/>
+        </StackPanel>
+        <Button Name="CloseButton" Content="Close" AutomationProperties.Name="Close About" HorizontalAlignment="Right" IsCancel="True"/>
+    </StackPanel>
+</Window>

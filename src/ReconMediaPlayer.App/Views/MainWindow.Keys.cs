@@ -43,6 +43,7 @@ public partial class MainWindow
             new("Normal speed", "Backspace", () => Model.Speed = 1.0, Key.Back),
             new("Open file", "Ctrl+O", () => OpenFiles(this, new RoutedEventArgs()), Key.O, ctrl),
             new("Open folder", "Ctrl+Shift+O", () => OpenFolder(this, new RoutedEventArgs()), Key.O, ctrl | shift),
+            new("Open web address", "Ctrl+L", () => Model.ShowAddressBoxCommand.Execute(null), Key.L, ctrl),
             new("Show or hide the playlist", "Q", () => Model.ShowQueue = !Model.ShowQueue, Key.Q),
             new("Add files to the playlist", "", () => AddFiles(this, new RoutedEventArgs())),
             new("Add a folder to the playlist", "", () => AddFolder(this, new RoutedEventArgs())),
@@ -53,6 +54,8 @@ public partial class MainWindow
             new("Clear the playlist", "", () => Model.ClearQueueCommand.Execute(null)),
             new("Shuffle on or off", "H", () => Flash((Model.Shuffle = !Model.Shuffle) ? "Shuffle on" : "Shuffle off"), Key.H),
             new("Change repeat", "R", () => Flash(Model.RepeatChoices[Model.RepeatIndex = (Model.RepeatIndex + 1) % 3]), Key.R),
+            new("Hardware video decoding on or off", "", () => Flash((Model.HardwareDecoding = !Model.HardwareDecoding)
+                ? "Hardware video decoding on" : "Hardware video decoding off")),
             new("Subtitles on or off", "V", ToggleSubtitles, Key.V),
             new("Next subtitle track", "Shift+V", () => NextTrack(subtitles: true), Key.V, shift),
             new("Next sound track", "B", () => NextTrack(subtitles: false), Key.B),
@@ -64,6 +67,9 @@ public partial class MainWindow
             new("Leave the files on the other computer", "", () => Model.LeaveThemCommand.Execute(null)),
             new("Check for updates", "", () => _ = Model.LookForUpdate(asked: true)),
             new("Restart to update", "", RestartToUpdate),
+            new("Help Center", "F1", ShowHelp, Key.F1),
+            new("Tutorial", "", StartTutorial),
+            new("About RT Media Player", "", ShowAbout),
             new("Show all commands", "Ctrl+K", ShowPalette, Key.K, ctrl),
             new("Settings", "Ctrl+,", ShowSettings, Key.OemComma, ctrl),
             .. Model.ThemeChoices.Select(t => new PlayerCommand($"Theme: {t.Label}", "", () => Model.SelectedTheme = t)),
@@ -77,6 +83,13 @@ public partial class MainWindow
             if (Model.Message == _flashed) Model.Message = "";
         };
         PaletteSearch.TextChanged += (_, _) => FilterPalette();
+        AddressBox.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter) Model.OpenAddressCommand.Execute(null);
+            else if (e.Key == Key.Escape) Model.CancelAddressCommand.Execute(null);
+            else return;
+            e.Handled = true;
+        };
         PaletteList.Tapped += (_, e) =>
         {
             if ((e.Source as Control)?.DataContext is PlayerCommand command) RunFromPalette(command);

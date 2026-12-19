@@ -76,6 +76,7 @@ public partial class MainWindow : Window
         SetUpLayout();
         SetUpKeys();
         SetUpMenus(); // after the commands they show
+        SetUpHelp();
         _store = store;
         _settings = store?.Load() ?? new Settings();
         if (store is null) RestoreSize();
@@ -166,6 +167,8 @@ public partial class MainWindow : Window
             PaintStage();
         }
         LayoutFollows(e.PropertyName);
+        if (e.PropertyName == nameof(MainViewModel.ShowAddress))
+            Dispatcher.UIThread.Post(() => { if (Model.ShowAddress) AddressBox.Focus(); else Stage.Focus(); });
         if (e.PropertyName == nameof(MainViewModel.ShowUpdateCard)) PlaceUpdateCard();
         if (e.PropertyName is nameof(MainViewModel.SelectedTheme) or nameof(MainViewModel.LookIndex) && _skin is not null)
             ApplyTheme();

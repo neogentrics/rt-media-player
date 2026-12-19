@@ -15,6 +15,7 @@ public partial class MainWindow
         [
             Run("_Open file…", "Open file"),
             Run("Open _folder…", "Open folder"),
+            Run("Open _web address…", "Open web address"),
             new Separator(),
             Run("_Add files to the playlist…", "Add files to the playlist"),
             Run("Add a folder to the playlist…", "Add a folder to the playlist"),
@@ -38,17 +39,22 @@ public partial class MainWindow
         ]);
         Fill(ToolsMenu, () =>
         [
+            Tick("_Hardware video decoding", Model.HardwareDecoding, () => Model.HardwareDecoding = !Model.HardwareDecoding,
+                "Hardware video decoding on or off"),
             Run("All _commands…", "Show all commands"),
             Run("_Settings…", "Settings")
         ]);
         Fill(HelpMenu, () =>
         {
+            // In the suite's order: Help Center, Tutorial, Check for Updates…, About.
             var items = new List<Control>
             {
-                Run("_Check for updates", "Check for updates"),
-                Tick("Check _by itself", Model.CheckUpdates, () => Model.CheckUpdates = !Model.CheckUpdates)
+                Run("_Help Center", "Help Center"),
+                Run("_Tutorial", "Tutorial"),
+                Run("Check for _Updates…", "Check for updates")
             };
             if (Model.ReadyVersion is not null) items.Add(Item(Model.RestartText, RestartToUpdate));
+            items.Add(Item($"_About {AppInfo.Name} {AppInfo.Version}".TrimEnd(), ShowAbout));
             return items;
         });
 

@@ -29,6 +29,12 @@
     <AvaloniaResource Include="../../build/icon.ico" Link="icon.ico" />
   </ItemGroup>
 
+  <!-- The Help Center guides, plain Markdown files, travel with every copy. -->
+  <ItemGroup>
+    <Content Include="../../help/*.md" Link="help/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- The licence and notices travel with every copy, installed or not. -->
   <ItemGroup>
     <Content Include="../../LICENSE;../../THIRD_PARTY_NOTICES.md" Link="%(Filename)%(Extension)"

@@ -1,0 +1,14 @@
+# 7. Updates
+
+## How it updates
+
+On Windows an installed copy looks for a newer version by itself and says so in a card at the bottom: Restart to update, or Later. Later puts the card away until the next start and leaves a small dot on the Help menu. Help, Check for Updates looks right now. Settings has the switch for looking by itself.
+[[button: Open Settings | settings]]
+
+## Mac and Linux
+
+These copies can't replace themselves yet. The card says a new version is out and opens the download page.
+
+## Where your things are
+
+Your playlist and settings are kept in your user's app data, in a folder called ReconMediaPlayer, apart from where the program is installed. An update or a new install leaves them alone.
