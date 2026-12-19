@@ -107,6 +107,16 @@ public sealed class PlayerEngine : IDisposable
 
     public string? Path { get; private set; }
 
+    /// <summary>The engine's own version, for About and bug reports.</summary>
+    public string? EngineVersion
+    {
+        get
+        {
+            try { return _disposed ? null : _vlc.Version; }
+            catch (Exception) { return null; }
+        }
+    }
+
     /// <summary>
     /// True once the engine has worked out how long the current file is. A broken file can
     /// "end" like a good one, but never gets this far.

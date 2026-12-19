@@ -159,6 +159,10 @@ public partial class MainWindow
             Palette.BorderBrush = Brush(page.Edge);
             Palette.Background = Brush(page.Tint.WithAlpha(page.Tint.A * 0.4).Over(skin.Page));
         }
+        TutorialCard.Background = AddressPanel.Background = Palette.Background;
+        TutorialCard.BorderBrush = Palette.BorderBrush;
+        TutorialCard.BoxShadow = Palette.BoxShadow;
+        TextElement.SetForeground(TutorialCard, Brush(skin.Text));
         AddressPanel.Background = Palette.Background;
         AddressPanel.BorderBrush = Palette.BorderBrush;
         AddressPanel.BoxShadow = Palette.BoxShadow;

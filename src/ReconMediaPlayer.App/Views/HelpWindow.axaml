@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:help="using:ReconMediaPlayer.Core.Help"
+        x:Class="ReconMediaPlayer.App.Views.HelpWindow"
+        Title="Help Center - RT Media Player"
+        Icon="/icon.ico"
+        Width="820" Height="580" MinWidth="560" MinHeight="360"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel>
+        <Border DockPanel.Dock="Left" Width="250" Padding="10" BorderThickness="0,0,1,0" Name="GuidePane">
+            <DockPanel>
+                <TextBox Name="SearchBox" DockPanel.Dock="Top" Watermark="Search the guides" AutomationProperties.Name="Search the guides"/>
+                <ListBox Name="GuideList" Margin="0,8,0,0" Background="Transparent" AutomationProperties.Name="Guides">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="help:Guide">
+                            <TextBlock Text="{Binding Title}" TextWrapping="Wrap"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+        <ScrollViewer>
+            <StackPanel Name="Page" Margin="26,20,26,26" Spacing="10" MaxWidth="620" HorizontalAlignment="Left"/>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
