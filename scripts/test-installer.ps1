@@ -98,14 +98,23 @@ function QueueKept {
   }
 }
 
+function WriteQueue {
+  @'
+{ "Volume": 37, "CheckUpdates": false,
+  "Queue": { "Items": [ { "Path": "C:\\nowhere\\song.mp3", "Title": "Kept through updates", "Problem": 0 } ],
+             "Current": 0, "Position": 12, "Duration": 60 } }
+'@ | Set-Content $settings -Encoding utf8
+}
+
 # ---- The old install, as an existing alpha user has it
 
 Pack $First
 New-Item -ItemType Directory -Force $Output | Out-Null
 Copy-Item (Join-Path $feed 'ReconTowers.RTMediaPlayer-win-Setup.exe') (Join-Path $Output 'RTMediaPlayer-Setup.exe')
 $oldSetup = Join-Path $env:RUNNER_TEMP 'old-Setup.exe'
+$newSetup = Join-Path $env:RUNNER_TEMP 'new-Setup.exe'
 Copy-Item (Join-Path $feed 'ReconTowers.ReconMediaPlayer-win-Setup.exe') $oldSetup
-$newSetup = Join-Path $feed 'ReconTowers.RTMediaPlayer-win-Setup.exe'
+Copy-Item (Join-Path $feed 'ReconTowers.RTMediaPlayer-win-Setup.exe') $newSetup
 
 Write-Host "== Install the old one, $First (the folder an alpha has)"
 Start-Process $oldSetup -ArgumentList '--silent' -Wait
@@ -114,6 +123,25 @@ WaitFor { Offered } 'the Open With entry'
 Start-Sleep -Seconds 5
 Stop $old
 if (-not (Shortcuts $old)) { throw 'The old install has no shortcut' }
+New-Item -ItemType Directory -Force (Split-Path $settings) | Out-Null
+WriteQueue
+Starts $old
+QueueKept
+
+# ---- It updates in place. Done before the new one is installed: both are titled "RT Media
+# Player", so they share a shortcut name, and the one installed or updated last owns it.
+
+Write-Host '== The old install updates in place to a newer build'
+Pack '0.1.0-alpha.1'
+Update $old '0.1.0-alpha.1'
+if (-not (Test-Path $old.Exe)) { throw 'The old install lost its program, or moved' }
+$kept = @(Shortcuts $old)
+if ($kept.Count -lt 1) { throw 'The old install lost its shortcut' }
+Write-Host "Shortcuts for the old install: $(($kept | ForEach-Object Name) -join ', ')"
+Starts $old
+QueueKept
+if (-not (AssociationWorks)) { throw 'Open With names a program that is not there after the update in place' }
+if (-not (Announced $old)) { throw 'The installed file is missing or wrong after the update in place' }
 
 # ---- A fresh download, beside it
 
@@ -123,6 +151,7 @@ WaitFor { (Installed $new) -eq $First -and (Test-Path $new.Exe) } 'the new insta
 Start-Sleep -Seconds 5
 Stop $new
 if ($new.Install -eq $old.Install) { throw 'The two installs share a folder' }
+if ((Installed $old) -ne '0.1.0-alpha.1') { throw 'Installing the new one changed the old one' }
 if (-not (Shortcuts $new)) { throw 'The new install has no shortcut' }
 
 # The licences travel with the installed app.
@@ -132,10 +161,6 @@ $missing = @($texts | Where-Object { -not (Test-Path (Join-Path $new.Install "cu
 if ($missing) { throw "Not installed: $($missing -join ', ')" }
 Write-Host "$($texts.Count) licence and notice files installed"
 
-New-Item -ItemType Directory -Force (Split-Path $settings) | Out-Null
-# No looking for updates, or a real release newer than this test build would be installed.
-'{ "CheckUpdates": false }' | Set-Content $settings -Encoding utf8
-
 # Opened the way "Open with" does it. The app notes its place every few seconds, and notes zero
 # unless the engine is playing, so a place past the start means it really plays.
 Write-Host '== The new install plays a file'
@@ -143,6 +168,8 @@ $clip = Join-Path $env:RUNNER_TEMP 'rmp-clip.mp4'
 ffmpeg -hide_banner -loglevel error -y -f lavfi -i testsrc=size=320x240:rate=25 `
   -f lavfi -i sine=frequency=440 -t 60 -c:v mpeg4 -c:a aac $clip
 if ($LASTEXITCODE -ne 0) { throw 'ffmpeg could not make the test clip' }
+# No looking for updates, or a real release newer than this test build would be installed.
+'{ "CheckUpdates": false }' | Set-Content $settings -Encoding utf8
 function Place {
   try {
     $queue = (Get-Content $settings -Raw | ConvertFrom-Json).Queue
@@ -163,33 +190,13 @@ if (-not $app.CloseMainWindow()) { throw 'The window would not close' }
 if (-not $app.WaitForExit(30000)) { throw 'The app did not exit' }
 Remove-Item $clip
 
-@'
-{ "Volume": 37, "CheckUpdates": false,
-  "Queue": { "Items": [ { "Path": "C:\\nowhere\\song.mp3", "Title": "Kept through updates", "Problem": 0 } ],
-             "Current": 0, "Position": 12, "Duration": 60 } }
-'@ | Set-Content $settings -Encoding utf8
-
+WriteQueue
 Write-Host '== Both installs start, keep their place and close'
 Starts $old
 Starts $new
 QueueKept
 if (-not (AssociationWorks)) { throw 'Open With names a program that is not there' }
 if (-not (Announced $new)) { throw 'The installed file is missing or wrong' }
-
-# ---- The old install updates in place
-
-Write-Host '== The old install updates in place to a newer build'
-Pack '0.1.0-alpha.1'
-$oldShortcuts = @(Shortcuts $old).Count
-Update $old '0.1.0-alpha.1'
-if (-not (Test-Path $old.Exe)) { throw 'The old install lost its program, or moved' }
-if ((Installed $new) -ne $First) { throw 'Updating the old install changed the new one' }
-if (@(Shortcuts $old).Count -lt 1) { throw 'The old install lost its shortcut' }
-Write-Host "Shortcuts for the old install: $(@(Shortcuts $old | ForEach-Object Name) -join ', ') (before: $oldShortcuts)"
-Starts $old
-QueueKept
-if (-not (AssociationWorks)) { throw 'Open With names a program that is not there after the update in place' }
-if (-not (Announced $old)) { throw 'The installed file is missing or wrong after the update in place' }
 
 Write-Host '== The new install updates to a newer test build'
 Update $new '0.1.0-alpha.1'
