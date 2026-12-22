@@ -36,6 +36,32 @@ public sealed class LooseUpdateTests
         window.Close();
     }
 
+    [Fact]
+    public void OnlyAnAppImageThatCannotBeReplacedIsUpdatedByHand()
+    {
+        var folder = Directory.CreateTempSubdirectory("rmp-copy-").FullName;
+        var appImage = Path.Combine(folder, "player.AppImage");
+        Assert.Null(LooseUpdater.ForThisCopy("1.0.0", null));
+        Assert.Null(LooseUpdater.ForThisCopy(null, appImage));
+        Assert.Null(LooseUpdater.ForThisCopy("1.0.0", appImage));
+        Assert.Empty(Directory.GetFiles(folder));
+        // A folder that isn't there can't be written to, whoever runs the test.
+        Assert.NotNull(LooseUpdater.ForThisCopy("1.0.0", Path.Combine(folder, "gone", "player.AppImage")));
+        Directory.Delete(folder, recursive: true);
+    }
+
+    [AvaloniaFact]
+    public void WithoutVlcTheWindowSaysWhatToInstall()
+    {
+        var window = new NeedsVlcWindow("en");
+        window.Show();
+        window.Close();
+        Assert.Contains("sudo apt install vlc", NeedsVlcWindow.How(mac: false));
+        Assert.Contains("videolan.org", NeedsVlcWindow.How(mac: true));
+        Assert.True(NeedsVlcWindow.IsMissingVlc(new TypeInitializationException("x", new DllNotFoundException())));
+        Assert.False(NeedsVlcWindow.IsMissingVlc(new InvalidOperationException()));
+    }
+
     private sealed class PortableCopy : IUpdater
     {
         public string? Version => "0.1.0-alpha.4";

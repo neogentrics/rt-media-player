@@ -6,29 +6,30 @@ using Velopack;
 namespace ReconMediaPlayer.App.Updates;
 
 /// <summary>
-/// For the Mac and Linux downloads, which can't replace themselves yet: it looks at the
-/// project's releases and, when there is a newer one, offers the download page.
+/// For a copy that can't replace itself, an AppImage in a folder this person can't write to:
+/// it looks at the project's releases and, when there is a newer one, offers the download page.
 /// </summary>
 public sealed class LooseUpdater(string version, Func<Task<string>>? releases = null) : IUpdater
 {
     public const string Page = "https://github.com/neogentrics/rt-media-player/releases";
 
-    /// <summary>Put beside the program by scripts/pack-unix.sh, so a developer's build never asks.</summary>
-    public const string Marker = "release-copy.txt";
+    /// <summary>Null when the installed updater can do the job itself.</summary>
+    /// <param name="installed">The installed version, or null for a copy that wasn't installed.</param>
+    /// <param name="appImage">The APPIMAGE variable, set when running from an AppImage.</param>
+    public static LooseUpdater? ForThisCopy(string? installed, string? appImage) =>
+        installed is null || string.IsNullOrEmpty(appImage) || CanWriteBeside(appImage) ? null : new LooseUpdater(installed);
 
-    /// <summary>Null unless this is one of the released Mac or Linux copies.</summary>
-    public static LooseUpdater? ForThisCopy()
+    private static bool CanWriteBeside(string file)
     {
         try
         {
-            var marker = Path.Combine(AppContext.BaseDirectory, Marker);
-            return File.Exists(marker) && SemanticVersion.TryParse(File.ReadAllText(marker).Trim(), out var v)
-                ? new LooseUpdater(v.ToString())
-                : null;
+            var probe = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(file))!, $".rt-write-{Environment.ProcessId}");
+            using (File.Create(probe, 1, FileOptions.DeleteOnClose)) { }
+            return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return null;
+            return false;
         }
     }
 

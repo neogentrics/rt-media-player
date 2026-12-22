@@ -21,8 +21,21 @@ public partial class App : Application
         {
             // Files and folders given on the command line, as "Open with" does.
             var args = desktop.Args ?? [];
-            var window = new MainWindow(new PlayerEngine(), SessionStore.Default(), restoreQueue: args.Length == 0,
-                updater: LooseUpdater.ForThisCopy() ?? (IUpdater)new Updater(Program.TestFeed));
+            PlayerEngine engine;
+            try
+            {
+                engine = new PlayerEngine();
+            }
+            // Windows carries its own engine. A Mac or Linux copy without VLC says what to install.
+            catch (Exception e) when (!OperatingSystem.IsWindows() && NeedsVlcWindow.IsMissingVlc(e))
+            {
+                desktop.MainWindow = new NeedsVlcWindow(SessionStore.Default().Load().Language);
+                base.OnFrameworkInitializationCompleted();
+                return;
+            }
+            var installed = new Updater(Program.TestFeed);
+            var window = new MainWindow(engine, SessionStore.Default(), restoreQueue: args.Length == 0,
+                updater: LooseUpdater.ForThisCopy(installed.Version, Environment.GetEnvironmentVariable("APPIMAGE")) ?? (IUpdater)installed);
             if (args.Length > 0) window.Opened += (_, _) => window.Model.Open(args);
             desktop.MainWindow = window;
         }
