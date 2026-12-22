@@ -70,7 +70,7 @@ The specification lists dozens: DivX menus, Bink, RealMedia, Flash, tracker musi
 
 ## 9. Codec patents
 
-**Answered 1 December 2026: A.** Ship the player's own decoders everywhere and ask for legal advice before 1.0.
+**Answered 1 December 2026: A.** Ship the player's own decoders everywhere and ask for legal advice before 1.0. **22 December 2026:** the owner said he has what is needed on patents, and told the build to go ahead with 1.0.0.
 
 Playing H.264, HEVC, AAC, AC-3 and DTS can carry patent costs that depend on the country and on whether the codec comes with the system. RT Audio Studio chose to leave out the `.m4b` maker on Linux for this reason.
 

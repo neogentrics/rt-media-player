@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-22
+
+The first official release: Windows complete (installer, updates, Help Center, languages, access, web address, crash-safe). Mac and Linux stay plain downloads; their installers and self-updating move to 1.1. Nothing changed since 0.1.0-alpha.6 except the version.
+
 ## [0.1.0-alpha.6] - 2026-12-22
 
 ### Added
