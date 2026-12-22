@@ -54,7 +54,7 @@ public partial class MainWindow
                 Run("Check for _Updates…", "Check for Updates…")
             };
             if (Model.ReadyVersion is not null) items.Add(Item(Model.RestartText, RestartToUpdate));
-            items.Add(Item($"_About {AppInfo.Name} {AppInfo.Version}".TrimEnd(), ShowAbout));
+            items.Add(Item(Words.F("_About {0}", $"{AppInfo.Name} {AppInfo.Version}".TrimEnd()), ShowAbout));
             return items;
         });
 
@@ -121,7 +121,7 @@ public partial class MainWindow
 
     private static MenuItem Item(string header, Action run)
     {
-        var item = new MenuItem { Header = header };
+        var item = new MenuItem { Header = Words.T(header) };
         item.Click += (_, _) => run();
         return item;
     }
@@ -147,7 +147,7 @@ public partial class MainWindow
 
     private static MenuItem Choices(string header, IEnumerable<string> names, int chosen, Action<int> choose) => new()
     {
-        Header = header,
+        Header = Words.T(header),
         ItemsSource = names.Select((name, i) =>
         {
             var item = Item(name, () => choose(i));

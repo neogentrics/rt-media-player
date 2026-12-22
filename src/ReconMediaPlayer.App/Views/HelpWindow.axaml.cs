@@ -23,6 +23,7 @@ public partial class HelpWindow : Window
     public HelpWindow(IReadOnlyList<Guide> guides, Action<string> doAction)
     {
         InitializeComponent();
+        Localizer.Follow(this);
         _guides = guides;
         _do = doAction;
         GuideList.SelectionChanged += (_, _) =>
@@ -50,7 +51,7 @@ public partial class HelpWindow : Window
         else
         {
             Page.Children.Clear();
-            Page.Children.Add(new TextBlock { Text = "No guide has all those words.", TextWrapping = TextWrapping.Wrap });
+            Page.Children.Add(new TextBlock { Text = Words.T("No guide has all those words."), TextWrapping = TextWrapping.Wrap });
         }
     }
 

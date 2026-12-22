@@ -1,6 +1,7 @@
 using System.Collections.Specialized;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using ReconMediaPlayer.Core.Language;
 using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Queue;
 
@@ -71,6 +72,6 @@ public partial class MainViewModel
         var count = Queue.Items.Count;
         var total = TimeSpan.FromTicks(Queue.Items.Sum(i => i.Details.Length.Ticks));
         PlaylistSummary = count == 0 ? ""
-            : (count == 1 ? "1 file" : $"{count} files") + (total > TimeSpan.Zero ? $" · {Clock(total)}" : "");
+            : (count == 1 ? Words.T("1 file") : Words.F("{0} files", count)) + (total > TimeSpan.Zero ? $" · {Clock(total)}" : "");
     }
 }

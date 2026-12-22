@@ -82,11 +82,11 @@ public partial class MainWindow
         _offering = true;
         _tourStep = -1;
         TutorialCount.Text = "";
-        TutorialTitle.Text = "Take a one-minute tour?";
-        TutorialText.Text = "It plays a practice sound and shows the main things. You can skip it, and play it again from Help, Tutorial.";
+        TutorialTitle.Text = Words.T("Take a one-minute tour?");
+        TutorialText.Text = Words.T("It plays a practice sound and shows the main things. You can skip it, and play it again from Help, Tutorial.");
         TutorialPractice.IsVisible = TutorialBack.IsVisible = false;
-        TutorialNext.Content = "Start the tour";
-        TutorialSkip.Content = "Not now";
+        TutorialNext.Content = Words.T("Start the tour");
+        TutorialSkip.Content = Words.T("Not now");
         TutorialCard.IsVisible = true;
     }
 
@@ -110,13 +110,13 @@ public partial class MainWindow
         _tourStep = Math.Clamp(step, 0, Tutorial.Steps.Count - 1);
         Tutorial.Go(_settings, _tourStep);
         var current = Tutorial.Steps[_tourStep];
-        TutorialCount.Text = $"Step {_tourStep + 1} of {Tutorial.Steps.Count}";
-        TutorialTitle.Text = current.Title;
-        TutorialText.Text = current.Text;
+        TutorialCount.Text = Words.F("Step {0} of {1}", _tourStep + 1, Tutorial.Steps.Count);
+        TutorialTitle.Text = Words.T(current.Title);
+        TutorialText.Text = Words.T(current.Text);
         TutorialPractice.IsVisible = current.Practice;
         TutorialBack.IsVisible = _tourStep > 0;
-        TutorialNext.Content = _tourStep == Tutorial.Steps.Count - 1 ? "Done" : "Next";
-        TutorialSkip.Content = "Skip the tour";
+        TutorialNext.Content = Words.T(_tourStep == Tutorial.Steps.Count - 1 ? "Done" : "Next");
+        TutorialSkip.Content = Words.T("Skip the tour");
         TutorialCard.IsVisible = true;
     }
 

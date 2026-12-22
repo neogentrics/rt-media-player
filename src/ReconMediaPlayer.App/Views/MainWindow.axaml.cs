@@ -34,6 +34,7 @@ public partial class MainWindow : Window
     public MainWindow(PlayerEngine engine, SessionStore? store = null, bool restoreQueue = true, IUpdater? updater = null)
     {
         InitializeComponent();
+        Localizer.Follow(this);
         _engine = engine;
         Model = new MainViewModel(engine) { Updater = updater };
         DataContext = Model;
@@ -175,26 +176,26 @@ public partial class MainWindow : Window
         if (e.PropertyName == nameof(MainViewModel.Title)) Title = $"{Model.Title} - RT Media Player";
     }
 
-    private async void OpenFiles(object? sender, RoutedEventArgs e) => OpenItems(await PickFiles("Open"));
+    private async void OpenFiles(object? sender, RoutedEventArgs e) => OpenItems(await PickFiles(Words.T("Open")));
 
-    private async void OpenFolder(object? sender, RoutedEventArgs e) => OpenItems(await PickFolder("Open folder"));
+    private async void OpenFolder(object? sender, RoutedEventArgs e) => OpenItems(await PickFolder(Words.T("Open folder")));
 
-    private async void AddFiles(object? sender, RoutedEventArgs e) => AddItems(await PickFiles("Add to the queue"));
+    private async void AddFiles(object? sender, RoutedEventArgs e) => AddItems(await PickFiles(Words.T("Add to the playlist")));
 
-    private async void AddFolder(object? sender, RoutedEventArgs e) => AddItems(await PickFolder("Add a folder to the queue"));
+    private async void AddFolder(object? sender, RoutedEventArgs e) => AddItems(await PickFolder(Words.T("Add a folder to the playlist")));
 
     private async void SaveQueue(object? sender, RoutedEventArgs e)
     {
         if (Model.Queue.Items.Count == 0) return;
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Save the queue",
+            Title = Words.T("Save the playlist"),
             SuggestedFileName = "playlist",
             DefaultExtension = "m3u8",
             FileTypeChoices =
             [
-                new FilePickerFileType("M3U8 playlist") { Patterns = ["*.m3u8"] },
-                new FilePickerFileType("M3U playlist") { Patterns = ["*.m3u"] }
+                new FilePickerFileType(Words.T("M3U8 playlist")) { Patterns = ["*.m3u8"] },
+                new FilePickerFileType(Words.T("M3U playlist")) { Patterns = ["*.m3u"] }
             ]
         });
         if (file?.TryGetLocalPath() is { } path) Model.Save(path);
@@ -204,11 +205,11 @@ public partial class MainWindow : Window
     {
         var picked = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Load subtitles",
+            Title = Words.T("Load subtitles"),
             AllowMultiple = true,
             FileTypeFilter =
             [
-                new FilePickerFileType("Subtitles") { Patterns = SubtitleFiles.Extensions.Select(x => "*" + x).ToList() },
+                new FilePickerFileType(Words.T("Subtitles")) { Patterns = SubtitleFiles.Extensions.Select(x => "*" + x).ToList() },
                 FilePickerFileTypes.All
             ]
         });
@@ -223,7 +224,7 @@ public partial class MainWindow : Window
             AllowMultiple = true,
             FileTypeFilter =
             [
-                new FilePickerFileType("Sound, video and playlists")
+                new FilePickerFileType(Words.T("Sound, video and playlists"))
                 {
                     Patterns = MediaFiles.Extensions.Append(".m3u").Append(".m3u8").Select(x => "*" + x).ToList()
                 },

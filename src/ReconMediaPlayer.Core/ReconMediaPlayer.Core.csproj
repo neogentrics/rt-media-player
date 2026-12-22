@@ -7,6 +7,8 @@
   <!-- The shared themes, copied by scripts/theme-sync.mjs. -->
   <ItemGroup>
     <EmbeddedResource Include="Theming/recon/*" LogicalName="recon.%(Filename)%(Extension)" />
+    <!-- Every word the player shows, in four languages. -->
+    <EmbeddedResource Include="Language/words.tsv" LogicalName="words.tsv" />
   </ItemGroup>
 
   <Import Project="../../build/libvlc-windows.props" />

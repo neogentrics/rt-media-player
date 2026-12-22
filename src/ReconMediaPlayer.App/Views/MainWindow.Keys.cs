@@ -5,12 +5,21 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using ReconMediaPlayer.Core.Session;
 
 namespace ReconMediaPlayer.App.Views;
 
 /// <summary>Something the player can be told to do, by name or by key.</summary>
 /// <param name="Keys">The keys as shown to the person; empty when there are none.</param>
-public sealed record PlayerCommand(string Name, string Keys, Action Run, Key Key = Key.None, KeyModifiers With = KeyModifiers.None);
+public sealed record PlayerCommand(string Name, string Keys, Action Run, Key Key = Key.None, KeyModifiers With = KeyModifiers.None)
+{
+    /// <summary>The name in the language in use. <see cref="Name"/> stays English: it is what the command is known by.</summary>
+    public string Shown => Name.IndexOf(": ", StringComparison.Ordinal) is var at and > 0
+        ? Words.T(Name[..at]) + ": " + Words.T(Name[(at + 2)..])
+        : Words.T(Name);
+
+    public string ShownKeys => Words.T(Keys);
+}
 
 // The keyboard, and the list of commands opened with Ctrl+K.
 public partial class MainWindow
@@ -52,17 +61,17 @@ public partial class MainWindow
             new("Move the selected entries up", "Alt+Up in the playlist", () => MoveSelected(-1)),
             new("Move the selected entries down", "Alt+Down in the playlist", () => MoveSelected(1)),
             new("Clear the playlist", "", () => Model.ClearQueueCommand.Execute(null)),
-            new("Shuffle on or off", "H", () => Flash((Model.Shuffle = !Model.Shuffle) ? "Shuffle on" : "Shuffle off"), Key.H),
+            new("Shuffle on or off", "H", () => Flash(Words.T((Model.Shuffle = !Model.Shuffle) ? "Shuffle on" : "Shuffle off")), Key.H),
             new("Change repeat", "R", () => Flash(Model.RepeatChoices[Model.RepeatIndex = (Model.RepeatIndex + 1) % 3]), Key.R),
             new("Hardware video decoding on or off", "", () => Flash((Model.HardwareDecoding = !Model.HardwareDecoding)
-                ? "Hardware video decoding on" : "Hardware video decoding off")),
+                ? Words.T("Hardware video decoding on") : Words.T("Hardware video decoding off"))),
             new("Subtitles on or off", "V", ToggleSubtitles, Key.V),
             new("Next subtitle track", "Shift+V", () => NextTrack(subtitles: true), Key.V, shift),
             new("Next sound track", "B", () => NextTrack(subtitles: false), Key.B),
             new("Load subtitle file", "", () => _ = PickSubtitles()),
             new("Larger subtitles", "", () => Model.SubtitleSizeIndex = Math.Min(Model.SubtitleSizeIndex + 1, Model.SubtitleSizes.Count - 1)),
             new("Smaller subtitles", "", () => Model.SubtitleSizeIndex = Math.Max(Model.SubtitleSizeIndex - 1, 0)),
-            new("Change subtitle colour", "", () => Flash("Subtitles: " + Model.SubtitleColours[Model.SubtitleColourIndex = (Model.SubtitleColourIndex + 1) % Model.SubtitleColours.Count])),
+            new("Change subtitle colour", "", () => Flash(Words.T("Subtitles") + ": " + Model.SubtitleColours[Model.SubtitleColourIndex = (Model.SubtitleColourIndex + 1) % Model.SubtitleColours.Count])),
             new("Open the files on the other computer", "", () => Model.OpenThemCommand.Execute(null)),
             new("Leave the files on the other computer", "", () => Model.LeaveThemCommand.Execute(null)),
             new("Check for Updates…", "", () => _ = Model.LookForUpdate(asked: true)),
@@ -72,8 +81,8 @@ public partial class MainWindow
             new("About RT Media Player", "", ShowAbout),
             new("Show all commands", "Ctrl+K", ShowPalette, Key.K, ctrl),
             new("Settings", "Ctrl+,", ShowSettings, Key.OemComma, ctrl),
-            .. Model.ThemeChoices.Select(t => new PlayerCommand($"Theme: {t.Label}", "", () => Model.SelectedTheme = t)),
-            .. Model.LayoutChoices.Select((name, i) => new PlayerCommand($"Layout: {name}", "", () => Model.LayoutIndex = i)),
+            .. Model.ThemeChoices.Select(t => new PlayerCommand($"Theme: {(t.Id == "auto" ? "Auto (follow the system)" : t.Label)}", "", () => Model.SelectedTheme = t)),
+            .. Model.LayoutChoices.Select((name, i) => new PlayerCommand($"Layout: {Enum.GetNames<PlayerLayout>()[i]}", "", () => Model.LayoutIndex = i)),
             .. Model.LookChoices.Select((name, i) => new PlayerCommand($"Look: {name}", "", () => Model.LookIndex = i)),
         ];
 
@@ -144,14 +153,14 @@ public partial class MainWindow
     private void Louder(int by)
     {
         Model.Volume = Math.Clamp(Model.Volume + by, 0, 100);
-        Flash($"Volume {Model.Volume:0}");
+        Flash(Words.F("Volume {0}", Model.Volume.ToString("0")));
     }
 
     private void ChangeSpeed(int steps)
     {
         var index = Model.Speeds.ToList().IndexOf(Model.Speed) + steps;
         Model.Speed = Model.Speeds[Math.Clamp(index, 0, Model.Speeds.Count - 1)];
-        Flash($"Speed {Model.Speed}×");
+        Flash(Words.F("Speed {0}", $"{Model.Speed}×"));
     }
 
     private void ToggleSubtitles()
@@ -159,12 +168,12 @@ public partial class MainWindow
         Model.RefreshTracks();
         if (Model.SubtitleTracks.Count == 0)
         {
-            Flash("No subtitles for this file.");
+            Flash(Words.T("No subtitles for this file."));
             return;
         }
         var off = Model.SelectedSubtitle is null or { Id: -1 };
         Model.SelectedSubtitle = Model.SubtitleTracks[off ? 1 : 0];
-        Flash(off ? "Subtitles on" : "Subtitles off");
+        Flash(Words.T(off ? "Subtitles on" : "Subtitles off"));
     }
 
     private void NextTrack(bool subtitles)
@@ -176,7 +185,7 @@ public partial class MainWindow
         var next = tracks[(tracks.ToList().IndexOf(current!) + 1) % tracks.Count];
         if (subtitles) Model.SelectedSubtitle = next;
         else Model.SelectedSound = next;
-        Flash($"{(subtitles ? "Subtitles" : "Sound")}: {next.Name}");
+        Flash($"{Words.T(subtitles ? "Subtitles" : "Sound")}: {next.Name}");
     }
 
     // A short note for a change that might not show.
@@ -207,7 +216,8 @@ public partial class MainWindow
     {
         var words = (PaletteSearch.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
         PaletteList.ItemsSource = Commands
-            .Where(c => words.All(w => c.Name.Contains(w, StringComparison.OrdinalIgnoreCase)))
+            .Where(c => words.All(w => c.Shown.Contains(w, StringComparison.OrdinalIgnoreCase)
+                || c.Name.Contains(w, StringComparison.OrdinalIgnoreCase)))
             .ToList();
         PaletteList.SelectedIndex = 0;
     }

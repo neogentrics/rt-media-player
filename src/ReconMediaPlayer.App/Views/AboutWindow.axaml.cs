@@ -16,10 +16,11 @@ public partial class AboutWindow : Window
 
     public AboutWindow(string version, bool portable, string? engineVersion) : this()
     {
-        VersionText.Text = (version.Length == 0 ? "A build from the source" : $"Version {version}") + (portable ? ", portable copy" : "");
+        Localizer.Follow(this);
+        VersionText.Text = (version.Length == 0 ? Words.T("A build from the source") : Words.F("Version {0}", version)) + (portable ? Words.T(", portable copy") : "");
         var details = AppInfo.Details(version, portable, engineVersion);
         DetailsText.Text = details;
-        Footer.Text = $"© {DateTime.Now.Year} Recon Towers. All rights reserved.";
+        Footer.Text = Words.F("© {0} Recon Towers. All rights reserved.", DateTime.Now.Year);
 
         Link("Website", "The app's page on recontowers.com.", AppInfo.Website);
         Link("What's new in this version", "The release notes.", AppInfo.ReleaseNotes(version));
@@ -40,6 +41,8 @@ public partial class AboutWindow : Window
 
     private void Link(string name, string explanation, string address)
     {
+        name = Words.T(name);
+        explanation = Words.T(explanation);
         var button = new Button { Content = name, MinWidth = 250, HorizontalContentAlignment = HorizontalAlignment.Left };
         AutomationProperties.SetName(button, name);
         button.Click += (_, _) => Open(address);

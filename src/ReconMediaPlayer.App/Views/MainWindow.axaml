@@ -84,8 +84,9 @@
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
+        <!-- Quieter by size, not by fading: a faded word is one that no theme has been checked for. -->
         <Style Selector="TextBlock.soft">
-            <Setter Property="Opacity" Value="0.8"/>
+            <Setter Property="FontSize" Value="12"/>
         </Style>
         <Style Selector="Button.pill">
             <Setter Property="Height" Value="34"/>
@@ -368,7 +369,7 @@
                 Padding="14,10" CornerRadius="8" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Bottom"
                 MaxWidth="560" BoxShadow="0 6 20 0 #60000000" AutomationProperties.LiveSetting="Polite">
             <StackPanel Spacing="6">
-                <TextBlock Name="TutorialCount" FontSize="12" Opacity="0.8"/>
+                <TextBlock Name="TutorialCount" FontSize="12"/>
                 <TextBlock Name="TutorialTitle" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
                 <TextBlock Name="TutorialText" TextWrapping="Wrap"/>
                 <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,4,0,0">
@@ -389,8 +390,8 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="views:PlayerCommand">
                             <Grid ColumnDefinitions="*,Auto" Background="Transparent">
-                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Grid.Column="1" Text="{Binding Keys}" Margin="12,0,0,0" Opacity="0.7"/>
+                                <TextBlock Text="{Binding Shown}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="1" Text="{Binding ShownKeys}" Margin="12,0,0,0" FontSize="12"/>
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
