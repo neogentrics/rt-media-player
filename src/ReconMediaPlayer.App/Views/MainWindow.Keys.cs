@@ -54,6 +54,8 @@ public partial class MainWindow
             new("Clear the playlist", "", () => Model.ClearQueueCommand.Execute(null)),
             new("Shuffle on or off", "H", () => Flash((Model.Shuffle = !Model.Shuffle) ? "Shuffle on" : "Shuffle off"), Key.H),
             new("Change repeat", "R", () => Flash(Model.RepeatChoices[Model.RepeatIndex = (Model.RepeatIndex + 1) % 3]), Key.R),
+            new("Hardware video decoding on or off", "", () => Flash((Model.HardwareDecoding = !Model.HardwareDecoding)
+                ? "Hardware video decoding on" : "Hardware video decoding off")),
             new("Subtitles on or off", "V", ToggleSubtitles, Key.V),
             new("Next subtitle track", "Shift+V", () => NextTrack(subtitles: true), Key.V, shift),
             new("Next sound track", "B", () => NextTrack(subtitles: false), Key.B),

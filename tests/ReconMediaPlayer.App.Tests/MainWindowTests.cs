@@ -117,6 +117,8 @@ public sealed class MainWindowTests : IDisposable
         await Until(() => !first.Model.IsPlaying);
         first.Model.Volume = 35;
         first.Model.SubtitleColourIndex = 1;
+        Assert.False(first.Model.HardwareDecoding); // off until chosen
+        first.Model.HardwareDecoding = true;
         first.Close();
 
         var second = OpenRemembering();
@@ -126,6 +128,8 @@ public sealed class MainWindowTests : IDisposable
         Assert.InRange(second.Model.PositionSeconds, 29.5, 33);
         Assert.Equal(35, second.Model.Volume);
         Assert.Equal(1, second.Model.SubtitleColourIndex);
+        Assert.True(second.Model.HardwareDecoding);
+        Assert.True(second.Model.Engine.HardwareDecoding);
         Assert.Equal((900, 600), (second.Width, second.Height));
         Assert.Equal(PlayerState.Stopped, second.Model.Engine.State); // quiet until asked
 
