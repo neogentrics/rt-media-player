@@ -46,12 +46,15 @@ public partial class MainWindow
         ]);
         Fill(HelpMenu, () =>
         {
+            // In the suite's order: Help Center, Tutorial, Check for Updates…, About.
             var items = new List<Control>
             {
-                Run("_Check for updates", "Check for updates"),
-                Tick("Check _by itself", Model.CheckUpdates, () => Model.CheckUpdates = !Model.CheckUpdates)
+                Run("_Help Center", "Help Center"),
+                Run("_Tutorial", "Tutorial"),
+                Run("Check for _Updates…", "Check for Updates…")
             };
             if (Model.ReadyVersion is not null) items.Add(Item(Model.RestartText, RestartToUpdate));
+            items.Add(Item($"_About {AppInfo.Name} {AppInfo.Version}".TrimEnd(), ShowAbout));
             return items;
         });
 

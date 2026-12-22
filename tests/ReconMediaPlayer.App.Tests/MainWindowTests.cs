@@ -7,6 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.VisualTree;
 using ReconMediaPlayer.App.Views;
 using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Session;
@@ -98,6 +99,115 @@ public sealed class MainWindowTests : IDisposable
         Assert.Equal(server.Address("radio.wav"), again.Model.Queue.Items.Single().Path);
         Assert.Equal(before, server.Requests);
         again.Close();
+    }
+
+    private static void Run(MainWindow window, string command) => window.Commands.Single(c => c.Name == command).Run();
+
+    [AvaloniaFact]
+    public void TheHelpMenuIsInTheSuitesOrder()
+    {
+        var window = Open();
+
+        var headers = window.FindControl<MenuItem>("HelpMenu")!.Items.OfType<MenuItem>().Select(i => (string)i.Header!).ToList();
+
+        Assert.Equal(["_Help Center", "_Tutorial", "Check for _Updates…"], headers.Take(3));
+        Assert.StartsWith("_About RT Media Player", headers[^1]);
+        Assert.Equal(Avalonia.Input.Key.F1, window.Commands.Single(c => c.Name == "Help Center").Key);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void TheHelpCenterHasGuidesSearchesThemAndItsButtonsWork()
+    {
+        var window = Open();
+
+        Run(window, "Help Center");
+
+        var help = window.OpenHelp!;
+        Assert.Equal("00-home", help.Listed[0].Id);
+        Assert.Contains("RT Media Player Help", help.PageText);
+        help.Search("subtitles");
+        Assert.Contains("03-video", help.Listed.Select(g => g.Id));
+        Assert.DoesNotContain("04-web-address", help.Listed.Select(g => g.Id));
+        help.Search("zzzqq");
+        Assert.Contains("No guide has all those words.", help.PageText);
+        help.Search("settings");
+        Assert.All(help.GetVisualDescendants().OfType<Button>(), b => Assert.False(string.IsNullOrEmpty(AutomationProperties.GetName(b)), "a button has no name"));
+
+        help.Search("web address");
+        help.FindDescendantOfType<ListBox>()!.SelectedItem = help.Listed.Single(g => g.Id == "04-web-address");
+        var button = help.GetVisualDescendants().OfType<Button>().First(b => (b.Content as string) == "Open web address");
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.True(window.Model.ShowAddress);
+
+        Run(window, "Help Center"); // a second ask brings the same window forward
+        Assert.Same(help, window.OpenHelp);
+        help.Close();
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void AboutSaysTheVersionAndHasTheLinksAndDetails()
+    {
+        var window = Open();
+
+        Run(window, "About RT Media Player");
+
+        var about = window.OpenAbout!;
+        Assert.Equal(["Website", "What's new in this version", "Report a problem or suggest a feature", "Source code"], about.LinkNames);
+        var texts = about.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToList();
+        Assert.Contains(texts, t => t.StartsWith("RT Media Player ") && t.Contains("VLC engine"));
+        Assert.Contains(texts, t => t.StartsWith("©") && t.Contains("Recon Towers"));
+        Assert.Equal("https://github.com/neogentrics/rt-media-player/releases/tag/v0.1.0-alpha.5", AppInfo.ReleaseNotes("0.1.0-alpha.5"));
+        Assert.All(about.GetVisualDescendants().OfType<Button>(), b => Assert.False(string.IsNullOrEmpty(AutomationProperties.GetName(b))));
+        about.Close();
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task TheTourIsOfferedOnceThenSkippedResumedFinishedAndLeavesNoPracticeSound()
+    {
+        var first = OpenRemembering();
+        var card = first.FindControl<Border>("TutorialCard")!;
+        Assert.True(card.IsVisible); // offered on the first start
+        first.FindControl<Button>("TutorialSkip")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // "Not now"
+        Assert.False(card.IsVisible);
+        first.Close();
+
+        var second = OpenRemembering();
+        Assert.False(second.FindControl<Border>("TutorialCard")!.IsVisible); // not offered again
+
+        Run(second, "Tutorial"); // from Help: the first step
+        card = second.FindControl<Border>("TutorialCard")!;
+        Assert.True(card.IsVisible);
+        Assert.Equal("Step 1 of 6", second.FindControl<TextBlock>("TutorialCount")!.Text);
+        Assert.True(second.FindControl<Button>("TutorialPractice")!.IsVisible);
+        Assert.All(card.GetVisualDescendants().OfType<Button>(), b => Assert.False(string.IsNullOrEmpty(AutomationProperties.GetName(b))));
+
+        second.FindControl<Button>("TutorialPractice")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Until(() => second.Model.IsPlaying);
+        Assert.Contains(second.Model.Queue.Items, i => i.Path.EndsWith("rt-media-player-practice-sound.wav"));
+
+        second.FindControl<Button>("TutorialNext")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        second.FindControl<Button>("TutorialNext")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal("Step 3 of 6", second.FindControl<TextBlock>("TutorialCount")!.Text);
+        second.FindControl<Button>("TutorialSkip")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // leaves part way
+        Assert.DoesNotContain(second.Model.Queue.Items, i => i.Path.EndsWith("rt-media-player-practice-sound.wav"));
+        second.Close();
+
+        var third = OpenRemembering();
+        Run(third, "Tutorial"); // carries on where it stopped
+        Assert.Equal("Step 3 of 6", third.FindControl<TextBlock>("TutorialCount")!.Text);
+        for (var i = 0; i < 3; i++) third.FindControl<Button>("TutorialNext")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal("Done", third.FindControl<Button>("TutorialNext")!.Content);
+        third.FindControl<Button>("TutorialNext")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.False(third.FindControl<Border>("TutorialCard")!.IsVisible);
+        third.Close();
+
+        var fourth = OpenRemembering();
+        Run(fourth, "Tutorial"); // after finishing, from the start again
+        Assert.Equal("Step 1 of 6", fourth.FindControl<TextBlock>("TutorialCount")!.Text);
+        fourth.Close();
     }
 
     [AvaloniaFact]

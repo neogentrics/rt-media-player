@@ -76,6 +76,7 @@ public partial class MainWindow : Window
         SetUpLayout();
         SetUpKeys();
         SetUpMenus(); // after the commands they show
+        SetUpHelp();
         _store = store;
         _settings = store?.Load() ?? new Settings();
         if (store is null) RestoreSize();
