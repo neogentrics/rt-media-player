@@ -17,7 +17,8 @@ jobs:
   unix:
     strategy:
       matrix:
-        os: [ macos-latest, ubuntu-latest ]
+        # macos-latest is Apple silicon; macos-15-intel is an Intel Mac, so each build is opened on its own kind.
+        os: [ macos-latest, macos-15-intel, ubuntu-latest ]
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -138,7 +139,8 @@ jobs:
         for f in ReconTowers.RTMediaPlayer-win-Setup.exe ReconTowers.RTMediaPlayer-win-Portable.zip \
                  releases.rtwin.json "ReconTowers.RTMediaPlayer-$VERSION-rtwin-full.nupkg" \
                  releases.win.json "ReconTowers.ReconMediaPlayer-$VERSION-full.nupkg" \
-                 "RTMediaPlayer-$VERSION-linux-x64.tar.gz" "RTMediaPlayer-$VERSION-macos-arm64.zip"; do
+                 "RTMediaPlayer-$VERSION-linux-x64.tar.gz" "RTMediaPlayer-$VERSION-macos-arm64.zip" \
+                 "RTMediaPlayer-$VERSION-macos-x64.zip"; do
           test -f "$f" || { echo "::error::Missing $f"; exit 1; }
         done
         for f in ReconTowers.ReconMediaPlayer-win-Setup.exe ReconTowers.ReconMediaPlayer-win-Portable.zip; do
