@@ -43,6 +43,7 @@ public partial class MainWindow
             new("Normal speed", "Backspace", () => Model.Speed = 1.0, Key.Back),
             new("Open file", "Ctrl+O", () => OpenFiles(this, new RoutedEventArgs()), Key.O, ctrl),
             new("Open folder", "Ctrl+Shift+O", () => OpenFolder(this, new RoutedEventArgs()), Key.O, ctrl | shift),
+            new("Open web address", "Ctrl+L", () => Model.ShowAddressBoxCommand.Execute(null), Key.L, ctrl),
             new("Show or hide the playlist", "Q", () => Model.ShowQueue = !Model.ShowQueue, Key.Q),
             new("Add files to the playlist", "", () => AddFiles(this, new RoutedEventArgs())),
             new("Add a folder to the playlist", "", () => AddFolder(this, new RoutedEventArgs())),
@@ -77,6 +78,13 @@ public partial class MainWindow
             if (Model.Message == _flashed) Model.Message = "";
         };
         PaletteSearch.TextChanged += (_, _) => FilterPalette();
+        AddressBox.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter) Model.OpenAddressCommand.Execute(null);
+            else if (e.Key == Key.Escape) Model.CancelAddressCommand.Execute(null);
+            else return;
+            e.Handled = true;
+        };
         PaletteList.Tapped += (_, e) =>
         {
             if ((e.Source as Control)?.DataContext is PlayerCommand command) RunFromPalette(command);

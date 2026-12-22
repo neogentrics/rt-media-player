@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using ReconMediaPlayer.Core.Playback;
 
 namespace ReconMediaPlayer.Core.Queue;
 
@@ -194,6 +195,8 @@ public static class M3u
 
     private static string PathToWrite(QueueItem item, string folder)
     {
+        // An address the person pasted is written as it is. Read back, it is not played (see Resolve).
+        if (item.Problem == QueueProblem.None && WebAddress.Is(item.Path)) return item.Path;
         if (item.Written is not null)
         {
             // As it was written, if it still means the same file from where we save.
