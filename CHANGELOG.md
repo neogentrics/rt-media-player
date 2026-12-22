@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.0-alpha.6] - 2026-12-22
+
 ### Added
 - **Spanish, French and German.** Settings, Language picks one, or Automatic follows the computer; the words change at once. Every word the player shows is in one table (`words.tsv`), and the tests fail if a phrase lacks a language, a blank, or a menu key. The Help Center guides are still English only.
 - **Access checks.** A test makes sure every button, slider, list and box has a name a screen reader can say, that Tab reaches them all, and that every word on screen is in the table. Contrast is now checked for the page's own words, a chosen row and the accent in every theme and look, and High Contrast is held to 7:1.
@@ -15,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - The quieter words in the playlist (numbers, artists, times) are smaller instead of faded, so they stay readable in every theme and look.
 
-## [0.1.0-alpha.5] - unreleased
+## [0.1.0-alpha.5] - 2026-12-19
 
 ### Changed
 - **The app is now RT Media Player**, in the RT Essentials family, and lives at github.com/neogentrics/rt-media-player. Every name a person sees says so: the window, the installer, the Start menu, Open With, the list of installed apps, and the file names of the downloads.
