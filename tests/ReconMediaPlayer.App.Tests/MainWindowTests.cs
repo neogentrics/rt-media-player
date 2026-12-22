@@ -897,16 +897,21 @@ public sealed class MainWindowTests : IDisposable
         window.Close();
     }
 
+    /// <summary>
+    /// Kept from one run to the next. Read from the store, not by opening a second window: the test
+    /// platform has no real fonts, so it can't lay out a window in an embedded family.
+    /// </summary>
     [AvaloniaFact]
-    public void TheTypefaceComesBack()
+    public void TheTypefaceIsKept()
     {
         var first = OpenRemembering();
         first.Model.TypefaceIndex = 2;
         first.Close();
-        var again = OpenRemembering();
-        Assert.Equal(2, again.Model.TypefaceIndex);
-        again.Close();
+        var kept = new SessionStore(Path.Combine(_folder, "data")).Load();
+        Assert.Equal(ReconMediaPlayer.Core.Theming.Typefaces.All[2].Id, kept.Typeface);
         Application.Current!.Resources.Remove("ContentControlThemeFontFamily");
+        Assert.Equal("default", new Settings().Typeface);
+        Assert.Same(ReconMediaPlayer.Core.Theming.Typefaces.Default, ReconMediaPlayer.Core.Theming.Typefaces.Find("gone"));
     }
 
     [AvaloniaFact]

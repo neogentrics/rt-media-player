@@ -47,6 +47,9 @@
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../licenses/*.txt" Link="licenses/%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Each typeface keeps its own licence beside a copy of its name: licenses/fonts/<family>/LICENSE.txt. -->
+    <Content Include="Assets/fonts/*/LICENSE.txt" Link="licenses/fonts/%(RecursiveDir)LICENSE.txt"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- A self-contained copy bundles the .NET runtime. Its licence and notices are taken from the
