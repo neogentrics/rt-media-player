@@ -1,34 +1,38 @@
 {
   "now": {
-    "title": "The third alpha is out",
-    "note": "A Windows test build with the new look, clearer buttons and the Crystal look.",
+    "title": "Version 1.1.0 is out",
+    "note": "RT Media Player 1.0.0 was the first official release, for Windows. 1.1.0 adds six typefaces to choose from.",
     "items": [
       {
         "title": "Done",
-        "text": "Three test builds. The third adds clearer buttons, the Crystal look, a tidier Library bar and the song-length fix."
+        "text": "1.0.0 (Windows, with web addresses, languages in English, Spanish, French and German, Help Center and automatic updates) and 1.1.0 (the typefaces, which are the shared ones from recon-theme)."
       },
       {
         "title": "Next",
-        "text": "Your try of the third alpha on Windows."
+        "text": "A build for Intel Macs next to the Apple silicon one."
       },
       {
         "title": "Then",
-        "text": "Fixes for what you find, then the road to 1.0: Mac and Linux, help and languages."
+        "text": "A real installer and self-updating for Mac and Linux, then your library: folders, search, playlists that follow rules."
       }
     ]
   },
   "waiting": {
-    "title": "Try the third alpha",
-    "text": "Try the Crystal look in Settings, switch layouts under View, and say what looks wrong."
+    "title": "Try it on a Mac or Linux",
+    "text": "The Mac and Linux builds have been made but nobody has tried them yet. If you have one, say what happens when you open it."
   },
   "questions": [
     {
-      "q": "How far is 1.0?",
-      "a": "The alpha has 10 features and 1.0 adds 8 more. 10 of those 18 are built. Before 1.0 it also needs legal advice on the bundled decoders, a check of the licence notices, tries on all three systems and your yes."
+      "q": "Is there a Mac build?",
+      "a": "Yes, for Apple silicon, as a plain download. A build for Intel Macs is the next small change. A proper installer and automatic updates for Mac and Linux come after that."
     },
     {
       "q": "Can I switch layouts?",
       "a": "Yes, from the View menu or the Settings window, without stopping what is playing. The layouts may become skins in 1.5."
+    },
+    {
+      "q": "Can I change the typeface?",
+      "a": "Yes, from 1.1.0: Settings, Typeface, or the View menu. There are six shared ones, including two made to be easier to read (Atkinson Hyperlegible Next and OpenDyslexic)."
     },
     {
       "q": "Will DVD menus work?",
