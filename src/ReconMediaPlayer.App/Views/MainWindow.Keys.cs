@@ -74,7 +74,7 @@ public partial class MainWindow
             new("Change subtitle colour", "", () => Flash(Words.T("Subtitles") + ": " + Model.SubtitleColours[Model.SubtitleColourIndex = (Model.SubtitleColourIndex + 1) % Model.SubtitleColours.Count])),
             new("Open the files on the other computer", "", () => Model.OpenThemCommand.Execute(null)),
             new("Leave the files on the other computer", "", () => Model.LeaveThemCommand.Execute(null)),
-            new("Check for updates", "", () => _ = Model.LookForUpdate(asked: true)),
+            new("Check for Updates…", "", () => _ = Model.LookForUpdate(asked: true)),
             new("Restart to update", "", RestartToUpdate),
             new("Help Center", "F1", ShowHelp, Key.F1),
             new("Tutorial", "", StartTutorial),

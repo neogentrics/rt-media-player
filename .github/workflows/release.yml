@@ -125,6 +125,9 @@ jobs:
 
     # Two Windows packages from one build: the new one people download, and the old id, which
     # is only there so installed alphas update in place. Its Setup must never be offered.
+    # BOTH feeds go in EVERY release until the old install folder is retired (see ROADMAP.md):
+    # releases.win.json is what installs made under the old name read, releases.rtwin.json is
+    # what new installs read. Leave either out and that group stops finding updates.
     - name: Check the files
       shell: bash
       env:

@@ -85,12 +85,21 @@ public sealed class UpdateTests
 
     private sealed class Feed(params string[] versions) : IUpdateSource
     {
+        public string? AskedId, AskedChannel;
+
         public Task<VelopackAssetFeed> GetReleaseFeed(IVelopackLogger logger, string? appId, string channel,
             Guid? stagingId = null, VelopackAsset? latestLocalRelease = null) =>
             Task.FromResult(new VelopackAssetFeed
             {
-                Assets = versions.Select(v => new VelopackAsset { Version = SemanticVersion.Parse(v) }).ToArray()
+                Assets = Note(appId, channel).Select(v => new VelopackAsset { Version = SemanticVersion.Parse(v) }).ToArray()
             });
+
+        private string[] Note(string? appId, string channel)
+        {
+            AskedId = appId;
+            AskedChannel = channel;
+            return versions;
+        }
 
         public Task DownloadReleaseEntry(IVelopackLogger logger, VelopackAsset releaseEntry, string localFile,
             Action<int> progress, CancellationToken cancelToken = default) => Task.CompletedTask;
@@ -106,5 +115,24 @@ public sealed class UpdateTests
         var feed = await source.GetReleaseFeed(null!, "app", "win");
 
         Assert.Equal(offered, string.Join(",", feed.Assets.Select(a => a.Version.ToString())));
+    }
+
+    // Installs made under the old name and under the new one each read their own feed, and the
+    // updater asks for the id and channel the install itself has, never one of its own.
+    [Theory]
+    [InlineData("ReconTowers.RTMediaPlayer", "rtwin")]
+    [InlineData("ReconTowers.ReconMediaPlayer", "win")]
+    public async Task AStableBuildTakesTheNewerStableAndNeverATestBuild(string id, string channel)
+    {
+        var feed = new Feed("0.1.0-alpha.5", "1.0.0", "1.0.1-beta.1", "1.1.0-alpha.1");
+        var source = new ForThisBuild(feed, testBuild: false);
+
+        var offered = (await source.GetReleaseFeed(null!, id, channel)).Assets.Select(a => a.Version).ToArray();
+
+        Assert.Equal(id, feed.AskedId);
+        Assert.Equal(channel, feed.AskedChannel);
+        Assert.Equal("1.0.0", Assert.Single(offered).ToString());
+        Assert.True(offered[0] > SemanticVersion.Parse("0.9.0"));
+        Assert.False(offered[0] > SemanticVersion.Parse("1.0.0")); // 1.0.0 itself is not an update for 1.0.0
     }
 }

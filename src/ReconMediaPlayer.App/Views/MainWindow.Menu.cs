@@ -51,7 +51,7 @@ public partial class MainWindow
             {
                 Run("_Help Center", "Help Center"),
                 Run("_Tutorial", "Tutorial"),
-                Run("Check for _Updates…", "Check for updates")
+                Run("Check for _Updates…", "Check for Updates…")
             };
             if (Model.ReadyVersion is not null) items.Add(Item(Model.RestartText, RestartToUpdate));
             items.Add(Item(Words.F("_About {0}", $"{AppInfo.Name} {AppInfo.Version}".TrimEnd()), ShowAbout));
