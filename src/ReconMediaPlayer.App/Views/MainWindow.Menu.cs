@@ -35,7 +35,8 @@ public partial class MainWindow
             Choices("L_ayout", Model.LayoutChoices, Model.LayoutIndex, i => Model.LayoutIndex = i),
             Choices("_Theme", Model.ThemeChoices.Select(t => t.Label), Model.ThemeChoices.ToList().IndexOf(Model.SelectedTheme),
                 i => Model.SelectedTheme = Model.ThemeChoices[i]),
-            Choices("_Look", Model.LookChoices, Model.LookIndex, i => Model.LookIndex = i)
+            Choices("_Look", Model.LookChoices, Model.LookIndex, i => Model.LookIndex = i),
+            Choices("Typefa_ce", Model.TypefaceChoices, Model.TypefaceIndex, i => Model.TypefaceIndex = i)
         ]);
         Fill(ToolsMenu, () =>
         [

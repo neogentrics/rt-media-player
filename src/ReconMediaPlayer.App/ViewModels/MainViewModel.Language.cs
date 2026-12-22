@@ -39,7 +39,7 @@ public partial class MainViewModel
     /// </summary>
     public void SayAgain()
     {
-        var (layout, repeat, size, colour, look) = (LayoutIndex, RepeatIndex, SubtitleSizeIndex, SubtitleColourIndex, LookIndex);
+        var (layout, repeat, size, colour, look, typeface) = (LayoutIndex, RepeatIndex, SubtitleSizeIndex, SubtitleColourIndex, LookIndex, TypefaceIndex);
 
         var wasNothing = Words.Languages.Any(l => Words.In(l.Code, NothingKey) == Title);
 
@@ -48,6 +48,7 @@ public partial class MainViewModel
         SubtitleSizes = Said("Small", "Normal", "Large", "Very large");
         SubtitleColours = Said("White", "Yellow", "Cyan", "Green");
         ThemeChoices[0].Label = Words.T("Auto (follow the system)");
+        TypefaceChoices = TypefaceNames();
 
         // The pickers have just been told that nothing is chosen, and said so to the model: put the places back.
         LayoutIndex = layout;
@@ -55,6 +56,7 @@ public partial class MainViewModel
         SubtitleSizeIndex = size;
         SubtitleColourIndex = colour;
         LookIndex = look;
+        TypefaceIndex = typeface;
         OnPropertyChanged(nameof(LanguageChoices));
         OnPropertyChanged(nameof(LanguageIndex));
         OnPropertyChanged(nameof(RepeatName));

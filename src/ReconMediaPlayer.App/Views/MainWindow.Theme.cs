@@ -25,9 +25,22 @@ public partial class MainWindow
 
     private void SetUpTheme()
     {
+        ApplyTypeface();
         if (PlatformSettings is { } platform) platform.ColorValuesChanged += (_, _) => ApplyTheme();
         foreach (var sheen in new[] { TopSheen, ControlsSheen, QueueSheen, SideSheen }) sheen.SizeChanged += (_, _) => Facet(sheen);
         ApplyTheme();
+    }
+
+    /// <summary>
+    /// Every window takes its typeface from one app resource, so choosing one changes them all, the
+    /// open ones too. The static files are embedded; asking for a family by its folder finds them.
+    /// </summary>
+    private void ApplyTypeface()
+    {
+        if (Application.Current?.Resources is not { } resources) return;
+        var chosen = Model.Typeface;
+        if (chosen.IsDefault) resources.Remove("ContentControlThemeFontFamily");
+        else resources["ContentControlThemeFontFamily"] = new FontFamily($"avares://RTMediaPlayer/Assets/fonts/{chosen.Folder}#{chosen.Family}");
     }
 
     private void ApplyTheme()

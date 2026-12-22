@@ -295,6 +295,7 @@ public partial class MainViewModel : ObservableObject
         settings.CheckUpdates = CheckUpdates;
         settings.Theme = SelectedTheme?.Id ?? "auto";
         settings.Look = ((Look)Math.Max(0, LookIndex)).ToString();
+        settings.Typeface = Typeface.Id;
         settings.Layout = ((PlayerLayout)Math.Max(0, LayoutIndex)).ToString();
 
         var resuming = _resume is not null && _resume == Queue.Current;
@@ -326,6 +327,7 @@ public partial class MainViewModel : ObservableObject
         var id = ReconThemes.Find(settings.Theme)?.Id;
         SelectedTheme = ThemeChoices.FirstOrDefault(c => c.Id == id) ?? ThemeChoices[0];
         LookIndex = Enum.TryParse<Look>(settings.Look, out var look) && Enum.IsDefined(look) ? (int)look : 0;
+        TypefaceIndex = Math.Max(0, Typefaces.All.ToList().FindIndex(t => t.Id == settings.Typeface));
 
         if (!queue || settings.Queue is not { Items: not null } saved) return;
         saved.RestoreTo(Queue);

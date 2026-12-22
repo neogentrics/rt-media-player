@@ -84,6 +84,7 @@ public partial class MainWindow
             .. Model.ThemeChoices.Select(t => new PlayerCommand($"Theme: {(t.Id == "auto" ? "Auto (follow the system)" : t.Label)}", "", () => Model.SelectedTheme = t)),
             .. Model.LayoutChoices.Select((name, i) => new PlayerCommand($"Layout: {Enum.GetNames<PlayerLayout>()[i]}", "", () => Model.LayoutIndex = i)),
             .. Model.LookChoices.Select((name, i) => new PlayerCommand($"Look: {name}", "", () => Model.LookIndex = i)),
+            .. Model.TypefaceChoices.Select((name, i) => new PlayerCommand($"Typeface: {name}", "", () => Model.TypefaceIndex = i)),
         ];
 
         _flash.Tick += (_, _) =>

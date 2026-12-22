@@ -30,6 +30,8 @@ public sealed class Settings
     public bool TutorialDone { get; set; }
     public string Theme { get; set; } = "auto";
     public string Look { get; set; } = "Solid";
+    /// <summary>"default" (the player's own), or a typeface's id from the shared list.</summary>
+    public string Typeface { get; set; } = "default";
     public string Layout { get; set; } = "Library";
     // The Compact layout is narrow and tall, so it keeps a size of its own.
     public double CompactWidth { get; set; }

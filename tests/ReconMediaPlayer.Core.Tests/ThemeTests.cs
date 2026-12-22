@@ -13,12 +13,47 @@ public class ThemeTests
         using var theLock = JsonDocument.Parse(ReconThemes.Text("theme.lock"));
         var files = theLock.RootElement.GetProperty("files").EnumerateObject().ToList();
 
-        Assert.Equal(["theme.css", "themes.json", "crystal.json", "crystal-colors.json"], files.Select(f => f.Name));
+        Assert.Equal(["theme.css", "themes.json", "crystal.json", "crystal-colors.json", "fonts.json"], files.Select(f => f.Name));
         foreach (var file in files)
         {
             var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(ReconThemes.Text(file.Name))));
             Assert.Equal(file.Value.GetString(), hash);
         }
+    }
+
+    /// <summary>The typeface files are copies too: the lock names each one, and they are the files embedded in the app.</summary>
+    [Fact]
+    public void TheCopiedTypefaceFilesAreAsTheLockSays()
+    {
+        using var theLock = JsonDocument.Parse(ReconThemes.Text("theme.lock"));
+        var fonts = theLock.RootElement.GetProperty("fonts").EnumerateObject().ToList();
+        Assert.True(fonts.Count >= 12);
+
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "Directory.Build.props"))) root = Path.GetDirectoryName(root)!;
+        var assets = Path.Combine(root, "src", "ReconMediaPlayer.App", "Assets", "fonts");
+        foreach (var file in fonts)
+            Assert.Equal(file.Value.GetString(), Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(assets, file.Name)))));
+        // Nothing else is shipped from there, and every family has its licence beside its files.
+        Assert.Equal(fonts.Count, Directory.GetFiles(assets, "*", SearchOption.AllDirectories).Length);
+        foreach (var family in Typefaces.All.Where(t => !t.IsDefault))
+        {
+            Assert.Contains(fonts, f => f.Name == $"{family.Folder}/LICENSE.txt");
+            Assert.Equal(2, fonts.Count(f => f.Name.StartsWith(family.Folder + "/") && !f.Name.EndsWith(".txt")));
+        }
+    }
+
+    [Fact]
+    public void TheTypefacesAreTheSharedFamiliesAfterTheDefault()
+    {
+        Assert.Equal("default", Typefaces.All[0].Id);
+        Assert.True(Typefaces.All[0].IsDefault);
+        Assert.Equal(
+            ["atkinson-hyperlegible-next", "lexend", "opendyslexic", "inter", "literata", "jetbrains-mono"],
+            Typefaces.All.Skip(1).Select(t => t.Id));
+        Assert.Equal("JetBrains Mono", Typefaces.Find("jetbrains-mono").Family);
+        Assert.Same(Typefaces.Default, Typefaces.Find("no such typeface"));
+        Assert.Same(Typefaces.Default, Typefaces.Find(null));
     }
 
     [Fact]

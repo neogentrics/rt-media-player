@@ -28,12 +28,12 @@
         <TextBlock Text="The guides in the Help Center are in English." FontSize="12" Opacity="0.8"/>
 
         <TextBlock Classes="heading" Text="Appearance"/>
-        <Grid ColumnDefinitions="90,*">
+        <Grid ColumnDefinitions="110,*">
             <TextBlock Classes="label" Text="Layout"/>
             <ComboBox Grid.Column="1" AutomationProperties.Name="Layout"
                       ItemsSource="{Binding LayoutChoices}" SelectedIndex="{Binding LayoutIndex}"/>
         </Grid>
-        <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,8,Auto">
+        <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,8,Auto,8,Auto">
             <TextBlock Classes="label" Text="Theme"/>
             <ComboBox Grid.Column="1" AutomationProperties.Name="Theme" MaxDropDownHeight="300"
                       ItemsSource="{Binding ThemeChoices}" SelectedItem="{Binding SelectedTheme}">
@@ -46,6 +46,9 @@
             <TextBlock Grid.Row="2" Classes="label" Text="Look"/>
             <ComboBox Grid.Row="2" Grid.Column="1" AutomationProperties.Name="Look"
                       ItemsSource="{Binding LookChoices}" SelectedIndex="{Binding LookIndex}"/>
+            <TextBlock Grid.Row="4" Classes="label" Text="Typeface"/>
+            <ComboBox Grid.Row="4" Grid.Column="1" AutomationProperties.Name="Typeface" MaxDropDownHeight="300"
+                      ItemsSource="{Binding TypefaceChoices}" SelectedIndex="{Binding TypefaceIndex}"/>
         </Grid>
         <TextBlock Text="High Contrast stays flat." FontSize="12" Opacity="0.8"/>
 

@@ -876,6 +876,39 @@ public sealed class MainWindowTests : IDisposable
         window.Close();
     }
 
+    /// <summary>A chosen typeface reaches every window through one resource, and the files it names are in the app.</summary>
+    [AvaloniaFact]
+    public void ATypefaceIsChosenForEveryWindow()
+    {
+        var window = Open();
+        var all = ReconMediaPlayer.Core.Theming.Typefaces.All;
+        Assert.Equal(all.Count, window.Model.TypefaceChoices.Count);
+        foreach (var family in all.Skip(1))
+        {
+            window.Model.TypefaceIndex = all.ToList().IndexOf(family);
+            Assert.Equal(family.Family, window.FontFamily.Name);
+            Assert.Contains(window.Commands, c => c.Name == $"Typeface: {family.Label}");
+            foreach (var file in new[] { "Regular", "Bold" })
+                Assert.Contains(Avalonia.Platform.AssetLoader.GetAssets(new Uri($"avares://RTMediaPlayer/Assets/fonts/{family.Folder}/"), null)
+                    .Select(u => Path.GetFileName(u.LocalPath)), name => name.Contains(file));
+        }
+        window.Model.TypefaceIndex = 0; // the player's own again
+        Assert.NotEqual("Lexend", window.FontFamily.Name);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void TheTypefaceComesBack()
+    {
+        var first = OpenRemembering();
+        first.Model.TypefaceIndex = 2;
+        first.Close();
+        var again = OpenRemembering();
+        Assert.Equal(2, again.Model.TypefaceIndex);
+        again.Close();
+        Application.Current!.Resources.Remove("ContentControlThemeFontFamily");
+    }
+
     [AvaloniaFact]
     public void TheThemeComesBack()
     {
