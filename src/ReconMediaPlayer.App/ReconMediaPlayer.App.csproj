@@ -31,6 +31,8 @@
   <!-- The same icon again, inside the app, for its windows. -->
   <ItemGroup>
     <AvaloniaResource Include="../../build/icon.ico" Link="icon.ico" />
+    <!-- The shared typefaces (static Regular and Bold), from recon-theme's fonts-native group. -->
+    <AvaloniaResource Include="Assets/fonts/**" />
   </ItemGroup>
 
   <!-- The Help Center guides, plain Markdown files, travel with every copy. -->
@@ -44,6 +46,9 @@
     <Content Include="../../LICENSE;../../THIRD_PARTY_NOTICES.md" Link="%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../licenses/*.txt" Link="licenses/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Each typeface keeps its own licence beside a copy of its name: licenses/fonts/<family>/LICENSE.txt. -->
+    <Content Include="Assets/fonts/*/LICENSE.txt" Link="licenses/fonts/%(RecursiveDir)LICENSE.txt"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 

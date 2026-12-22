@@ -876,6 +876,44 @@ public sealed class MainWindowTests : IDisposable
         window.Close();
     }
 
+    /// <summary>A chosen typeface reaches every window through one resource, and the files it names are in the app.</summary>
+    [AvaloniaFact]
+    public void ATypefaceIsChosenForEveryWindow()
+    {
+        var window = Open();
+        var all = ReconMediaPlayer.Core.Theming.Typefaces.All;
+        Assert.Equal(all.Count, window.Model.TypefaceChoices.Count);
+        foreach (var family in all.Skip(1))
+        {
+            window.Model.TypefaceIndex = all.ToList().IndexOf(family);
+            Assert.Equal(family.Family, window.FontFamily.Name);
+            Assert.Contains(window.Commands, c => c.Name == $"Typeface: {family.Label}");
+            foreach (var file in new[] { "Regular", "Bold" })
+                Assert.Contains(Avalonia.Platform.AssetLoader.GetAssets(new Uri($"avares://RTMediaPlayer/Assets/fonts/{family.Folder}/"), null)
+                    .Select(u => Path.GetFileName(u.LocalPath)), name => name.Contains(file));
+        }
+        window.Model.TypefaceIndex = 0; // the player's own again
+        Assert.NotEqual("Lexend", window.FontFamily.Name);
+        window.Close();
+    }
+
+    /// <summary>
+    /// Kept from one run to the next. Read from the store, not by opening a second window: the test
+    /// platform has no real fonts, so it can't lay out a window in an embedded family.
+    /// </summary>
+    [AvaloniaFact]
+    public void TheTypefaceIsKept()
+    {
+        var first = OpenRemembering();
+        first.Model.TypefaceIndex = 2;
+        first.Close();
+        var kept = new SessionStore(Path.Combine(_folder, "data")).Load();
+        Assert.Equal(ReconMediaPlayer.Core.Theming.Typefaces.All[2].Id, kept.Typeface);
+        Application.Current!.Resources.Remove("ContentControlThemeFontFamily");
+        Assert.Equal("default", new Settings().Typeface);
+        Assert.Same(ReconMediaPlayer.Core.Theming.Typefaces.Default, ReconMediaPlayer.Core.Theming.Typefaces.Find("gone"));
+    }
+
     [AvaloniaFact]
     public void TheThemeComesBack()
     {

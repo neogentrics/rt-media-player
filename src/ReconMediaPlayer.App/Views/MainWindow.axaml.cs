@@ -173,6 +173,7 @@ public partial class MainWindow : Window
         if (e.PropertyName == nameof(MainViewModel.ShowUpdateCard)) PlaceUpdateCard();
         if (e.PropertyName is nameof(MainViewModel.SelectedTheme) or nameof(MainViewModel.LookIndex) && _skin is not null)
             ApplyTheme();
+        if (e.PropertyName == nameof(MainViewModel.TypefaceIndex)) ApplyTypeface();
         if (e.PropertyName == nameof(MainViewModel.Title)) Title = $"{Model.Title} - RT Media Player";
     }
 
