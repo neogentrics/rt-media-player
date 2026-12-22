@@ -414,12 +414,12 @@ public sealed class PlayerEngine : IDisposable
     /// <summary>The engine inside VLC.app on a Mac, or null when VLC isn't installed.</summary>
     private static string? UseVlcApp()
     {
-        var found = MacVlc.Find("/Applications", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Applications"));
+        var found = MacVlc.Find("/Applications", System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Applications"));
         if (found is null) return null;
         // The engine reads this with the system's getenv, which Environment.SetEnvironmentVariable
         // doesn't reach on a Mac.
-        _ = setenv("VLC_PLUGIN_PATH", Path.Combine(found, "plugins"), 1);
-        return Path.Combine(found, "lib");
+        _ = setenv("VLC_PLUGIN_PATH", System.IO.Path.Combine(found, "plugins"), 1);
+        return System.IO.Path.Combine(found, "lib");
     }
 
     [DllImport("libc")]
