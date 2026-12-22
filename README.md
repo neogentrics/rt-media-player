@@ -15,7 +15,7 @@
 
 <br>
 
-Play your music, videos, audiobooks and discs on your own computer, in a window that can look like anything. You won't need
+Play your music and video on your own computer, in a window you can set up your own way (themes, looks and layouts). You won't need
 an account, and nothing is sent anywhere unless you ask.
 
 RT Media Player is a **Recon**-branded extra app from the Recon Towers Dev Department. It stands on its own. It isn't part
@@ -41,11 +41,11 @@ it is a good place to *listen* to what they make, such as an audiobook from RT A
 
 | | |
 |:---:|:---:|
-| <a href="docs/screenshots/library.png"><img src="docs/screenshots/library.png" alt="The Library layout: a menu bar, the cover and name of the song playing, and a table of songs"></a><br>Library, the layout it starts with | <a href="docs/screenshots/classic.png"><img src="docs/screenshots/classic.png" alt="The Classic layout: a large cover in the middle and the playlist on the right"></a><br>Classic, in the Ocean theme |
-| <a href="docs/screenshots/video.png"><img src="docs/screenshots/video.png" alt="A video of a boat at night with subtitles across the bottom"></a><br>Video with subtitles | <a href="docs/screenshots/theme.png"><img src="docs/screenshots/theme.png" alt="The Library layout in the Sepia theme with the Metallic look"></a><br>Sepia theme, Metallic look |
-| <a href="docs/screenshots/compact.png"><img src="docs/screenshots/compact.png" width="60%" alt="The Compact layout: a small tall window with the cover, the time, the controls and the playlist"></a><br>Compact, in the Crimson theme with the Glass look | |
+| <a href="docs/screenshots/library.png"><img src="docs/screenshots/library.png" alt="The Library layout: a menu bar, the cover and name of the song playing, and a table of songs"></a><br>Library, the layout it starts with | <a href="docs/screenshots/classic.png"><img src="docs/screenshots/classic.png" alt="The Classic layout: a large cover in the middle and the playlist on the right"></a><br>Classic, in the Dark theme |
+| <a href="docs/screenshots/video.png"><img src="docs/screenshots/video.png" alt="A video of a boat at night with subtitles across the bottom"></a><br>Video with subtitles | <a href="docs/screenshots/theme.png"><img src="docs/screenshots/theme.png" alt="The Library layout in the Sepia theme with the Crystal look"></a><br>Sepia theme, Crystal look |
+| <a href="docs/screenshots/compact.png"><img src="docs/screenshots/compact.png" width="60%" alt="The Compact layout: a small tall window with the cover, the time, the controls and the playlist"></a><br>Compact, in the Dark theme | |
 
-The album and the film are invented, and made by [a script](scripts/make-screenshot-media.sh). The pictures were taken on Windows, with the second alpha. The third adds the Crystal look and clearer buttons.
+The album and the film are invented, and made by [a script](scripts/make-screenshot-media.sh). The pictures were taken on Windows, with version 1.0.0.
 
 ### What it will do
 
