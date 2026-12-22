@@ -29,8 +29,8 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | ✅ Released 8 December 2026, since replaced by the second alpha |
 | [Second alpha](#second-alpha--0101-alpha2) | The new look: three layouts and a menu bar | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v0.1.0-alpha.2) 8 December 2026, a Windows test build |
 | [Next update](#next-update--010-alpha3) | Clearer buttons and the Crystal look | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v0.1.0-alpha.3) 9 December 2026, a Windows test build |
-| [v1.0](#v10--play-it) | Play it: the alpha, finished on all three systems | Planned |
-| [v1.1](#v11--your-library) | Your library and playlists | Planned |
+| [v1.0](#v10--play-it) | Play it: the alpha, finished (Windows complete) | ✅ Released 22 December 2026 |
+| [v1.1](#v11--your-library-and-mac-and-linux-installers) | Your library and playlists, Mac and Linux installers | Planned |
 | [v1.2](#v12--audiobooks) | Audiobooks: pick up where you stopped | Planned |
 | [v1.3](#v13--audio-cds) | Audio CDs | Planned |
 | [v1.4](#v14--sound) | Sound: equaliser, gapless, volume levelling | Planned |
@@ -124,12 +124,11 @@ After 1.0, as its own tested release. **Not part of 1.0.** Until then both folde
 
 ## v1.0 — Play it
 
-The alpha, finished. Everything the suite promises of every app, on all three systems.
+**Released on 22 December 2026.** The alpha, finished, with Windows complete. Mac and Linux are plain downloads in 1.0; their installers and updaters moved to v1.1 (the owner accepted this on 22 December).
 
 | Feature | Size | Details |
 |---|:-:|---|
-| Windows, Mac and Linux | L | Installers for all three, tested by the tests on all three. |
-| Updates on Mac and Linux | M | The alpha's updater on the other two systems. Where the app can't replace itself, the notice offers the download page. |
+| ✅ Windows installer and updates | L | Installer, updates in place for alphas and new downloads, the card with Restart to update and Later. Mac and Linux installers and updates moved to v1.1. |
 | ✅ Help Center, tutorial and About | M | In the same order as the other apps' Help menu: *Help Center* (`F1`: a home page and nine searchable guides, plain Markdown files in `help/`, buttons that jump to a setting), *Tutorial* (a hands-on tour with a practice sound, offered on the first start and to anyone updating from an alpha, skippable, resumable, replayable), *Check for Updates…*, *About RT Media Player* (version, portable mark, four links, details to copy, licence and notices). The command palette (`Ctrl+K`) was already there. |
 | ✅ Checked for access and languages | M | Every button and control has a name for a screen reader, and a test keeps it so. Every theme and look passes WCAG AA for the page, the bars, the quieter words, a chosen row and the accent, and High Contrast (which Windows turns on by itself) is held to 7:1. Nothing on the bars is faded. Everything works from the keyboard (Tab reaches every control, `Ctrl+K` every command). All words live in one table, `words.tsv`: English, Spanish, French and German, picked in Settings (Language) or taken from the computer, and changed at once without a restart. Tests fail until a new phrase has all four. **Not done:** the Help Center guides are English only; the theme and look names stay as the shared names; the Spanish, French and German were written by Claude and want a native reader; a real screen reader and Windows High Contrast were not tried. |
 | ✅ Open a web address | S | File, *Open web address* (`Ctrl+L`): paste a link (http or https) to a video, audio file or radio stream and play it. Only when the person does it: nothing is fetched in the background, and a playlist or a saved queue still never makes the app reach out by itself. Links with a name and password in them are refused. |
@@ -139,10 +138,12 @@ The alpha, finished. Everything the suite promises of every app, on all three sy
 
 **Test:** the alpha's tests on all three systems; install on a clean machine, update from the installed alpha to this one, with no reinstall and without losing the queue; a broken file in the middle of a queue is skipped with a message.
 
-## v1.1 — Your library
+## v1.1 — Your library, and Mac and Linux installers
 
 | Feature | Size | Details |
 |---|:-:|---|
+| Mac and Linux installers | L | Real installers for both, with VLC shipped inside, tested by the tests on both. Moved from 1.0. |
+| Updates on Mac and Linux | M | The Windows updater on the other two systems. Where the app can't replace itself, the notice offers the download page. Moved from 1.0. |
 | 🙋 Library | L | Tell it which folders hold your media. It reads titles, artists, albums, years and covers into a list you can sort and search. A local database, nothing leaves the computer. Watching folders is on only for folders the person added. |
 | Playlists | M | Make, rename and delete playlists. Import and export M3U, M3U8, PLS, XSPF and WPL. `.cue` sheets open as one album. |
 | Smart lists | M | Recently added, most played, never played, and "genre is …". |
