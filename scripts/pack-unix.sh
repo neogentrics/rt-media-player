@@ -32,9 +32,15 @@ Linux)
   stays_open "$work/try/$(basename "$folder")/RTMediaPlayer"
   ;;
 Darwin)
+  # The Mac it runs on decides which Mac it is for: Apple silicon (arm64) or Intel (x86_64).
+  case "$(uname -m)" in
+    arm64) rid=osx-arm64; label=macos-arm64 ;;
+    x86_64) rid=osx-x64; label=macos-x64 ;;
+    *) echo "::error::An unknown Mac: $(uname -m)"; exit 1 ;;
+  esac
   app="$work/RT Media Player.app"
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-  publish osx-arm64 "$app/Contents/Resources/app"
+  publish "$rid" "$app/Contents/Resources/app"
 
   cat > "$app/Contents/MacOS/launcher" <<'LAUNCH'
 #!/bin/bash
@@ -73,12 +79,13 @@ LAUNCH
 </dict></plist>
 PLIST
 
-  # Not notarised. An Apple silicon Mac still refuses code with no signature at all.
+  # Not notarised. An Apple silicon Mac still refuses code with no signature at all (an Intel one is
+  # happy with it, but the same steps are harmless there).
   find "$app/Contents/Resources/app" -type f \( -name '*.dylib' -o -name RTMediaPlayer -o -name createdump \) -exec codesign --force --sign - {} \;
   codesign --force --sign - "$app"
   codesign --verify "$app"
 
-  archive="$out/RTMediaPlayer-$version-macos-arm64.zip"
+  archive="$out/RTMediaPlayer-$version-$label.zip"
   ditto -c -k --keepParent "$app" "$archive"
   mkdir "$work/try"
   ditto -x -k "$archive" "$work/try"

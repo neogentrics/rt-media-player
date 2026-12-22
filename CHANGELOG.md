@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
+### Added
+- **A download for Intel Macs**, `RTMediaPlayer-<version>-macos-x64.zip`, next to the Apple silicon one. Each is built and opened on its own kind of Mac (macOS runners `macos-latest` and `macos-15-intel`) before a release goes out.
+
 ## [1.1.0] - 2026-12-23
 
 ### Added
