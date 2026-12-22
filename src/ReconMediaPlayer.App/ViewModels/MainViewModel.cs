@@ -124,6 +124,43 @@ public partial class MainViewModel : ObservableObject
         else Wait();
     }
 
+    /// <summary>The box for pasting a web address, and what the person typed in it.</summary>
+    [ObservableProperty] private bool _showAddress;
+    [ObservableProperty] private string _addressText = "";
+    [ObservableProperty] private string _addressProblem = "";
+
+    [RelayCommand]
+    private void ShowAddressBox()
+    {
+        AddressText = "";
+        AddressProblem = "";
+        ShowAddress = true;
+    }
+
+    [RelayCommand]
+    private void CancelAddress() => ShowAddress = false;
+
+    /// <summary>
+    /// Plays what the person pasted, in place of the queue. This is the only way the app reaches a
+    /// web address: nothing in a playlist or a saved queue does it by itself.
+    /// </summary>
+    [RelayCommand]
+    public void OpenAddress()
+    {
+        if (!WebAddress.TryParse(AddressText, out var address, out var why))
+        {
+            AddressProblem = why;
+            return;
+        }
+        ShowAddress = false;
+        Queue.Replace([new QueueItem(address, WebAddress.TitleOf(address))], null);
+        _failures = 0;
+        _droppedSubtitles = [];
+        _asking.Clear();
+        Ask([]);
+        PlayItem(Queue.Next());
+    }
+
     /// <summary>Puts them at the end of the queue. An empty queue starts playing.</summary>
     public void Add(IEnumerable<string> paths)
     {
@@ -424,7 +461,7 @@ public partial class MainViewModel : ObservableObject
         _over = true;
         MoveOn(item.Problem switch
         {
-            QueueProblem.WebAddress => $"{item.Title} is a web address, which this version doesn't play.",
+            QueueProblem.WebAddress => $"{item.Title} is a web address in a playlist, which isn't opened. To play it, use File, Open web address.",
             QueueProblem.OtherComputer => $"{item.Title} is on another computer, so it wasn't opened.",
             _ => $"{item.Title} is a playlist inside a playlist, which isn't played."
         });
@@ -441,6 +478,7 @@ public partial class MainViewModel : ObservableObject
     // Away from the window's thread: a file on a slow disk mustn't freeze it.
     private async void ReadTags(QueueItem item)
     {
+        if (WebAddress.Is(item.Path)) return; // nothing to read without fetching it
         var (tags, cover) = await Task.Run(() =>
         {
             var read = MediaTags.Read(item.Path);
@@ -482,7 +520,7 @@ public partial class MainViewModel : ObservableObject
                 break;
             case PlayerState.Ended or PlayerState.Failed when !_over:
                 _over = true;
-                MoveOn($"Can't play {Path.GetFileName(Engine.Path)}.");
+                MoveOn($"Can't play {(WebAddress.Is(Engine.Path) ? _shown?.Title : Path.GetFileName(Engine.Path))}.");
                 break;
             case PlayerState.Stopped:
                 HasPicture = false;

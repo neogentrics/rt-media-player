@@ -44,6 +44,63 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task APastedAddressPlaysAndABadOneSaysWhy()
+    {
+        MediaFactory.WriteWav(Path.Combine(_folder, "radio.wav"), seconds: 30);
+        using var server = new LocalServer(_folder);
+        var window = Open();
+        window.Model.ShowAddressBoxCommand.Execute(null);
+        Assert.True(window.Model.ShowAddress);
+        Assert.True(window.FindControl<Border>("AddressPanel")!.IsVisible);
+
+        window.Model.AddressText = "ftp://example.com/a.mp3";
+        window.Model.OpenAddress();
+        Assert.True(window.Model.ShowAddress); // stays open, with the reason
+        Assert.Contains("http", window.Model.AddressProblem);
+
+        window.Model.AddressText = server.Address("radio.wav");
+        window.Model.OpenAddress();
+
+        Assert.False(window.Model.ShowAddress);
+        await Until(() => window.Model.IsPlaying && window.Model.DurationSeconds > 25);
+        Assert.Equal(server.Address("radio.wav"), window.Model.Queue.Current!.Path);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task NothingReachesOutToAnAddressUntilThePersonPlaysIt()
+    {
+        MediaFactory.WriteWav(Path.Combine(_folder, "radio.wav"), seconds: 30);
+        using var server = new LocalServer(_folder);
+        var list = Path.Combine(_folder, "radio.m3u8");
+        File.WriteAllText(list, $"#EXTM3U\n#EXTINF:-1,Radio\n{server.Address("radio.wav")}\n");
+
+        // A playlist naming an address is not played, and not asked either.
+        var window = OpenRemembering();
+        window.Model.Open([list]);
+        await Task.Delay(1500);
+        Assert.Equal(0, server.Requests);
+        Assert.Contains("web address in a playlist", window.Model.Message);
+        window.Close();
+
+        // A pasted address is kept in the queue, and a new start only reads it back: no request,
+        // no tags, until the person plays.
+        window = OpenRemembering();
+        window.Model.AddressText = server.Address("radio.wav");
+        window.Model.OpenAddress();
+        await Until(() => window.Model.IsPlaying);
+        window.Model.StopCommand.Execute(null);
+        var before = server.Requests;
+        window.Close();
+
+        var again = OpenRemembering();
+        await Task.Delay(1500);
+        Assert.Equal(server.Address("radio.wav"), again.Model.Queue.Items.Single().Path);
+        Assert.Equal(before, server.Requests);
+        again.Close();
+    }
+
+    [AvaloniaFact]
     public async Task ReopeningLandsAtTheSameSecondAndWaitsForPlay()
     {
         MediaFactory.WriteWav(Path.Combine(_folder, "one.wav"), seconds: 3);

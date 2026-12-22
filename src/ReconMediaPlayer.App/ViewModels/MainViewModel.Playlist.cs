@@ -47,7 +47,7 @@ public partial class MainViewModel
 
     // Nothing on another computer is touched until the person plays it.
     private static bool MayLookAt(QueueItem item) =>
-        item.Problem == QueueProblem.None && item.Computer is null
+        item.Problem == QueueProblem.None && item.Computer is null && !WebAddress.Is(item.Path)
         && !item.Path.StartsWith(@"\\", StringComparison.Ordinal) && !item.Path.StartsWith("//", StringComparison.Ordinal);
 
     private void Note(QueueItem item, MediaTags tags)

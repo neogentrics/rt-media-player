@@ -180,7 +180,7 @@ public sealed class PlayerEngine : IDisposable
     public void Open(string path, IEnumerable<string>? subtitles = null, TimeSpan from = default)
     {
         if (_disposed) return;
-        var full = System.IO.Path.GetFullPath(path);
+        var full = WebAddress.Is(path) ? path : System.IO.Path.GetFullPath(path);
         if (full != Path)
         {
             // Playing the same file again keeps what was chosen for it.
@@ -330,17 +330,18 @@ public sealed class PlayerEngine : IDisposable
         HasLength = false;
         Change(PlayerState.Opening);
         _media?.Dispose();
-        _media = new Media(_vlc, Path!, FromType.FromPath);
+        var web = WebAddress.Is(Path);
+        _media = web ? new Media(_vlc, new Uri(Path!)) : new Media(_vlc, Path!, FromType.FromPath);
         foreach (var subtitle in AllSubtitles())
             _media.AddSlave(MediaSlaveType.Subtitle, 4, SubtitleFiles.Address(subtitle));
         if (from > TimeSpan.Zero)
             _media.AddOption(FormattableString.Invariant($":start-time={from.TotalSeconds:F3}"));
-        if (!File.Exists(Path) || !_player.Play(_media)) Change(PlayerState.Failed);
+        if (!(web || File.Exists(Path)) || !_player.Play(_media)) Change(PlayerState.Failed);
     }
 
     // A file found beside the video may also have been picked by hand.
     private IEnumerable<string> AllSubtitles() =>
-        SubtitleFiles.Beside(Path!).Concat(_addedSubtitles).Distinct(FileNames);
+        (WebAddress.Is(Path) ? [] : SubtitleFiles.Beside(Path!)).Concat(_addedSubtitles).Distinct(FileNames);
 
     private static StringComparer FileNames =>
         OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
