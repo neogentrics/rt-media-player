@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-23
+
 ### Added
 - **Typefaces.** Settings, Typeface (and the View menu and the command list) picks the player's own typeface or one of six shared ones from recon-theme v0.7.1: Atkinson Hyperlegible Next, Lexend, OpenDyslexic, Inter, Literata and JetBrains Mono. They are the static Regular and Bold files, embedded in the app; the licences travel with every copy. The choice is kept and changes every window at once.
 
