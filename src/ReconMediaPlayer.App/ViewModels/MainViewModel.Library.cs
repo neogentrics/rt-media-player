@@ -11,12 +11,14 @@ public partial class MainViewModel
 {
     public LibraryViewModel Library { get; }
 
-    /// <summary>Whether Home lists what was played. Turning it off forgets the list too.</summary>
+    /// <summary>Whether what was played is listed and counted. Turning it off forgets both.</summary>
     [ObservableProperty] private bool _rememberRecent = true;
 
     partial void OnRememberRecentChanged(bool value)
     {
-        if (!value) Library.Recent = [];
+        if (value) return;
+        Library.Recent = [];
+        Library.ForgetPlays();
     }
 
     // A file on another computer isn't listed: choosing it from Home would reach out to that computer.

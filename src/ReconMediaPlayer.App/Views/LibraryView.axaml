@@ -57,12 +57,12 @@
             <Button Name="AddFolderButton" Content="Add a library folder…" AutomationProperties.Name="Add a library folder"/>
             <Button Name="OpenFileButton" Content="Open file…" AutomationProperties.Name="Open a file to play"/>
             <TextBox Name="NameBox" Width="220" Watermark="Name of the playlist" AutomationProperties.Name="Name of the playlist"
-                     IsVisible="{Binding IsPlaylists}"/>
+                     IsVisible="{Binding ShowLists}"/>
             <Button Name="NewListButton" Content="New playlist" AutomationProperties.Name="New playlist"
-                    IsVisible="{Binding IsPlaylists}"/>
+                    IsVisible="{Binding ShowLists}"/>
             <Button Name="FromQueueButton" Content="Save the play queue" AutomationProperties.Name="Save the play queue as a playlist"
-                    IsVisible="{Binding IsPlaylists}"/>
-            <Button Name="ImportButton" Content="Import…" AutomationProperties.Name="Import a playlist" IsVisible="{Binding IsPlaylists}"/>
+                    IsVisible="{Binding ShowLists}"/>
+            <Button Name="ImportButton" Content="Import…" AutomationProperties.Name="Import a playlist" IsVisible="{Binding ShowLists}"/>
         </WrapPanel>
 
         <Panel>
@@ -130,7 +130,25 @@
                 </ListBox>
             </DockPanel>
 
-            <DockPanel Name="ListsPanel" IsVisible="{Binding IsPlaylists}">
+            <DockPanel Name="ListsPanel" IsVisible="{Binding ShowLists}">
+                <TextBlock DockPanel.Dock="Top" Text="Smart lists" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <ListBox DockPanel.Dock="Top" Name="SmartList" AutomationProperties.Name="Smart lists" MaxHeight="150"
+                         Background="Transparent" ItemsSource="{Binding Smart}" Margin="0,0,0,12"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SmartRow">
+                            <TextBlock Text="{Binding Name}" Background="Transparent" Padding="4,0"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock DockPanel.Dock="Top" Text="Your playlists" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <TextBlock DockPanel.Dock="Top" Name="NoListsText" FontSize="14" TextWrapping="Wrap" IsVisible="{Binding NoPlaylists}"
+                           Text="No playlists yet. Make one here, or from the songs in your library."/>
                 <WrapPanel DockPanel.Dock="Bottom" ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0" IsVisible="{Binding !!Playlists.Count}">
                     <Button Name="PlayListButton" Content="Play" AutomationProperties.Name="Play the playlist"/>
                     <Button Name="QueueListButton" Content="Add to the play queue" AutomationProperties.Name="Add the playlist to the play queue"/>

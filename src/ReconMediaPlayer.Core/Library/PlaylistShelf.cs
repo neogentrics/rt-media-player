@@ -72,7 +72,7 @@ public sealed class PlaylistShelf(string folder)
 
     public static void Export(SavedPlaylist list, string file)
     {
-        if (!M3u.IsPlaylist(file)) throw new IOException("A playlist's name ends in .m3u8 or .m3u.");
+        if (!M3u.IsPlaylist(file)) throw new IOException("A playlist's name ends in .m3u8, .m3u, .pls, .xspf or .wpl.");
         var read = M3u.Read(list.Path);
         M3u.Write(file, read.Items, read.Style);
     }
