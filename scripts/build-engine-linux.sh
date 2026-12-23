@@ -68,9 +68,12 @@ tar xf "vlc-$vlc_version.tar.xz"
 rm -rf "$out/lib" "$out/licenses"
 plugins="$out/lib/vlc/plugins"
 mkdir -p "$out/lib" "$plugins" "$out/licenses"
-cp -a "$prefix"/lib/libvlc.so.* "$prefix"/lib/libvlccore.so.* "$out/lib/"
-cp -a "$prefix"/lib/libavcodec.so.* "$prefix"/lib/libavformat.so.* "$prefix"/lib/libavutil.so.* \
-      "$prefix"/lib/libswscale.so.* "$prefix"/lib/libswresample.so.* "$out/lib/"
+# One file each, under the name it is asked for by: an update package can't be trusted with links.
+for part in vlc vlccore avcodec avformat avutil swscale swresample; do
+  for file in "$prefix"/lib/lib$part.so.*; do
+    [[ $file =~ \.so\.[0-9]+$ ]] && cp -L "$file" "$out/lib/"
+  done
+done
 for folder in access audio_filter audio_mixer audio_output codec demux packetizer video_chroma \
               video_filter stream_filter stream_extractor meta_engine logger misc text_renderer video_output; do
   [ -d "$prefix/lib/vlc/plugins/$folder" ] || continue
@@ -93,21 +96,21 @@ done < <(grep -rlF "$marker" "$plugins" || true)
 # What the engine needs from the system beyond what every Linux desktop has goes along with it.
 # These stay the system's: the C library, sound, fonts and their settings.
 system='^(ld-linux.*|libc|libm|libdl|libpthread|librt|libresolv|libgcc_s|libstdc\+\+|libasound|libpulse.*|libfontconfig|libfreetype|libz|libdbus-1|libexpat|libsystemd|libX.*|libxcb.*)\.so'
+# Only what our own files ask for by name: what the system's libraries need is the system's business.
 pass=1
 while [ "$pass" = 1 ]; do
   pass=0
-  while IFS= read -r needed; do
-    name=$(basename "$needed")
+  for name in $(find "$out/lib" -type f -name '*.so*' -exec patchelf --print-needed {} \; | sort -u); do
     echo "$name" | grep -Eq "$system" && continue
     [ -e "$out/lib/$name" ] && continue
-    case "$needed" in "$prefix"/*) ;; /*) ;; *) continue ;; esac
-    cp -L "$needed" "$out/lib/$name"
+    from=$(ldconfig -p | awk -v n="$name" '$1 == n && /x86-64/ {print $NF; exit}')
+    [ -n "$from" ] || { echo "Missing: $name"; exit 1; }
+    cp -L "$from" "$out/lib/$name"
     pass=1
     # The licence text of the package it came from travels with it.
-    package=$(dpkg -S "$(readlink -f "$needed")" 2>/dev/null | head -1 | cut -d: -f1 || true)
+    package=$(dpkg -S "$(readlink -f "$from")" 2>/dev/null | head -1 | cut -d: -f1 || true)
     [ -z "$package" ] || cp "/usr/share/doc/$package/copyright" "$out/licenses/$package.txt" 2>/dev/null || true
-  done < <(find "$out/lib" -type f -name '*.so*' -exec env LD_LIBRARY_PATH="$out/lib" ldd {} + 2>/dev/null \
-             | awk '$2 == "=>" && $3 ~ /^\// {print $3}' | sort -u)
+  done
 done
 cp "$work/ffmpeg-$ffmpeg_version/COPYING.LGPLv2.1" "$out/licenses/FFmpeg-LGPL-2.1.txt"
 cp "$work/vlc-$vlc_version/COPYING.LIB" "$out/licenses/VLC-LGPL-2.1.txt"

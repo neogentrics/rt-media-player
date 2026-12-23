@@ -4,7 +4,9 @@
 #   Linux: RTMediaPlayer-<version>-linux-x64.AppImage
 #   Mac:   RTMediaPlayer-<version>-macos-<arm64|x64>.pkg and the same app as a .zip
 # Beside them, the update package and releases.<channel>.json, which installed copies read.
-# VLC is not shipped in either: Linux uses the distribution's, a Mac uses VLC.app.
+# Both carry their own player engine, so nobody has to install VLC:
+#   Linux: ENGINE_DIR names a folder made by scripts/build-engine-linux.sh.
+#   Mac:   it is taken from the VLC.app on this computer by scripts/build-engine-mac.sh.
 # Needs: dotnet tool install --global vpk --version 1.2.161
 set -euo pipefail
 
@@ -27,6 +29,19 @@ esac
 
 dotnet publish src/ReconMediaPlayer.App/ReconMediaPlayer.App.csproj --configuration Release --runtime "$rid" --self-contained -o "$work/app"
 
+# The engine goes in vlc/ beside the program, where the app looks for it.
+if [ "$rid" = linux-x64 ]; then
+  [ -n "${ENGINE_DIR:-}" ] && [ -d "$ENGINE_DIR/lib" ] || { echo "::error::ENGINE_DIR must name a built engine"; exit 1; }
+  engine=$ENGINE_DIR
+else
+  engine="$work/engine"
+  bash scripts/build-engine-mac.sh "$engine"
+fi
+mkdir -p "$work/app/vlc" "$work/app/licenses/engine"
+cp -R "$engine/lib" "$work/app/vlc/lib"
+[ ! -d "$engine/plugins" ] || cp -R "$engine/plugins" "$work/app/vlc/plugins"
+cp "$engine"/licenses/* "$work/app/licenses/engine/"
+
 pack=(vpk pack --packId "$id" --packVersion "$version" --packDir "$work/app" --mainExe RTMediaPlayer
       --packTitle "RT Media Player" --packAuthors "Recon Towers" --channel "$channel" --outputDir "$feed")
 [ -z "$notes" ] || pack+=(--releaseNotes "$notes")
@@ -42,8 +57,10 @@ else
   done
   iconutil -c icns "$icons" -o "$work/icon.icns"
   # No Apple developer account yet, so signed with no identity ("-") and not notarised. The
-  # entitlements let .NET run its code and load VLC, which someone else signed.
-  pack+=(--icon "$work/icon.icns" --bundleId com.recontowers.mediaplayer
+  # entitlements let .NET run its code and load the engine, which someone else signed.
+  # macOS 14 is the oldest that .NET 10 runs on, and saying so makes an older Mac refuse politely.
+  sed "s/@VERSION@/${version%%-*}/g" build/mac-info.plist > "$work/Info.plist"
+  pack+=(--icon "$work/icon.icns" --plist "$work/Info.plist"
          --signAppIdentity - --signEntitlements build/mac.entitlements)
 fi
 "${pack[@]}"
