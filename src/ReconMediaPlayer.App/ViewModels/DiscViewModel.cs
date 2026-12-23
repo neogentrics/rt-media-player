@@ -21,6 +21,7 @@ public sealed partial class DiscViewModel : ObservableObject
     private IReadOnlyList<DiscName> _names = [];
     private string? _at = "";
     private bool _busy;
+    private bool _looked;
 
     public DiscViewModel(string? data)
     {
@@ -87,8 +88,10 @@ public sealed partial class DiscViewModel : ObservableObject
                 OnPropertyChanged(nameof(Available));
             }
             var at = string.Join('|', there.Select(f => f.Drive + " " + f.Mark));
+            // A disc already in the drive when the app opens is not news.
+            var first = !_looked;
+            _looked = true;
             if (at == _at) return;
-            var first = _at is "";
             _at = at;
 
             if (there.Count > 0) Status = Words.T("Reading the disc…");
@@ -104,7 +107,6 @@ public sealed partial class DiscViewModel : ObservableObject
             Show();
             Changed?.Invoke();
             if (disc is null) return;
-            // A disc already in the drive when the app opens is not news.
             if (!first) Inserted?.Invoke(disc);
 
             var names = await ReadNames(disc.Drive, NameWait);
@@ -204,7 +206,7 @@ public sealed partial class DiscViewModel : ObservableObject
     {
         if (Looking is { } old)
         {
-            Title = old.Title ?? Words.T("Audio CD");
+            Title = old.Title ?? "";
             Rows = old.Tracks.Select(t => new DiscRow(t.Number, t.Title ?? Words.F("Track {0}", t.Number), t.Artist ?? "",
                 MainViewModel.Clock(TimeSpan.FromSeconds(t.Seconds)))).ToList();
             Files = [];
@@ -213,7 +215,9 @@ public sealed partial class DiscViewModel : ObservableObject
         else if (Disc is { } disc)
         {
             var details = disc.Songs.Select(s => (s.Number, Details: DetailsOf(s.Location)!)).ToList();
-            Title = details.Count > 0 ? details[0].Details.Album! : Words.T("Audio CD");
+            // The page is already headed "Audio CD": only a disc's own name is said again.
+            var album = details.Count > 0 ? details[0].Details.Album! : "";
+            Title = album == Words.T("Audio CD") ? "" : album;
             Rows = details.Select(d => new DiscRow(d.Number, d.Details.Title!, d.Details.Artist ?? "", d.Details.Time)).ToList();
             Files = disc.Files.Select(f => new DiscFileRow(Path.GetFileName(f), f)).ToList();
             Status = "";

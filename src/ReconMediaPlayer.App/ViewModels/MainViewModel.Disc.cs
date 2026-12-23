@@ -14,7 +14,7 @@ public partial class MainViewModel
         Discs.Changed += NameDiscEntries;
         Discs.Inserted += disc =>
         {
-            if (Message.Length == 0) Message = Words.F("Audio CD in the drive: {0}", Discs.Title);
+            if (Message.Length == 0) Message = Words.T("An Audio CD was put in.");
         };
     }
 

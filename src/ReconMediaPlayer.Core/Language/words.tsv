@@ -414,3 +414,26 @@ Play something first.	Primero reproduzca algo.	Lancez d'abord une lecture.	Spiel
 Track {0}	Pista {0}	Piste {0}	Titel {0}
 Chapter {0}	Capítulo {0}	Chapitre {0}	Kapitel {0}
 Queue	Cola	File	Warteschlange
+Audio CD	CD de audio	CD audio	Audio-CD
+Reading the disc…	Leyendo el disco…	Lecture du disque…	Datenträger wird gelesen…
+The disc couldn't be ejected.	No se pudo expulsar el disco.	Impossible d’éjecter le disque.	Der Datenträger konnte nicht ausgeworfen werden.
+An Audio CD was put in.	Se ha introducido un CD de audio.	Un CD audio a été inséré.	Eine Audio-CD wurde eingelegt.
+{0} track	{0} pista	{0} piste	{0} Titel
+{0} tracks	{0} pistas	{0} pistes	{0} Titel
+This disc isn't in the drive. Put it in to play it.	Este disco no está en la unidad. Introdúcelo para reproducirlo.	Ce disque n’est pas dans le lecteur. Insérez-le pour le lire.	Dieser Datenträger liegt nicht im Laufwerk. Legen Sie ihn ein, um ihn abzuspielen.
+No Audio CD in the drive.	No hay ningún CD de audio en la unidad.	Aucun CD audio dans le lecteur.	Keine Audio-CD im Laufwerk.
+Play all the tracks	Reproducir todas las pistas	Lire toutes les pistes	Alle Titel abspielen
+Shuffle and play the disc	Reproducir el disco en orden aleatorio	Lire le disque en aléatoire	Datenträger zufällig abspielen
+Add the disc to the play queue	Añadir el disco a la cola	Ajouter le disque à la file	Datenträger zur Warteschlange hinzufügen
+Eject	Expulsar	Éjecter	Auswerfen
+Eject the disc	Expulsar el disco	Éjecter le disque	Datenträger auswerfen
+Back to the disc in the drive	Volver al disco de la unidad	Revenir au disque du lecteur	Zurück zum Datenträger im Laufwerk
+Discs seen before	Discos vistos antes	Disques déjà vus	Früher eingelegte Datenträger
+Forget them	Olvidarlos	Les oublier	Vergessen
+Forget the discs seen before	Olvidar los discos vistos antes	Oublier les disques déjà vus	Früher eingelegte Datenträger vergessen
+Files on this disc	Archivos en este disco	Fichiers sur ce disque	Dateien auf diesem Datenträger
+Tracks on the disc	Pistas del disco	Pistes du disque	Titel auf dem Datenträger
+Show the Audio CD	Mostrar el CD de audio	Afficher le CD audio	Audio-CD anzeigen
+Play audio CD	Reproducir CD de audio	Lire le CD audio	Audio-CD abspielen
+Play audio C_D	Reproducir C_D de audio	Lire le C_D audio	Audio-C_D abspielen
+E_ject the disc	E_xpulsar el disco	É_jecter le disque	Datenträger aus_werfen
