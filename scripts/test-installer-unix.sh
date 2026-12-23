@@ -18,7 +18,13 @@ work=$(mktemp -d)
 bash scripts/pack-unix.sh "$old" "$work/old"
 bash scripts/pack-unix.sh "$new" "$out"
 
-fail() { echo "::error::$1"; [ -f "$work/said.txt" ] && cat "$work/said.txt"; exit 1; }
+# On a Mac the updater writes what it did to a log, which is the only way to see why it failed.
+fail() {
+  echo "::error::$1"
+  [ -f "$work/said.txt" ] && cat "$work/said.txt"
+  [ "$(uname -s)" != Darwin ] || { ls -ld "${bundle:-/Applications}"; find "$HOME/Library/Logs" "$HOME/Library/Caches/velopack" /tmp -iname '*.log' 2>/dev/null | grep -i -E 'velopack|recontowers' | while read -r log; do echo "== $log"; tail -40 "$log"; done; }
+  exit 1
+}
 
 # Still there after twenty seconds, and not showing the window that asks for VLC.
 opens() {
@@ -40,7 +46,9 @@ Linux)
   version() { (cd "$(mktemp -d -p "$work")" && "$app" --appimage-extract usr/bin/sq.version > /dev/null && grep -o '<version>[^<]*' squashfs-root/usr/bin/sq.version | cut -d'>' -f2); }
   ;;
 Darwin)
-  sudo installer -pkg "$work/old"/*.pkg -target / > /dev/null
+  # For this person only. A copy installed for everyone belongs to root, so macOS asks for an
+  # administrator's password before an update can replace it, which no test machine can type.
+  installer -pkg "$work/old"/*.pkg -target CurrentUserHomeDirectory > /dev/null || fail "The package won't install for one person"
   bundle=""
   for place in /Applications "$HOME/Applications"; do
     found=$(find "$place" -maxdepth 1 -name 'RT Media Player*.app' 2>/dev/null | head -1 || true)   # one of the two folders may not exist
