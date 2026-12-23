@@ -34,7 +34,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | 1.4.1 | Fixes: muted slider, hovered row, sidebar highlight, and closing never loses a playlist | ✅ Released |
 | [v1.5](#v15--your-library) | Your library, search, playlists, and proper Settings and Help | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.5.0) 23 December 2026 |
 | [v1.6](#v16--smart-lists-and-tags) | Smart lists and more playlist formats | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.6.0) 23 December 2026 |
-| [v1.7](#v17--audiobooks) | Audiobooks: pick up where you stopped | Planned |
+| [v1.7](#v17--audiobooks) | Audiobooks: pick up where you stopped | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.7.0) 23 December 2026 |
 | [v1.8](#v18--audio-cds) | Audio CDs | Planned |
 | [v1.9](#v19--sound) | Sound: equaliser, gapless, volume levelling | Planned |
 | [v1.10](#v110--skins) | Skins and the mini-player | Planned |
@@ -163,17 +163,19 @@ What Windows' own Media Player has and this app doesn't ([#78](https://github.co
 
 ## v1.6 — Smart lists and tags
 
-**Released on 23 December 2026** as 1.6.0, without tag editing or `.cue` sheets; both are still to do.
+**Released on 23 December 2026** as 1.6.0, without tag editing or `.cue` sheets. `.cue` sheets came in 1.7.0; tag editing is still to do.
 
 | Feature | Size | Details |
 |---|:-:|---|
 | Smart lists | M | Recently added, most played, never played, and "genre is …". |
 | Edit tags | M | Change the tags and cover of one file or a whole album, with Undo. Writes only when the person saves. Because saving changes the original file, the owner is asked before it is built. **Not in 1.6.0.** |
-| More playlist formats | M | PLS, XSPF and WPL; `.cue` sheets open as one album. **1.6.0 has PLS, XSPF and WPL; `.cue` sheets are still to do.** |
+| More playlist formats | M | PLS, XSPF and WPL; `.cue` sheets open as one album. **1.6.0 has PLS, XSPF and WPL; `.cue` sheets came in 1.7.0.** |
 
 **Test:** import a playlist from each format and export it back; edit tags on a copy and read them back.
 
 ## v1.7 — Audiobooks
+
+**Released on 23 December 2026** as 1.7.0. Checked by the automated tests and on a Linux virtual machine; not yet tried by hand on a real computer.
 
 The listening side of what RT Audio Studio makes, and it works with any audiobook. It doesn't edit sound: that stays in Audio Studio.
 
