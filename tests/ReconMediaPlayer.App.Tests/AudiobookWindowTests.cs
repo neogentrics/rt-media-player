@@ -153,6 +153,24 @@ public sealed class AudiobookWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task ACueSheetOpensAsOneAlbumWithItsTracks()
+    {
+        MediaFactory.WriteWav(In("album.wav"), seconds: 30);
+        File.WriteAllText(In("album.cue"), "TITLE \"Three Parts\"\nFILE \"album.wav\" WAVE\n"
+            + " TRACK 01 AUDIO\n  TITLE \"One\"\n  INDEX 01 00:00:00\n"
+            + " TRACK 02 AUDIO\n  TITLE \"Two\"\n  INDEX 01 00:10:00\n"
+            + " TRACK 03 AUDIO\n  TITLE \"Three\"\n  INDEX 01 00:20:00\n");
+        var window = Open();
+        var model = window.Model;
+        model.Open([In("album.cue")]);
+        await Until(() => model.ChapterRows.Count == 3 && model.Engine.State == PlayerState.Playing);
+        Assert.Equal(["One", "Two", "Three"], model.ChapterRows.Select(r => r.Title));
+        model.NextCommand.Execute(null);
+        await Until(() => model.ChapterRows[1].IsCurrent && model.Engine.Position > TimeSpan.FromSeconds(10));
+        Close(window);
+    }
+
+    [AvaloniaFact]
     public async Task TheSleepTimerFadesAndPauses()
     {
         var folder = MakeFolderBook();
