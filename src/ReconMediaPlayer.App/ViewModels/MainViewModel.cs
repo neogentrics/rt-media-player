@@ -265,7 +265,7 @@ public partial class MainViewModel : ObservableObject
         if (!wasEmpty) return;
         Queue.Style = source.Style;
         // A playlist file added to an empty queue is that playlist, opened.
-        if (source.Playlist is not null) Playlist.Hold(source.Items, source.Playlist);
+        if (source.OneList) Playlist.Hold(source.Items, source.Playlist);
         _droppedSubtitles = subtitles;
         if (Question.Length == 0) PlayItem(Queue.Next());
         else Wait();
@@ -471,7 +471,7 @@ public partial class MainViewModel : ObservableObject
         // Only ever a playlist: a sound or a video of the person's must never be written over.
         if (!M3u.IsPlaylist(path))
         {
-            Message = Words.T("Save the playlist under a name ending in .m3u8 or .m3u.");
+            Message = Words.T("Save the playlist under a name ending in .m3u8, .m3u, .pls, .xspf or .wpl.");
             return false;
         }
         try
@@ -651,6 +651,7 @@ public partial class MainViewModel : ObservableObject
             case PlayerState.Ended when !_over && Engine.HasLength:
                 _over = true;
                 _failures = 0;
+                if (RememberRecent && Engine.Path is { } finished) Library.CountPlay(finished);
                 PlayItem(Queue.Next(finished: true));
                 break;
             case PlayerState.Ended or PlayerState.Failed when !_over:

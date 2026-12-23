@@ -29,6 +29,9 @@ public sealed class SongRow(LibraryItem item)
     public string Time => Item.Seconds > 0 ? MainViewModel.Clock(TimeSpan.FromSeconds(Item.Seconds)) : "";
 }
 
+/// <summary>A list that fills itself, as shown on the Playlists page.</summary>
+public sealed record SmartRow(SmartList List, string Name);
+
 /// <summary>An album or artist tile. Its cover is read from one of its files when first shown.</summary>
 public sealed partial class GroupTile(LibraryGroup group, string name) : ObservableObject
 {
@@ -85,6 +88,7 @@ public sealed partial class LibraryViewModel : ObservableObject
     [ObservableProperty] private IReadOnlyList<SongRow> _songs = [];
     [ObservableProperty] private IReadOnlyList<GroupTile> _tiles = [];
     [ObservableProperty] private IReadOnlyList<SavedPlaylist> _playlists = [];
+    [ObservableProperty] private IReadOnlyList<SmartRow> _smart = [];
     [ObservableProperty] private IReadOnlyList<RecentEntry> _recent = [];
     [ObservableProperty] private IReadOnlyList<string> _sortChoices = Said("Title", "Artist", "Album", "Date added", "Year");
     [ObservableProperty] private IReadOnlyList<string> _genreChoices = [];
@@ -95,7 +99,10 @@ public sealed partial class LibraryViewModel : ObservableObject
     public bool IsHome => Page == LibraryPageKind.Home;
     public bool IsMusic => Page == LibraryPageKind.Music;
     public bool IsPlaylists => Page == LibraryPageKind.Playlists;
-    public bool ShowSongs => Songs.Count > 0 && !IsPlaylists; // on Home, what a search found
+    // On Home, what a search found; on Playlists, what is in a smart list.
+    public bool ShowSongs => Songs.Count > 0 && (!IsPlaylists || InGroup);
+    public bool ShowLists => IsPlaylists && !InGroup;
+    public bool NoPlaylists => Playlists.Count == 0;
     public bool CanPlayListed => ShowSongs || ShowTiles;
     public bool ShowTiles => Tiles.Count > 0 && IsMusic;
     public bool ShowRecent => IsHome && Search.Length == 0 && Recent.Count > 0;
@@ -137,6 +144,23 @@ public sealed partial class LibraryViewModel : ObservableObject
     {
         _opened = tile.Group;
         Refresh();
+    }
+
+    public void Open(SmartRow row)
+    {
+        _opened = new LibraryGroup(row.Name, null, SmartLists.Of(_library.Items, row.List));
+        Refresh();
+    }
+
+    /// <summary>A file played to its end.</summary>
+    public void CountPlay(string path)
+    {
+        if (_library.CountPlay(path)) Keep();
+    }
+
+    public void ForgetPlays()
+    {
+        if (_library.ForgetPlays()) Keep();
     }
 
     public void Back()
@@ -214,9 +238,16 @@ public sealed partial class LibraryViewModel : ObservableObject
 
             case LibraryPageKind.Playlists:
                 heading = Words.T("Playlists");
+                if (_opened is not null)
+                {
+                    heading = _opened.Name!;
+                    songs = Rows(_opened.Items);
+                    if (songs.Count == 0) empty = Words.T("Nothing in this list yet.");
+                    break;
+                }
+                Smart = SmartLists.All(items).Select(l => new SmartRow(l, NameOf(l))).ToList();
                 Playlists = Shelf.All()
                     .Where(p => p.Name.Contains(Search, StringComparison.CurrentCultureIgnoreCase)).ToList();
-                if (Playlists.Count == 0) empty = Words.T("No playlists yet. Make one here, or from the songs in your library.");
                 break;
         }
 
@@ -227,11 +258,20 @@ public sealed partial class LibraryViewModel : ObservableObject
         foreach (var name in new[]
                  {
                      nameof(IsHome), nameof(IsMusic), nameof(IsPlaylists), nameof(ShowSongs), nameof(ShowTiles),
-                     nameof(ShowRecent), nameof(CanPlayListed), nameof(InGroup), nameof(ShowFilters)
+                     nameof(ShowRecent), nameof(CanPlayListed), nameof(InGroup), nameof(ShowFilters),
+                     nameof(ShowLists), nameof(NoPlaylists)
                  })
             OnPropertyChanged(name);
         ReadCovers(tiles);
     }
+
+    private static string NameOf(SmartList list) => list.Kind switch
+    {
+        SmartKind.RecentlyAdded => Words.T("Recently added"),
+        SmartKind.MostPlayed => Words.T("Most played"),
+        SmartKind.NeverPlayed => Words.T("Never played"),
+        _ => Words.F("Genre: {0}", list.Genre)
+    };
 
     private string EmptyWords(string nothing) =>
         Words.T(Search.Length > 0 ? "Nothing found." : HasFolders ? nothing : "Add the folders that hold your music and videos to fill the library.");
@@ -295,7 +335,7 @@ public sealed partial class LibraryViewModel : ObservableObject
                     });
             }, mine.Token), mine.Token);
             if (_scanning != mine) return;
-            _library.Items = found;
+            _library.Adopt(found);
             Keep();
             var missing = _library.MissingFolders();
             Status = missing.Count == 0 ? "" : Words.F("Not there just now: {0}", string.Join(", ", missing));

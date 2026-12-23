@@ -76,7 +76,10 @@ public partial class MainWindow
             FileTypeChoices =
             [
                 new FilePickerFileType(Words.T("M3U8 playlist")) { Patterns = ["*.m3u8"] },
-                new FilePickerFileType(Words.T("M3U playlist")) { Patterns = ["*.m3u"] }
+                new FilePickerFileType(Words.T("M3U playlist")) { Patterns = ["*.m3u"] },
+                new FilePickerFileType(Words.T("PLS playlist")) { Patterns = ["*.pls"] },
+                new FilePickerFileType(Words.T("XSPF playlist")) { Patterns = ["*.xspf"] },
+                new FilePickerFileType(Words.T("WPL playlist")) { Patterns = ["*.wpl"] }
             ]
         });
         return file?.TryGetLocalPath();

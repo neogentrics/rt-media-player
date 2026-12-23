@@ -35,6 +35,7 @@ public partial class MainWindow
         var tiles = view.FindControl<ListBox>("TileList")!;
         var recent = view.FindControl<ListBox>("RecentList")!;
         var saved = view.FindControl<ListBox>("SavedList")!;
+        var smart = view.FindControl<ListBox>("SmartList")!;
         var name = view.FindControl<TextBox>("NameBox")!;
         Button Named(string id) => view.FindControl<Button>(id)!;
 
@@ -52,6 +53,18 @@ public partial class MainWindow
         songs.ContextRequested += (_, e) => ShowSongMenu(songs, e);
         OnChosen(tiles, item => Shelves.Open((GroupTile)item));
         OnChosen(recent, item => Model.Open([((RecentEntry)item).Path]));
+
+        // A smart list opens with one click, or Enter.
+        smart.Tapped += (_, e) =>
+        {
+            if ((e.Source as Control)?.DataContext is SmartRow row) Shelves.Open(row);
+        };
+        smart.AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key != Key.Enter || smart.SelectedItem is not SmartRow row) return;
+            Shelves.Open(row);
+            e.Handled = true;
+        });
 
         SavedPlaylist? Chosen() => saved.SelectedItem as SavedPlaylist;
         void Play(SavedPlaylist list) => Model.Open([list.Path]);
@@ -97,7 +110,8 @@ public partial class MainWindow
             {
                 Title = Words.T("Import a playlist"),
                 AllowMultiple = true,
-                FileTypeFilter = [new FilePickerFileType(Words.T("Playlist")) { Patterns = ["*.m3u8", "*.m3u"] }]
+                FileTypeFilter =
+                    [new FilePickerFileType(Words.T("Playlist")) { Patterns = M3u.Extensions.Select(x => "*" + x).ToList() }]
             });
             foreach (var path in LocalPaths(picked)) Shelves.Change(() => Shelves.Shelf.Import(path));
         };

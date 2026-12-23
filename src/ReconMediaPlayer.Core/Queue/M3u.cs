@@ -15,7 +15,7 @@ public sealed record M3uStyle(
 public sealed record M3uList(List<QueueItem> Items, M3uStyle Style);
 
 /// <summary>
-/// Reads and writes M3U and M3U8 playlists. A playlist may come from anyone, so reading one
+/// Reads and writes M3U and M3U8 playlists, and PLS, XSPF and WPL ones. A playlist may come from anyone, so reading one
 /// never touches the files it names. Entries on the web are kept but not played, and those on
 /// another computer only once the person has said yes.
 /// </summary>
@@ -26,12 +26,16 @@ public static class M3u
     private static readonly Encoding Utf8 = new UTF8Encoding(false, true);
     private static readonly Encoding Utf8WithMark = new UTF8Encoding(true, true);
 
-    public static bool IsPlaylist(string path)
-    {
-        var extension = Path.GetExtension(path);
-        return extension.Equals(".m3u", StringComparison.OrdinalIgnoreCase)
-            || extension.Equals(".m3u8", StringComparison.OrdinalIgnoreCase);
-    }
+    /// <summary>The kinds of playlist that are read and written, the usual one first.</summary>
+    public static IReadOnlyList<string> Extensions { get; } = [".m3u8", ".m3u", ".pls", ".xspf", ".wpl"];
+
+    public static bool IsPlaylist(string path) =>
+        Extensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>An M3U list keeps its own lines when saved again; the other kinds are written fresh.</summary>
+    public static bool IsM3u(string path) => Path.GetExtension(path).ToLowerInvariant() is ".m3u" or ".m3u8";
+
+    private static M3uStyle Fresh => new(["#EXTM3U"], [], Environment.NewLine, true, Utf8);
 
     /// <exception cref="IOException">The file can't be read or is too big to be a playlist.</exception>
     /// <exception cref="UnauthorizedAccessException">The person may not read it.</exception>
@@ -39,6 +43,7 @@ public static class M3u
     {
         path = Path.GetFullPath(path);
         if (new FileInfo(path).Length > MaxBytes) throw new IOException("Too big to be a playlist.");
+        if (!IsM3u(path)) return ReadOther(path);
         var (text, encoding) = Decode(File.ReadAllBytes(path));
         var folder = Path.GetDirectoryName(path)!;
 
@@ -73,7 +78,15 @@ public static class M3u
     {
         path = Path.GetFullPath(path);
         var folder = Path.GetDirectoryName(path)!;
-        style ??= new M3uStyle(["#EXTM3U"], [], Environment.NewLine, true, Utf8);
+        if (!IsM3u(path))
+        {
+            var entries = items.Select(i => (PathToWrite(i, folder), OneLine(i.Title))).ToList();
+            var list = OtherPlaylists.Write(
+                Path.GetExtension(path).ToLowerInvariant(), entries, Path.GetFileNameWithoutExtension(path));
+            Replace(path, [.. Utf8.GetBytes(list)]);
+            return;
+        }
+        style ??= Fresh;
 
         var lines = new List<string>(style.Header);
         foreach (var item in items)
@@ -88,11 +101,37 @@ public static class M3u
         // An old-style list can't hold every letter: switch rather than write question marks.
         if (encoding.GetString(encoding.GetBytes(text)) != text) encoding = Utf8WithMark;
 
-        // Written beside the target first, so a failure leaves the old playlist as it was.
+        Replace(path, [.. encoding.GetPreamble(), .. encoding.GetBytes(text)]);
+    }
+
+    private static M3uList ReadOther(string path)
+    {
+        var folder = Path.GetDirectoryName(path)!;
+        var items = OtherPlaylists
+            .Read(Path.GetExtension(path).ToLowerInvariant(), File.ReadAllBytes(path), b => Decode(b).Text)
+            .Select(e =>
+            {
+                var (full, problem, computer) = Resolve(e.Location, folder);
+                return new QueueItem(full, e.Title)
+                {
+                    Problem = problem,
+                    Computer = computer,
+                    // Kept only for an entry that isn't played, so saving doesn't lose what it said.
+                    Written = problem == QueueProblem.None ? null : e.Location,
+                    WrittenFrom = folder
+                };
+            })
+            .ToList();
+        return new M3uList(items, Fresh);
+    }
+
+    // Written beside the target first, so a failure leaves the old playlist as it was.
+    private static void Replace(string path, byte[] content)
+    {
         var temporary = path + ".saving";
         try
         {
-            File.WriteAllBytes(temporary, [.. encoding.GetPreamble(), .. encoding.GetBytes(text)]);
+            File.WriteAllBytes(temporary, content);
             File.Move(temporary, path, overwrite: true);
         }
         finally

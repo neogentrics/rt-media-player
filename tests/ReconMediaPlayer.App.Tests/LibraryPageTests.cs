@@ -25,11 +25,11 @@ public sealed class LibraryPageTests : IDisposable
 
     private string Music => Path.Combine(_folder, "music");
 
-    private string Song(string name, string artist, string album)
+    private string Song(string name, string artist, string album, int seconds = 30)
     {
         Directory.CreateDirectory(Music);
         var path = Path.Combine(Music, name + ".wav");
-        MediaFactory.WriteWav(path, seconds: 30);
+        MediaFactory.WriteWav(path, seconds: seconds);
         using var file = TagLib.File.Create(path);
         file.Tag.Title = name;
         file.Tag.Performers = [artist];
@@ -175,5 +175,35 @@ public sealed class LibraryPageTests : IDisposable
         Assert.Equal(0, outputs.SelectedIndex);
         picker.Close();
         window.OpenSettings!.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task AFinishedSongCountsAndTheSmartListsFollow()
+    {
+        Song("alpha", "Ben", "First", seconds: 1);
+        var window = Open();
+        await window.Model.Library.AddFolder(Music);
+        window.ShowPage(LibraryPageKind.Music);
+        Dispatcher.UIThread.RunJobs();
+        Press(In<Button>(window, "PlayAllButton"));
+        await Until(() => window.Model.Library.All.Single().Plays == 1);
+
+        window.ShowPage(LibraryPageKind.Playlists);
+        var library = window.Model.Library;
+        Assert.Equal(["Recently added", "Most played", "Never played"], library.Smart.Select(r => r.Name));
+        library.Open(library.Smart[1]);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(In<ListBox>(window, "SongList").IsVisible);
+        Assert.False(In<Control>(window, "ListsPanel").IsVisible);
+        Assert.Equal(["alpha"], library.Songs.Select(r => r.Title));
+        library.Back();
+        library.Open(library.Smart[2]);
+        Assert.Empty(library.Songs);
+        library.Back();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(In<Control>(window, "ListsPanel").IsVisible);
+
+        window.Model.RememberRecent = false;
+        Assert.Equal(0, library.All.Single().Plays);
     }
 }

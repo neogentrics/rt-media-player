@@ -14,8 +14,12 @@ Double-click a song to play it and the ones listed after it. "Shuffle and play" 
 
 ## Playlists
 
-Playlists are your own lists, kept apart from the play queue. Make an empty one, save the play queue as one, or import an .m3u or .m3u8 file. You can rename, export and delete them. Deleting a playlist leaves your music files where they are.
+Playlists are your own lists, kept apart from the play queue. Make an empty one, save the play queue as one, or import one: .m3u, .m3u8, .pls, .xspf or .wpl. You can rename, export and delete them. Deleting a playlist leaves your music files where they are.
+
+## Smart lists
+
+At the top of the Playlists page. They fill themselves: Recently added, Most played, Never played, and one for each genre in your music. A play counts when a file plays to its end.
 
 ## Recently played
 
-Home lists what you played lately. Clear empties the list. To keep no list at all, turn it off in Settings, under Playback.
+Home lists what you played lately. Clear empties the list. To keep no list and no play counts, turn it off in Settings, under Playback.

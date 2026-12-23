@@ -26,6 +26,9 @@ public sealed record LibraryItem
     public long Modified { get; init; }
 
     public DateTime Added { get; init; }
+
+    /// <summary>How often it has played to its end.</summary>
+    public int Plays { get; init; }
 }
 
 /// <summary>
@@ -85,6 +88,31 @@ public sealed class MediaLibrary
     {
         Folders.RemoveAll(f => PathComparer.Equals(f, folder));
         Items.RemoveAll(i => PathComparer.Equals(i.Folder, folder));
+    }
+
+    /// <summary>Takes what a scan found, keeping how often each file has played.</summary>
+    public void Adopt(IEnumerable<LibraryItem> found)
+    {
+        var plays = new Dictionary<string, int>(PathComparer);
+        foreach (var item in Items.Where(i => i.Plays > 0)) plays.TryAdd(item.Path, item.Plays);
+        Items = found.Select(i => i with { Plays = plays.GetValueOrDefault(i.Path) }).ToList();
+    }
+
+    /// <summary>One more play, if the library knows the file.</summary>
+    public bool CountPlay(string path)
+    {
+        var at = Items.FindIndex(i => PathComparer.Equals(i.Path, path));
+        if (at < 0) return false;
+        Items[at] = Items[at] with { Plays = Items[at].Plays + 1 };
+        return true;
+    }
+
+    /// <summary>Forgets every count. False when there was nothing to forget.</summary>
+    public bool ForgetPlays()
+    {
+        if (Items.All(i => i.Plays == 0)) return false;
+        Items = Items.Select(i => i with { Plays = 0 }).ToList();
+        return true;
     }
 
     /// <summary>Added folders that can't be reached just now. What was in them is kept.</summary>
