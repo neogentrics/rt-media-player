@@ -36,6 +36,9 @@ public sealed class PlaylistFile
         Stamp = stamp;
     }
 
+    /// <summary>The same file under a new name.</summary>
+    public void Moved(string path) => Path = System.IO.Path.GetFullPath(path);
+
     public bool IsUnsaved(IEnumerable<QueueItem> items)
     {
         var now = items.Select(i => i.Path).ToList();

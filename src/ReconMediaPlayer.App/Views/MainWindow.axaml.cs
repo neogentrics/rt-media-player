@@ -36,7 +36,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         Localizer.Follow(this);
         _engine = engine;
-        Model = new MainViewModel(engine) { Updater = updater };
+        Model = new MainViewModel(engine, store?.Folder) { Updater = updater };
         DataContext = Model;
 
         Video.Attach(engine);
@@ -75,6 +75,7 @@ public partial class MainWindow : Window
             _hideControls.Stop();
         };
         SetUpLayout();
+        SetUpLibrary();
         SetUpKeys();
         SetUpMenus(); // after the commands they show
         SetUpHelp();
@@ -92,8 +93,11 @@ public partial class MainWindow : Window
         }
         SetUpTheme(); // after the saved choice is back
         SetUpUpdates();
+        // Looks for new and changed files once the window is up.
+        Opened += async (_, _) => await Model.Library.Scan();
         Closed += (_, _) =>
         {
+            Model.Library.Close();
             Model.Close();
             _keep.Stop();
             _hideControls.Stop();

@@ -286,3 +286,68 @@ The playlist isn't saved yet. Save it, or clear it first.	La lista aún no está
 The playlist was not saved	No se guardó la lista	La liste n'a pas été enregistrée	Die Liste wurde nicht gespeichert
 Save as…	Guardar como…	Enregistrer sous…	Speichern unter…
 Keep it open	Dejar abierto	Laisser ouvert	Geöffnet lassen
+Home	Inicio	Accueil	Start
+Music	Música	Musique	Musik
+Videos	Vídeos	Vidéos	Videos
+Playlists	Listas	Listes de lecture	Wiedergabelisten
+Play queue	Cola de reproducción	File de lecture	Warteschlange
+Play queue view	Vista de la cola	Vue de la file de lecture	Warteschlangenansicht
+Songs	Canciones	Morceaux	Titel
+Albums	Álbumes	Albums	Alben
+Artists	Artistas	Artistes	Interpreten
+Date added	Fecha de adición	Date d'ajout	Hinzugefügt am
+Year	Año	Année	Jahr
+All genres	Todos los géneros	Tous les genres	Alle Genres
+{0} song	{0} canción	{0} morceau	{0} Titel
+{0} songs	{0} canciones	{0} morceaux	{0} Titel
+Unknown artist	Artista desconocido	Artiste inconnu	Unbekannter Interpret
+Unknown album	Álbum desconocido	Album inconnu	Unbekanntes Album
+Nothing found.	No se ha encontrado nada.	Aucun résultat.	Nichts gefunden.
+Add the folders that hold your music and videos to fill the library.	Añade las carpetas de tu música y tus vídeos para llenar la biblioteca.	Ajoutez les dossiers de votre musique et de vos vidéos pour remplir la bibliothèque.	Füge die Ordner mit deiner Musik und deinen Videos hinzu, um die Bibliothek zu füllen.
+What you play will show here.	Lo que reproduzcas aparecerá aquí.	Ce que vous lisez s'affichera ici.	Hier erscheint, was du abspielst.
+No videos in your folders yet.	Aún no hay vídeos en tus carpetas.	Pas encore de vidéos dans vos dossiers.	Noch keine Videos in deinen Ordnern.
+No music in your folders yet.	Aún no hay música en tus carpetas.	Pas encore de musique dans vos dossiers.	Noch keine Musik in deinen Ordnern.
+No playlists yet. Make one here, or from the songs in your library.	Aún no hay listas. Crea una aquí o con las canciones de tu biblioteca.	Pas encore de listes. Créez-en une ici ou avec les morceaux de votre bibliothèque.	Noch keine Wiedergabelisten. Lege hier eine an oder aus den Titeln deiner Bibliothek.
+Reading your folders…	Leyendo tus carpetas…	Lecture de vos dossiers…	Deine Ordner werden gelesen…
+Reading your folders… {0}	Leyendo tus carpetas… {0}	Lecture de vos dossiers… {0}	Deine Ordner werden gelesen… {0}
+Not there just now: {0}	Ahora mismo no están: {0}	Introuvables pour le moment : {0}	Gerade nicht erreichbar: {0}
+Couldn't save the library: {0}	No se pudo guardar la biblioteca: {0}	Impossible d'enregistrer la bibliothèque : {0}	Die Bibliothek konnte nicht gespeichert werden: {0}
+That couldn't be done. Check the name, and that the file can be written.	No se ha podido. Comprueba el nombre y que el archivo se pueda escribir.	Impossible. Vérifiez le nom et que le fichier peut être écrit.	Das ging nicht. Prüfe den Namen und ob die Datei geschrieben werden kann.
+Back to the list	Volver a la lista	Revenir à la liste	Zurück zur Liste
+Search	Buscar	Rechercher	Suchen
+Music by	Música por	Musique par	Musik nach
+Sort by	Ordenar por	Trier par	Sortieren nach
+Genre	Género	Genre	Genre
+Play all	Reproducir todo	Tout lire	Alle abspielen
+Shuffle and play	Reproducir al azar	Lecture aléatoire	Zufällig abspielen
+Add a library folder…	Añadir carpeta a la biblioteca…	Ajouter un dossier à la bibliothèque…	Ordner zur Bibliothek hinzufügen…
+Add a library folder	Añadir carpeta a la biblioteca	Ajouter un dossier à la bibliothèque	Ordner zur Bibliothek hinzufügen
+Open file…	Abrir archivo…	Ouvrir un fichier…	Datei öffnen…
+Open a file to play	Abrir un archivo para reproducir	Ouvrir un fichier à lire	Eine Datei zum Abspielen öffnen
+Name of the playlist	Nombre de la lista	Nom de la liste	Name der Wiedergabeliste
+New playlist	Lista nueva	Nouvelle liste	Neue Wiedergabeliste
+Save the play queue	Guardar la cola	Enregistrer la file	Warteschlange speichern
+Save the play queue as a playlist	Guardar la cola como lista	Enregistrer la file comme liste	Warteschlange als Wiedergabeliste speichern
+Import…	Importar…	Importer…	Importieren…
+Import a playlist	Importar una lista	Importer une liste	Wiedergabeliste importieren
+Library entries	Elementos de la biblioteca	Éléments de la bibliothèque	Bibliothekseinträge
+Albums and artists	Álbumes y artistas	Albums et artistes	Alben und Interpreten
+Recently played	Reproducido recientemente	Lus récemment	Zuletzt abgespielt
+Clear	Borrar	Effacer	Leeren
+Clear recently played	Borrar lo reproducido recientemente	Effacer les lectures récentes	Zuletzt Abgespieltes leeren
+Play the playlist	Reproducir la lista	Lire la liste	Wiedergabeliste abspielen
+Add to the play queue	Añadir a la cola	Ajouter à la file	Zur Warteschlange hinzufügen
+Add the playlist to the play queue	Añadir la lista a la cola	Ajouter la liste à la file	Wiedergabeliste zur Warteschlange hinzufügen
+Rename	Cambiar nombre	Renommer	Umbenennen
+Rename the playlist	Cambiar el nombre de la lista	Renommer la liste	Wiedergabeliste umbenennen
+Export…	Exportar…	Exporter…	Exportieren…
+Export the playlist	Exportar la lista	Exporter la liste	Wiedergabeliste exportieren
+Delete…	Eliminar…	Supprimer…	Löschen…
+Delete the playlist	Eliminar la lista	Supprimer la liste	Wiedergabeliste löschen
+Saved playlists	Listas guardadas	Listes enregistrées	Gespeicherte Wiedergabelisten
+Type a name for the playlist first.	Escribe primero un nombre para la lista.	Saisissez d'abord un nom pour la liste.	Gib zuerst einen Namen für die Wiedergabeliste ein.
+Type the new name in the box, then choose Rename.	Escribe el nombre nuevo en el cuadro y elige Cambiar nombre.	Saisissez le nouveau nom dans la case, puis choisissez Renommer.	Gib den neuen Namen in das Feld ein und wähle Umbenennen.
+Add to playlist	Añadir a una lista	Ajouter à une liste	Zu Wiedergabeliste hinzufügen
+Delete	Eliminar	Supprimer	Löschen
+Keep it	Conservarla	La garder	Behalten
+Delete the playlist {0}? Your music files stay where they are.	¿Eliminar la lista {0}? Tus archivos de música se quedan donde están.	Supprimer la liste {0} ? Vos fichiers de musique restent où ils sont.	Die Wiedergabeliste {0} löschen? Deine Musikdateien bleiben, wo sie sind.

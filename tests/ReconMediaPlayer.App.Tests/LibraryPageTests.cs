@@ -1,0 +1,150 @@
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using ReconMediaPlayer.App.ViewModels;
+using ReconMediaPlayer.App.Views;
+using ReconMediaPlayer.Core.Playback;
+using ReconMediaPlayer.Core.Session;
+using ReconMediaPlayer.TestMedia;
+
+namespace ReconMediaPlayer.App.Tests;
+
+public sealed class LibraryPageTests : IDisposable
+{
+    private readonly string _folder = Directory.CreateTempSubdirectory("rmp-pages-").FullName;
+    private readonly List<MainWindow> _windows = [];
+
+    public void Dispose()
+    {
+        foreach (var window in _windows) window.Close();
+        Dispatcher.UIThread.RunJobs();
+        Directory.Delete(_folder, recursive: true);
+    }
+
+    private string Music => Path.Combine(_folder, "music");
+
+    private string Song(string name, string artist, string album)
+    {
+        Directory.CreateDirectory(Music);
+        var path = Path.Combine(Music, name + ".wav");
+        MediaFactory.WriteWav(path, seconds: 30);
+        using var file = TagLib.File.Create(path);
+        file.Tag.Title = name;
+        file.Tag.Performers = [artist];
+        file.Tag.Album = album;
+        file.Save();
+        return path;
+    }
+
+    private MainWindow Open()
+    {
+        var window = new MainWindow(new PlayerEngine("--aout=dummy"), new SessionStore(Path.Combine(_folder, "data")));
+        window.OfferSaveAs = _ => Task.FromResult(false);
+        window.PickPlaylistPath = () => Task.FromResult<string?>(null);
+        window.Show();
+        _windows.Add(window);
+        return window;
+    }
+
+    private static T In<T>(MainWindow window, string name) where T : Control =>
+        window.FindControl<LibraryView>("LibraryPages")!.FindControl<T>(name)!;
+
+    private static void Press(Control button)
+    {
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static async Task Until(Func<bool> done)
+    {
+        for (var i = 0; i < 200 && !done(); i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(50);
+        }
+        Assert.True(done());
+    }
+
+    [AvaloniaFact]
+    public async Task AFolderFillsTheLibraryAndItsPages()
+    {
+        Song("beta", "Ada", "Second");
+        Song("alpha", "Ben", "First");
+        var window = Open();
+        await window.Model.Library.AddFolder(Music);
+
+        window.ShowPage(LibraryPageKind.Music);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(window.FindControl<LibraryView>("LibraryPages")!.IsVisible);
+        Assert.False(window.FindControl<Control>("QueuePanel")!.IsVisible);
+        Assert.Equal(["alpha", "beta"], window.Model.Library.Songs.Select(r => r.Title));
+        window.Model.Library.Search = "ada";
+        Assert.Equal(["beta"], window.Model.Library.Songs.Select(r => r.Title));
+        window.Model.Library.Search = "";
+        window.Model.Library.Tab = 1;
+        Assert.Equal(["First", "Second"], window.Model.Library.Tiles.Select(t => t.Name));
+        window.Model.Library.Open(window.Model.Library.Tiles[1]);
+        Assert.Equal(["beta"], window.Model.Library.Songs.Select(r => r.Title));
+        window.Model.Library.Back();
+
+        Press(In<Button>(window, "PlayAllButton"));
+        Assert.Equal(["alpha", "beta"], window.Model.Queue.Items.Select(i => i.Title));
+        Assert.False(window.Model.HasUnsavedPlaylist);
+    }
+
+    [AvaloniaFact]
+    public async Task WhatIsPlayedShowsOnHomeAndCanBeForgotten()
+    {
+        var path = Song("alpha", "Ben", "First");
+        var window = Open();
+        window.Model.Open([path]);
+        await Until(() => window.Model.Library.Recent.Count == 1);
+        window.Close();
+        Dispatcher.UIThread.RunJobs();
+
+        var again = Open();
+        Assert.Equal("alpha", again.Model.Library.Recent.Single().Title);
+
+        again.Model.RememberRecent = false;
+        Assert.Empty(again.Model.Library.Recent);
+        again.Model.Open([path]);
+        await Until(() => again.Model.Queue.Current?.Details.Title == "alpha");
+        Assert.Empty(again.Model.Library.Recent);
+    }
+
+    [AvaloniaFact]
+    public void PlaylistsAreMadeRenamedAndDeletedApartFromTheQueue()
+    {
+        var path = Song("alpha", "Ben", "First");
+        var window = Open();
+        window.ShowPage(LibraryPageKind.Playlists);
+        window.Model.Add([path]);
+        window.ShowPage(LibraryPageKind.Playlists);
+        var name = In<TextBox>(window, "NameBox");
+        var list = In<ListBox>(window, "SavedList");
+
+        name.Text = "Road";
+        Press(In<Button>(window, "FromQueueButton"));
+        var made = window.Model.Library.Playlists.Single();
+        Assert.Equal("Road", made.Name);
+
+        list.SelectedItem = made;
+        name.Text = "Trip";
+        Press(In<Button>(window, "RenameListButton"));
+        Assert.Equal("Trip", window.Model.Library.Playlists.Single().Name);
+
+        window.ConfirmDelete = _ => Task.FromResult(false);
+        list.SelectedItem = window.Model.Library.Playlists.Single();
+        Press(In<Button>(window, "DeleteListButton"));
+        Assert.Single(window.Model.Library.Playlists);
+
+        window.ConfirmDelete = _ => Task.FromResult(true);
+        list.SelectedItem = window.Model.Library.Playlists.Single();
+        Press(In<Button>(window, "DeleteListButton"));
+        Assert.Empty(window.Model.Library.Playlists);
+        Assert.Single(window.Model.Queue.Items);
+        Assert.True(File.Exists(path));
+    }
+}

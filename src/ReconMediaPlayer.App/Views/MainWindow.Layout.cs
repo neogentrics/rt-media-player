@@ -32,6 +32,10 @@ public partial class MainWindow
 
     private void SetUpLayout()
     {
+        HomeButton.Click += (_, _) => ShowPage(LibraryPageKind.Home);
+        MusicButton.Click += (_, _) => ShowPage(LibraryPageKind.Music);
+        VideosButton.Click += (_, _) => ShowPage(LibraryPageKind.Videos);
+        PlaylistsButton.Click += (_, _) => ShowPage(LibraryPageKind.Playlists);
         NowButton.Click += (_, _) => ShowLibraryView(listOnly: false);
         PlaylistViewButton.Click += (_, _) => ShowLibraryView(listOnly: true);
         HeaderAddButton.Click += AddFiles;
@@ -46,8 +50,23 @@ public partial class MainWindow
         };
     }
 
+    /// <summary>Goes to a library page, changing to the Library layout if need be.</summary>
+    public void ShowPage(LibraryPageKind page)
+    {
+        if (IsFullScreen) ToggleFullScreen();
+        Model.LayoutIndex = (int)PlayerLayout.Library;
+        _listOnly = false;
+        Model.Library.Search = "";
+        Model.Library.Page = page;
+        ApplyLayout();
+    }
+
+    // Back from the library to the player.
+    private void LeavePage() => Model.Library.Page = LibraryPageKind.None;
+
     private void ShowLibraryView(bool listOnly)
     {
+        LeavePage();
         _listOnly = listOnly;
         ApplyLayout();
     }
@@ -58,6 +77,7 @@ public partial class MainWindow
         {
             case nameof(MainViewModel.LayoutIndex):
                 _listOnly = false;
+                if (CurrentLayout != PlayerLayout.Library) LeavePage();
                 if (_skin is null) return; // still starting: sized and arranged afterwards
                 ChangeSize();
                 break;
@@ -65,15 +85,21 @@ public partial class MainWindow
                 // In the Library, asking for the playlist (Q) goes to its page, so the side bar
                 // shows where one is.
                 _listOnly = _skin is not null && CurrentLayout == PlayerLayout.Library && Model.ShowQueue;
+                if (_skin is not null) LeavePage();
                 break;
             // A picture, a question or a message is on the screen, so the screen has to be seen.
             case nameof(MainViewModel.HasPicture):
-                if (Model.HasPicture) _listOnly = false;
+                if (Model.HasPicture)
+                {
+                    _listOnly = false;
+                    LeavePage(); // a video that starts is watched
+                }
                 break;
             case nameof(MainViewModel.Question):
             case nameof(MainViewModel.Message):
                 if (Model.Question.Length == 0 && Model.Message.Length == 0) return;
                 _listOnly = false;
+                LeavePage();
                 break;
             case nameof(MainViewModel.Cover):
                 break; // the words move over to make room for it, or back
@@ -91,6 +117,7 @@ public partial class MainWindow
         var compact = layout == PlayerLayout.Compact;
         var picture = Model.HasPicture;
         var listOnly = library && _listOnly;
+        var page = library && Model.Library.Page != LibraryPageKind.None;
         // Library: what is playing sits across the top, the table under it. A video takes it all.
         var header = library && !listOnly && Model.ShowQueue && !picture;
         var list = !full && (library ? header || listOnly : Model.ShowQueue);
@@ -106,10 +133,15 @@ public partial class MainWindow
 
         TopBar.IsVisible = !full;
         SideBar.IsVisible = library;
-        NowButton.Classes.Set("on", !listOnly);
-        PlaylistViewButton.Classes.Set("on", listOnly);
+        NowButton.Classes.Set("on", !listOnly && !page);
+        PlaylistViewButton.Classes.Set("on", listOnly && !page);
+        HomeButton.Classes.Set("on", page && Model.Library.Page == LibraryPageKind.Home);
+        MusicButton.Classes.Set("on", page && Model.Library.Page == LibraryPageKind.Music);
+        VideosButton.Classes.Set("on", page && Model.Library.Page == LibraryPageKind.Videos);
+        PlaylistsButton.Classes.Set("on", page && Model.Library.Page == LibraryPageKind.Playlists);
+        LibraryPages.IsVisible = page;
 
-        ScreenFrame.IsVisible = !listOnly;
+        ScreenFrame.IsVisible = !listOnly && !page;
         if (full) Place(ScreenFrame, 0, 0, 4, 3);
         else if (compact) Place(ScreenFrame, 1, 0, 1, 3);
         else if (library) Place(ScreenFrame, 1, 1, header ? 1 : 2, 2);
@@ -119,7 +151,7 @@ public partial class MainWindow
         ScreenFrame.CornerRadius = ScreenClip.CornerRadius = Recess.CornerRadius = new CornerRadius(full ? 0 : 14);
         Recess.IsVisible = !full;
 
-        QueuePanel.IsVisible = list;
+        QueuePanel.IsVisible = list && !page;
         if (compact) Place(QueuePanel, 3, 0, 1, 3);
         else if (library) Place(QueuePanel, header ? 2 : 1, 1, header ? 1 : 2, 2);
         else Place(QueuePanel, 1, 2, 2, 1);
