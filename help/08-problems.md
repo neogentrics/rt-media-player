@@ -6,7 +6,7 @@ The player says which file it could not play and carries on with the next one. T
 
 ## Nothing happens on Mac or Linux
 
-These copies use VLC. Install VLC (on Ubuntu or Debian: sudo apt install vlc; on a Mac, VLC into Applications) and open the player again.
+These copies use VLC, and open a window that says so when it is missing. Install VLC (on Ubuntu or Debian: sudo apt install vlc; on a Mac, VLC into Applications) and open the player again.
 
 ## A lone .ac3 file doesn't play on Windows
 

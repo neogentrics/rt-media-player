@@ -44,7 +44,7 @@ else
   # No Apple developer account yet, so signed with no identity ("-") and not notarised. The
   # entitlements let .NET run its code and load VLC, which someone else signed.
   pack+=(--icon "$work/icon.icns" --bundleId com.recontowers.mediaplayer
-         --signAppIdentity - --signEntitlements build/mac-entitlements.plist)
+         --signAppIdentity - --signEntitlements build/mac.entitlements)
 fi
 "${pack[@]}"
 ls -l "$feed"
