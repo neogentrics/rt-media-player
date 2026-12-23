@@ -56,7 +56,8 @@ public sealed record SavedItem(
     string? Computer,
     IReadOnlyList<string>? Lines,
     string? Written,
-    string? WrittenFrom);
+    string? WrittenFrom,
+    string? Cue = null);
 
 public sealed record SavedStyle(
     IReadOnlyList<string> Header,
@@ -77,7 +78,7 @@ public sealed record SavedQueue(
     /// <summary>Keeps all that is needed to save a loaded playlist again unchanged.</summary>
     public static SavedQueue From(PlayQueue queue, TimeSpan position, TimeSpan duration) => new(
         queue.Items
-            .Select(i => new SavedItem(i.Path, i.Title, i.Problem, i.Computer, i.Lines, i.Written, i.WrittenFrom))
+            .Select(i => new SavedItem(i.Path, i.Title, i.Problem, i.Computer, i.Lines, i.Written, i.WrittenFrom, i.Cue))
             .ToList(),
         queue.Current is null ? -1 : queue.Items.IndexOf(queue.Current),
         position.TotalSeconds,
@@ -97,7 +98,8 @@ public sealed record SavedQueue(
                 Computer = i.Computer,
                 Lines = i.Lines,
                 Written = i.Written,
-                WrittenFrom = i.WrittenFrom
+                WrittenFrom = i.WrittenFrom,
+                Cue = i.Cue
             })
             .ToList();
         queue.Replace(items, Restored(Style));

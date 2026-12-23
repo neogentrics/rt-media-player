@@ -23,7 +23,20 @@ public static class QueueSources
 
         foreach (var path in all)
         {
-            if (M3u.IsPlaylist(path) && File.Exists(path))
+            if (CueSheet.IsCue(path) && File.Exists(path))
+            {
+                try
+                {
+                    var album = CueSheet.Read(path);
+                    if (album is null) unreadable.Add(path);
+                    else items.AddRange(Entries(album, Path.GetFullPath(path)));
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    unreadable.Add(path);
+                }
+            }
+            else if (M3u.IsPlaylist(path) && File.Exists(path))
             {
                 try
                 {
@@ -45,5 +58,18 @@ public static class QueueSources
         }
 
         return new QueueSource(items, style, unreadable, playlist, oneList);
+    }
+
+    // One sound file holding the whole album is one entry with chapters; a file to a track is a
+    // list of entries, named by the sheet.
+    private static IEnumerable<QueueItem> Entries(CueAlbum album, string sheet)
+    {
+        var files = album.Tracks.Select(t => t.File).Distinct(CueSheet.Names).ToList();
+        return files.Select(file =>
+        {
+            var tracks = album.TracksOf(file);
+            var title = files.Count == 1 ? album.Title : tracks.Count == 1 ? tracks[0].Title : null;
+            return new QueueItem(file, title) { Cue = sheet };
+        });
     }
 }

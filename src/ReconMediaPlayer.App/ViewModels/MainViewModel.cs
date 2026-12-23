@@ -86,6 +86,7 @@ public partial class MainViewModel : ObservableObject
     {
         Engine = engine;
         Library = new LibraryViewModel(data);
+        Books = new ReconMediaPlayer.Core.Library.Books(data);
         ThemeChoices =
         [
             new ThemeChoice("auto", Words.T("Auto (follow the system)")),
@@ -124,7 +125,7 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private int _layoutIndex;
 
-    public IReadOnlyList<double> Speeds { get; } = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
+    public IReadOnlyList<double> Speeds { get; } = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0];
 
     [ObservableProperty] private IReadOnlyList<string> _repeatChoices = Said("Repeat off", "Repeat all", "Repeat one");
 
@@ -197,8 +198,13 @@ public partial class MainViewModel : ObservableObject
             _droppedSubtitles = subtitles;
             _asking.Clear();
             Ask(source.Items);
-            if (Question.Length == 0) PlayItem(Queue.Next());
-            else Wait();
+            if (Question.Length > 0) Wait();
+            else if (BookLeftAt() is { } left)
+            {
+                Queue.Select(left);
+                PlayItem(left, resume: true);
+            }
+            else PlayItem(Queue.Next(), resume: true);
         });
     }
 
@@ -267,7 +273,7 @@ public partial class MainViewModel : ObservableObject
         // A playlist file added to an empty queue is that playlist, opened.
         if (source.OneList) Playlist.Hold(source.Items, source.Playlist);
         _droppedSubtitles = subtitles;
-        if (Question.Length == 0) PlayItem(Queue.Next());
+        if (Question.Length == 0) PlayItem(Queue.Next(), resume: true);
         else Wait();
     }
 
@@ -303,7 +309,7 @@ public partial class MainViewModel : ObservableObject
         Question = "";
         if (!_waiting) return;
         _failures = 0;
-        PlayItem(Queue.Next());
+        PlayItem(Queue.Next(), resume: true);
     }
 
     public void AddSubtitles(IEnumerable<string> paths)
@@ -383,6 +389,9 @@ public partial class MainViewModel : ObservableObject
         settings.OutputDevice = OutputDevice;
         settings.RememberRecent = RememberRecent;
         settings.Recent = Library.Recent.ToList();
+        // Where it is this moment, which the last report of the time may be behind.
+        if (!resuming && Engine.State is PlayerState.Playing or PlayerState.Paused) KeepPlace(Engine.Position);
+        Books.Save();
     }
 
     /// <summary>
@@ -440,7 +449,7 @@ public partial class MainViewModel : ObservableObject
     {
         Queue.Select(item);
         _failures = 0;
-        PlayItem(Queue.Current);
+        PlayItem(Queue.Current, resume: true);
     }
 
     public void Remove(IReadOnlyCollection<QueueItem> items)
@@ -511,8 +520,8 @@ public partial class MainViewModel : ObservableObject
     {
         if (Engine.State == PlayerState.Playing) Engine.Pause();
         else if (Engine.State == PlayerState.Paused) Engine.Play();
-        else if (Queue.Current is not null) PlayItem(Queue.Current);
-        else PlayItem(Queue.Next());
+        else if (Queue.Current is not null) PlayItem(Queue.Current, resume: true);
+        else PlayItem(Queue.Next(), resume: true);
     }
 
     [RelayCommand]
@@ -527,6 +536,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void Next()
     {
+        if (NextChapter()) return;
         _failures = 0;
         PlayItem(Queue.Next());
     }
@@ -534,6 +544,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void Previous()
     {
+        if (PreviousChapter()) return;
         // As players usually do: go to the start first, then to the file before.
         _failures = 0;
         if (Engine.Position <= TimeSpan.FromSeconds(3) && Queue.Previous() is { } before) PlayItem(before);
@@ -543,6 +554,7 @@ public partial class MainViewModel : ObservableObject
     partial void OnPositionSecondsChanged(double value)
     {
         if (_fromEngine) return;
+        _sleepAt = null;
         // Moved before Play was pressed: that is where Play will start.
         if (_resume is not null) ShowTime(TimeSpan.FromSeconds(value), TimeSpan.FromSeconds(DurationSeconds));
         else Engine.Seek(TimeSpan.FromSeconds(value));
@@ -572,21 +584,29 @@ public partial class MainViewModel : ObservableObject
 
     public void ChangeRepeat() => RepeatIndex = (RepeatIndex + 1) % RepeatChoices.Count;
 
-    private void PlayItem(QueueItem? item)
+    /// <param name="resume">The person chose it: a long file carries on where it was left.</param>
+    private void PlayItem(QueueItem? item, bool resume = false, TimeSpan? from = null)
     {
         if (item is null) return;
-        var from = item == _resume ? TimeSpan.FromSeconds(PositionSeconds) : TimeSpan.Zero;
+        var remembered = TimeSpan.Zero;
+        if (from is null && item == _resume) from = TimeSpan.FromSeconds(PositionSeconds);
+        else if (from is null && resume && item.Problem == QueueProblem.None) from = remembered = PlaceFor(item);
+        var start = from ?? TimeSpan.Zero;
+        // Playing again after Stop: it stays on screen, so keep what is known about it.
+        var again = item == _shown;
         _resume = null;
         _waiting = false;
-        Show(item);
+        if (!again) Show(item);
+        _engineChapters = null;
         Message = "";
         HasPicture = false;
         _over = false;
-        SetTime(from, TimeSpan.Zero);
+        SetTime(start, TimeSpan.Zero);
+        BookNote = remembered > TimeSpan.Zero ? Words.F("Carrying on from {0}", Clock(remembered)) : "";
 
         if (item.Problem == QueueProblem.None)
         {
-            Engine.Open(item.Path, _droppedSubtitles, from);
+            Engine.Open(item.Path, _droppedSubtitles, start);
             _droppedSubtitles = [];
             ReadTags(item, played: true);
             return;
@@ -603,20 +623,22 @@ public partial class MainViewModel : ObservableObject
 
     private void Show(QueueItem? item)
     {
+        if (item != _shown) LeaveBook();
         _shown = item;
         Title = item?.Title ?? Nothing;
         Details = "";
         Cover = null;
+        RefreshBook();
     }
 
     // Away from the window's thread: a file on a slow disk mustn't freeze it.
     private async void ReadTags(QueueItem item, bool played = false)
     {
         if (WebAddress.Is(item.Path)) return; // nothing to read without fetching it
-        var (tags, cover) = await Task.Run(() =>
+        var (tags, cover, chapters) = await Task.Run(() =>
         {
             var read = MediaTags.Read(item.Path);
-            return (read, CoverArt.Decode(read.Cover));
+            return (read, CoverArt.Decode(read.Cover), SheetChapters(item));
         });
         Note(item, tags);
         if (played) Remember(item, tags);
@@ -624,6 +646,8 @@ public partial class MainViewModel : ObservableObject
         Title = tags.Title ?? item.Title;
         Details = string.Join(" — ", new[] { tags.Artist, tags.Album }.OfType<string>());
         Cover = cover;
+        _sheetChapters = chapters;
+        RefreshBook();
     }
 
     /// <summary>Skips a file that can't play, but never goes round a queue of them for ever.</summary>
@@ -645,6 +669,8 @@ public partial class MainViewModel : ObservableObject
     private void OnStateChanged()
     {
         IsPlaying = Engine.State == PlayerState.Playing;
+        // The sleep timer turns the sound down: playing again, or pausing after it, brings it back.
+        if (Engine.State is PlayerState.Paused or PlayerState.Playing && SleepIndex == 0) Engine.Fade = 1;
         switch (Engine.State)
         {
             // A broken file can "end" like a good one, without ever having had a length.
@@ -652,7 +678,8 @@ public partial class MainViewModel : ObservableObject
                 _over = true;
                 _failures = 0;
                 if (RememberRecent && Engine.Path is { } finished) Library.CountPlay(finished);
-                PlayItem(Queue.Next(finished: true));
+                if (NotedPath is { } done) Books.Leave(done, Engine.Duration, Engine.Duration);
+                if (!SleepsAtEnd()) PlayItem(Queue.Next(finished: true));
                 break;
             case PlayerState.Ended or PlayerState.Failed when !_over:
                 _over = true;
@@ -670,6 +697,7 @@ public partial class MainViewModel : ObservableObject
         if (Engine.State is not (PlayerState.Playing or PlayerState.Paused)) return;
         if (Engine.Position > TimeSpan.Zero) _failures = 0;
         SetTime(Engine.Position, Engine.Duration);
+        FollowBook();
     }
 
     private void SetTime(TimeSpan position, TimeSpan duration)

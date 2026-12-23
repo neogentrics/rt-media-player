@@ -103,6 +103,9 @@ public partial class MainWindow
                 break;
             case nameof(MainViewModel.Cover):
                 break; // the words move over to make room for it, or back
+            case nameof(MainViewModel.HasBook):
+            case nameof(MainViewModel.ShowChapters):
+                break; // the queue's headings and buttons give way to the chapters
             default:
                 return;
         }
@@ -160,9 +163,11 @@ public partial class MainWindow
         QueuePanel.CornerRadius = new CornerRadius(compact ? 10 : 0);
         QueueSheen.CornerRadius = QueuePanel.CornerRadius;
         QueuePanel.Padding = compact ? new Thickness(0, 6) : default;
-        ListTitle.IsVisible = !compact && !header;
-        ColumnHeads.IsVisible = library;
-        ListActions.IsVisible = layout == PlayerLayout.Classic || listOnly;
+        var chapters = Model.ShowChapters;
+        // The tabs name the two, so the heading doesn't say it again.
+        ListTitle.IsVisible = !compact && !header && !Model.HasBook;
+        ColumnHeads.IsVisible = library && !chapters;
+        ListActions.IsVisible = (layout == PlayerLayout.Classic || listOnly) && !chapters;
         ListActions.MaxWidth = library ? 340 : double.PositiveInfinity;
         ListActions.HorizontalAlignment = library ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
         var row = (IDataTemplate)this.FindResource(library ? "TableRow" : "ListRow")!;

@@ -40,6 +40,7 @@ public partial class MainViewModel
     public void SayAgain()
     {
         var (layout, repeat, size, colour, look, typeface) = (LayoutIndex, RepeatIndex, SubtitleSizeIndex, SubtitleColourIndex, LookIndex, TypefaceIndex);
+        var sleep = SleepIndex;
 
         var wasNothing = Words.Languages.Any(l => Words.In(l.Code, NothingKey) == Title);
 
@@ -47,6 +48,7 @@ public partial class MainViewModel
         RepeatChoices = Said("Repeat off", "Repeat all", "Repeat one");
         SubtitleSizes = Said("Small", "Normal", "Large", "Very large");
         SubtitleColours = Said("White", "Yellow", "Cyan", "Green");
+        SleepChoices = Said("No timer", "15 minutes", "30 minutes", "60 minutes", "End of chapter");
         ThemeChoices[0].Label = Words.T("Auto (follow the system)");
         TypefaceChoices = TypefaceNames();
 
@@ -57,6 +59,7 @@ public partial class MainViewModel
         SubtitleColourIndex = colour;
         LookIndex = look;
         TypefaceIndex = typeface;
+        SleepIndex = sleep;
         OnPropertyChanged(nameof(LanguageChoices));
         OnPropertyChanged(nameof(LanguageIndex));
         OnPropertyChanged(nameof(RepeatName));

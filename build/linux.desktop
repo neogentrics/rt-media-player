@@ -7,5 +7,5 @@ TryExec=@EXEC@
 Icon=com.recontowers.mediaplayer
 Terminal=false
 Categories=AudioVideo;Player;
-MimeType=audio/mpeg;audio/flac;audio/ogg;audio/wav;audio/x-wav;audio/mp4;audio/x-m4a;audio/opus;audio/aac;audio/x-ms-wma;audio/x-aiff;audio/x-mpegurl;video/mp4;video/x-matroska;video/webm;video/x-msvideo;video/quicktime;video/mpeg;video/x-ms-wmv;video/ogg;
+MimeType=audio/mpeg;audio/flac;audio/ogg;audio/wav;audio/x-wav;audio/mp4;audio/x-m4a;audio/opus;audio/aac;audio/x-ms-wma;audio/x-aiff;audio/x-mpegurl;application/x-cue;video/mp4;video/x-matroska;video/webm;video/x-msvideo;video/quicktime;video/mpeg;video/x-ms-wmv;video/ogg;
 StartupWMClass=RTMediaPlayer

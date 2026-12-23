@@ -43,6 +43,13 @@ public partial class MainWindow
             new("Back 5 seconds", "Left", () => Skip(-5), Key.Left),
             new("Forward 30 seconds", "Ctrl+Right", () => Skip(30), Key.Right, ctrl),
             new("Back 30 seconds", "Ctrl+Left", () => Skip(-30), Key.Left, ctrl),
+            new("Back 15 seconds", "J", () => Model.SkipBy(-15), Key.J),
+            new("Skip ahead 30 seconds", "L", () => Model.SkipBy(30), Key.L),
+            new("Add bookmark", "Ctrl+B", AddBookmark, Key.B, ctrl),
+            new("Chapters and bookmarks", "C", ShowBook, Key.C),
+            new("Treat this folder as a book", "", ToggleBook),
+            .. Model.SleepChoices.Select((_, i) => new PlayerCommand(
+                $"Sleep timer: {new[] { "No timer", "15 minutes", "30 minutes", "60 minutes", "End of chapter" }[i]}", "", () => Model.SleepIndex = i)),
             new("Volume up", "Up", () => Louder(5), Key.Up),
             new("Volume down", "Down", () => Louder(-5), Key.Down),
             new("Mute or unmute", "M", () => Model.Muted = !Model.Muted, Key.M),

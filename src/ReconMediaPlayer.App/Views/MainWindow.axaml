@@ -206,6 +206,16 @@
         <Border Name="QueuePanel" Grid.Row="1" Grid.Column="2" Width="290" ZIndex="1">
             <Border Name="QueueSheen">
                 <DockPanel>
+                    <ListBox Name="PanelTabs" DockPanel.Dock="Top" AutomationProperties.Name="Beside the player" Background="Transparent"
+                             Margin="10,6,10,0" IsVisible="{Binding HasBook}" SelectedIndex="{Binding PanelTab}">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBoxItem Content="Play queue" AutomationProperties.Name="Play queue tab"/>
+                        <ListBoxItem Content="Chapters" AutomationProperties.Name="Chapters tab"/>
+                    </ListBox>
                     <Grid Name="ListTitle" DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Height="44" Margin="14,0">
                         <TextBlock Text="Play queue" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <TextBlock Grid.Column="1" Classes="soft" Text="{Binding PlaylistSummary}" FontSize="12"
@@ -223,9 +233,12 @@
                         <Button Name="RemoveButton" Grid.Column="2" Classes="wide" Content="Remove" AutomationProperties.Name="Remove from the playlist"/>
                         <Button Name="SaveButton" Grid.Column="4" Classes="wide" Content="Save…" AutomationProperties.Name="Save the playlist"/>
                     </Grid>
+                    <Panel>
                     <ListBox Name="QueueList" Classes="playlist" AutomationProperties.Name="Playlist" SelectionMode="Multiple"
                              Background="Transparent" ItemsSource="{Binding Queue.Items}"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding !ShowChapters}"/>
+                    <views:BookPanel x:Name="Book" IsVisible="{Binding ShowChapters}"/>
+                    </Panel>
                 </DockPanel>
             </Border>
         </Border>

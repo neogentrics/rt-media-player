@@ -54,8 +54,10 @@ public partial class MainViewModel
     private void Note(QueueItem item, MediaTags tags)
     {
         var length = tags.Length > TimeSpan.Zero ? tags.Length : item.Details.Length;
-        item.Details = new TrackDetails(tags.Title, tags.Artist, tags.Album, length);
+        item.Details = new TrackDetails(tags.Title, tags.Artist, tags.Album, length) { Genre = tags.Genre };
         Summarise();
+        // Whether a folder is a book can depend on what its files say.
+        if (_shown is not null) RefreshBook();
     }
 
     // The player knows the length better than the tags do, and for files that have none.

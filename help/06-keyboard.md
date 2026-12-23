@@ -6,9 +6,11 @@ Press Ctrl+K and type a few letters to find any command by name. The keys:
 
 - Space: play or pause. S: stop. N: next. P: previous.
 - Left and Right: skip 5 seconds. Ctrl with them: 30 seconds.
+- J: back 15 seconds. L: ahead 30 seconds.
 - Up and Down: volume. M: mute.
 - ] and [: faster and slower. Backspace: normal speed.
 - H: shuffle. R: repeat.
+- Ctrl+B: add a bookmark. C: chapters and bookmarks.
 
 ## Files
 

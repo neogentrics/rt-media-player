@@ -108,6 +108,7 @@ public partial class MainWindow
             items.Add(Choices("S_ubtitles", subtitles.Select(t => t.Name), subtitles.ToList().IndexOf(Model.SelectedSubtitle!),
                 i => Model.SelectedSubtitle = subtitles[i]));
         }
+        items.AddRange(BookItems());
         return items;
     }
 
