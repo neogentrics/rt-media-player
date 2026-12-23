@@ -131,7 +131,7 @@
             </DockPanel>
 
             <DockPanel Name="ListsPanel" IsVisible="{Binding IsPlaylists}">
-                <WrapPanel DockPanel.Dock="Bottom" ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0">
+                <WrapPanel DockPanel.Dock="Bottom" ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0" IsVisible="{Binding !!Playlists.Count}">
                     <Button Name="PlayListButton" Content="Play" AutomationProperties.Name="Play the playlist"/>
                     <Button Name="QueueListButton" Content="Add to the play queue" AutomationProperties.Name="Add the playlist to the play queue"/>
                     <Button Name="RenameListButton" Content="Rename" AutomationProperties.Name="Rename the playlist"/>
