@@ -22,6 +22,8 @@ public sealed class Settings
     public bool CheckUpdates { get; set; } = true;
     public bool HardwareDecoding { get; set; }
 
+    /// <summary>Where the sound goes; empty for the computer's own choice.</summary>
+    public string OutputDevice { get; set; } = "";
     public bool RememberRecent { get; set; } = true;
     public List<ReconMediaPlayer.Core.Library.RecentEntry>? Recent { get; set; }
 

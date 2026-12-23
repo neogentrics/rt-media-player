@@ -351,3 +351,22 @@ Add to playlist	Añadir a una lista	Ajouter à une liste	Zu Wiedergabeliste hinz
 Delete	Eliminar	Supprimer	Löschen
 Keep it	Conservarla	La garder	Behalten
 Delete the playlist {0}? Your music files stay where they are.	¿Eliminar la lista {0}? Tus archivos de música se quedan donde están.	Supprimer la liste {0} ? Vos fichiers de musique restent où ils sont.	Die Wiedergabeliste {0} löschen? Deine Musikdateien bleiben, wo sie sind.
+Theme - RT Media Player	Tema - RT Media Player	Thème - RT Media Player	Design - RT Media Player
+Colours	Colores	Couleurs	Farben
+Close theme	Cerrar el tema	Fermer le thème	Design schließen
+Playback	Reproducción	Lecture	Wiedergabe
+Remember what was played, and show it on Home	Recordar lo reproducido y mostrarlo en Inicio	Retenir ce qui a été lu et l'afficher dans Accueil	Abgespieltes merken und auf Start zeigen
+Remember what was played	Recordar lo reproducido	Retenir ce qui a été lu	Abgespieltes merken
+Play through	Sonar por	Sortie	Ausgabe über
+Audio output device	Dispositivo de salida de audio	Périphérique de sortie audio	Audioausgabegerät
+The computer's own choice	El que elija el equipo	Au choix de l'ordinateur	Wahl des Computers
+A device that isn't connected	Un dispositivo no conectado	Un périphérique non connecté	Ein nicht angeschlossenes Gerät
+Library folders	Carpetas de la biblioteca	Dossiers de la bibliothèque	Bibliotheksordner
+Remove the folder from the library	Quitar la carpeta de la biblioteca	Retirer le dossier de la bibliothèque	Ordner aus der Bibliothek entfernen
+Refresh	Actualizar	Actualiser	Neu einlesen
+Read the folders again	Volver a leer las carpetas	Relire les dossiers	Ordner erneut lesen
+Removing a folder takes it out of the library. Its files are not touched.	Al quitar una carpeta sale de la biblioteca. Sus archivos no se tocan.	Retirer un dossier l'enlève de la bibliothèque. Ses fichiers ne sont pas touchés.	Ein entfernter Ordner verschwindet aus der Bibliothek. Seine Dateien bleiben unverändert.
+File types	Tipos de archivo	Types de fichiers	Dateitypen
+Windows keeps the choice of which app opens each kind of file.	Windows guarda qué aplicación abre cada tipo de archivo.	Windows garde le choix de l'application qui ouvre chaque type de fichier.	Windows legt fest, welche App welchen Dateityp öffnet.
+Choose in Windows settings…	Elegir en la configuración de Windows…	Choisir dans les paramètres de Windows…	In den Windows-Einstellungen wählen…
+Choose file types in Windows settings	Elegir tipos de archivo en la configuración de Windows	Choisir les types de fichiers dans les paramètres de Windows	Dateitypen in den Windows-Einstellungen wählen

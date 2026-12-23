@@ -91,6 +91,7 @@ public partial class MainWindow : Window
             _keep.Start();
             Closing += (_, _) => Keep();
         }
+        ThemeButton.Click += (_, _) => ShowTheme();
         SetUpTheme(); // after the saved choice is back
         SetUpUpdates();
         // Looks for new and changed files once the window is up.

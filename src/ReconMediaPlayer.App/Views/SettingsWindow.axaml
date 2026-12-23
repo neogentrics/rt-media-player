@@ -5,82 +5,113 @@
         x:DataType="vm:MainViewModel"
         Title="Settings - RT Media Player"
         Icon="/icon.ico"
-        Width="420" SizeToContent="Height" CanResize="False"
+        Width="480" Height="640" MinWidth="380" MinHeight="360"
         WindowStartupLocation="CenterOwner">
 
     <Window.Styles>
         <Style Selector="TextBlock.heading">
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Margin" Value="0,14,0,2"/>
+            <Setter Property="Margin" Value="0,2,0,2"/>
         </Style>
         <Style Selector="TextBlock.label">
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
+        <Style Selector="TextBlock.note">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
         <Style Selector="ComboBox">
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
         </Style>
+        <Style Selector="Separator">
+            <Setter Property="Margin" Value="0,8"/>
+        </Style>
     </Window.Styles>
 
-    <StackPanel Margin="20,6,20,18" Spacing="8">
-        <TextBlock Classes="heading" Text="Language"/>
-        <ComboBox AutomationProperties.Name="Language" ItemsSource="{Binding LanguageChoices}" SelectedIndex="{Binding LanguageIndex}"/>
-        <TextBlock Text="The guides in the Help Center are in English." FontSize="12" Opacity="0.8"/>
+    <DockPanel Margin="20,12,20,16">
+        <Button Name="CloseButton" DockPanel.Dock="Bottom" Content="Close" AutomationProperties.Name="Close settings"
+                HorizontalAlignment="Right" Margin="0,10,0,0" IsCancel="True"/>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="8" Margin="0,0,12,0">
+                <TextBlock Classes="heading" Text="Language"/>
+                <ComboBox AutomationProperties.Name="Language" ItemsSource="{Binding LanguageChoices}" SelectedIndex="{Binding LanguageIndex}"/>
+                <TextBlock Classes="note" Text="The guides in the Help Center are in English."/>
 
-        <TextBlock Classes="heading" Text="Appearance"/>
-        <Grid ColumnDefinitions="110,*">
-            <TextBlock Classes="label" Text="Layout"/>
-            <ComboBox Grid.Column="1" AutomationProperties.Name="Layout"
-                      ItemsSource="{Binding LayoutChoices}" SelectedIndex="{Binding LayoutIndex}"/>
-        </Grid>
-        <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,8,Auto,8,Auto">
-            <TextBlock Classes="label" Text="Theme"/>
-            <ComboBox Grid.Column="1" AutomationProperties.Name="Theme" MaxDropDownHeight="300"
-                      ItemsSource="{Binding ThemeChoices}" SelectedItem="{Binding SelectedTheme}">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ThemeChoice">
-                        <TextBlock Text="{Binding Label}"/>
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-            <TextBlock Grid.Row="2" Classes="label" Text="Look"/>
-            <ComboBox Grid.Row="2" Grid.Column="1" AutomationProperties.Name="Look"
-                      ItemsSource="{Binding LookChoices}" SelectedIndex="{Binding LookIndex}"/>
-            <TextBlock Grid.Row="4" Classes="label" Text="Typeface"/>
-            <ComboBox Grid.Row="4" Grid.Column="1" AutomationProperties.Name="Typeface" MaxDropDownHeight="300"
-                      ItemsSource="{Binding TypefaceChoices}" SelectedIndex="{Binding TypefaceIndex}"/>
-        </Grid>
-        <TextBlock Text="High Contrast stays flat." FontSize="12" Opacity="0.8"/>
+                <Separator/>
+                <TextBlock Classes="heading" Text="Appearance"/>
+                <Grid ColumnDefinitions="110,*">
+                    <TextBlock Classes="label" Text="Layout"/>
+                    <ComboBox Grid.Column="1" AutomationProperties.Name="Layout"
+                              ItemsSource="{Binding LayoutChoices}" SelectedIndex="{Binding LayoutIndex}"/>
+                </Grid>
+                <Button Name="ThemeButton" Content="Theme" AutomationProperties.Name="Theme"/>
 
-        <TextBlock Classes="heading" Text="Subtitles"/>
-        <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,8,Auto">
-            <TextBlock Classes="label" Text="Size"/>
-            <ComboBox Grid.Column="1" AutomationProperties.Name="Subtitle size"
-                      ItemsSource="{Binding SubtitleSizes}" SelectedIndex="{Binding SubtitleSizeIndex}"/>
-            <TextBlock Grid.Row="2" Classes="label" Text="Colour"/>
-            <ComboBox Grid.Row="2" Grid.Column="1" AutomationProperties.Name="Subtitle colour"
-                      ItemsSource="{Binding SubtitleColours}" SelectedIndex="{Binding SubtitleColourIndex}"/>
-        </Grid>
-        <TextBlock Text="Styled .ass subtitles keep their own look." FontSize="12" Opacity="0.8"/>
+                <Separator/>
+                <TextBlock Classes="heading" Text="Playback"/>
+                <CheckBox Content="Shuffle" IsChecked="{Binding Shuffle}" AutomationProperties.Name="Shuffle"/>
+                <Grid ColumnDefinitions="110,*">
+                    <TextBlock Classes="label" Text="Repeat"/>
+                    <ComboBox Grid.Column="1" AutomationProperties.Name="Repeat"
+                              ItemsSource="{Binding RepeatChoices}" SelectedIndex="{Binding RepeatIndex}"/>
+                </Grid>
+                <CheckBox Content="Remember what was played, and show it on Home" IsChecked="{Binding RememberRecent}"
+                          AutomationProperties.Name="Remember what was played"/>
 
-        <TextBlock Classes="heading" Text="Video"/>
-        <CheckBox Content="Use the graphics card to decode video" IsChecked="{Binding HardwareDecoding}"
-                  AutomationProperties.Name="Use the graphics card to decode video"/>
-        <TextBlock Text="Takes less of the processor on large videos. Turn it off if a video stutters, shows no picture or no subtitles."
-                   TextWrapping="Wrap" FontSize="12" Opacity="0.8"/>
+                <Separator/>
+                <TextBlock Classes="heading" Text="Sound"/>
+                <Grid ColumnDefinitions="110,*">
+                    <TextBlock Classes="label" Text="Play through"/>
+                    <ComboBox Name="OutputBox" Grid.Column="1" AutomationProperties.Name="Audio output device"/>
+                </Grid>
 
-        <TextBlock Classes="heading" Text="Updates"/>
-        <TextBlock Text="{Binding VersionText}" TextWrapping="Wrap"/>
-        <CheckBox Content="Check by itself" AutomationProperties.Name="Check for updates by itself" IsChecked="{Binding CheckUpdates}"/>
-        <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Name="CheckNowButton" Content="Check for updates" AutomationProperties.Name="Check for updates"/>
-            <Button Name="RestartNowButton" Content="{Binding RestartText}" AutomationProperties.Name="{Binding UpdateAction}"
-                    IsVisible="{Binding ReadyVersion, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-        </StackPanel>
-        <TextBlock Text="{Binding Message}" TextWrapping="Wrap"
-                   IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                <Separator/>
+                <TextBlock Classes="heading" Text="Subtitles"/>
+                <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,8,Auto">
+                    <TextBlock Classes="label" Text="Size"/>
+                    <ComboBox Grid.Column="1" AutomationProperties.Name="Subtitle size"
+                              ItemsSource="{Binding SubtitleSizes}" SelectedIndex="{Binding SubtitleSizeIndex}"/>
+                    <TextBlock Grid.Row="2" Classes="label" Text="Colour"/>
+                    <ComboBox Grid.Row="2" Grid.Column="1" AutomationProperties.Name="Subtitle colour"
+                              ItemsSource="{Binding SubtitleColours}" SelectedIndex="{Binding SubtitleColourIndex}"/>
+                </Grid>
+                <TextBlock Classes="note" Text="Styled .ass subtitles keep their own look."/>
 
-        <Button Name="CloseButton" Content="Close" AutomationProperties.Name="Close settings" HorizontalAlignment="Right"
-                IsCancel="True" Margin="0,10,0,0"/>
-    </StackPanel>
+                <Separator/>
+                <TextBlock Classes="heading" Text="Video"/>
+                <CheckBox Content="Use the graphics card to decode video" IsChecked="{Binding HardwareDecoding}"
+                          AutomationProperties.Name="Use the graphics card to decode video"/>
+                <TextBlock Classes="note" Text="Takes less of the processor on large videos. Turn it off if a video stutters, shows no picture or no subtitles."/>
+
+                <Separator/>
+                <TextBlock Classes="heading" Text="Library folders"/>
+                <ListBox Name="FolderList" ItemsSource="{Binding Library.Folders}" MaxHeight="120" AutomationProperties.Name="Library folders"/>
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                    <Button Name="AddFolderButton" Content="Add a library folder…" AutomationProperties.Name="Add a library folder"/>
+                    <Button Name="RemoveFolderButton" Content="Remove" AutomationProperties.Name="Remove the folder from the library"/>
+                    <Button Name="RefreshButton" Content="Refresh" AutomationProperties.Name="Read the folders again"/>
+                </WrapPanel>
+                <TextBlock Classes="note" Text="{Binding Library.Status}" AutomationProperties.LiveSetting="Polite"
+                           IsVisible="{Binding Library.Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                <TextBlock Classes="note" Text="Removing a folder takes it out of the library. Its files are not touched."/>
+
+                <StackPanel Name="FileTypes" Spacing="8">
+                    <Separator/>
+                    <TextBlock Classes="heading" Text="File types"/>
+                    <TextBlock Classes="note" Text="Windows keeps the choice of which app opens each kind of file."/>
+                    <Button Name="FileTypesButton" Content="Choose in Windows settings…" AutomationProperties.Name="Choose file types in Windows settings"/>
+                </StackPanel>
+
+                <Separator/>
+                <TextBlock Classes="heading" Text="Updates"/>
+                <TextBlock Text="{Binding VersionText}" TextWrapping="Wrap"/>
+                <CheckBox Content="Check by itself" AutomationProperties.Name="Check for updates by itself" IsChecked="{Binding CheckUpdates}"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Name="CheckNowButton" Content="Check for updates" AutomationProperties.Name="Check for updates"/>
+                    <Button Name="RestartNowButton" Content="{Binding RestartText}" AutomationProperties.Name="{Binding UpdateAction}"
+                            IsVisible="{Binding ReadyVersion, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </Window>

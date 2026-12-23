@@ -2,6 +2,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Avalonia.Media;
 using ReconMediaPlayer.Core.Language;
 using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Queue;
@@ -14,6 +15,19 @@ namespace ReconMediaPlayer.App.ViewModels;
 public sealed partial class ThemeChoice(string id, string label) : ObservableObject
 {
     public string Id { get; } = id;
+
+    /// <summary>The theme's page and accent colours, for its card in the Theme window.</summary>
+    public IBrush Page { get; } = Swatch(id, accent: false);
+    public IBrush Accent { get; } = Swatch(id, accent: true);
+
+    // Auto shows the dark and the light theme it chooses between.
+    private static IBrush Swatch(string id, bool accent)
+    {
+        var theme = ReconThemes.Find(id) ?? ReconThemes.Find(accent ? "light" : "dark")!;
+        var skin = Skin.For(theme, Look.Solid);
+        var colour = accent && ReconThemes.Find(id) is not null ? skin.Accent : skin.Page;
+        return new SolidColorBrush(Color.FromArgb(255, colour.R, colour.G, colour.B));
+    }
 
     /// <summary>What the picker shows. Only Auto's is words: the others are the themes' own names.</summary>
     [ObservableProperty] private string _label = label;
@@ -366,6 +380,7 @@ public partial class MainViewModel : ObservableObject
         settings.PlaylistPath = Playlist.Path;
         settings.PlaylistStamp = Playlist.Stamp;
         settings.PlaylistHeld = Playlist.Held.ToList();
+        settings.OutputDevice = OutputDevice;
         settings.RememberRecent = RememberRecent;
         settings.Recent = Library.Recent.ToList();
     }
@@ -395,6 +410,7 @@ public partial class MainViewModel : ObservableObject
         TypefaceIndex = Math.Max(0, Typefaces.All.ToList().FindIndex(t => t.Id == settings.Typeface));
 
         RememberRecent = settings.RememberRecent;
+        OutputDevice = settings.OutputDevice ?? "";
         Library.Recent = RememberRecent
             ? (settings.Recent ?? []).Where(e => !string.IsNullOrEmpty(e?.Path) && e.Title is not null).Take(ReconMediaPlayer.Core.Library.Recent.Most).ToList()
             : [];

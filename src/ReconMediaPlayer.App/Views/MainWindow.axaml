@@ -110,6 +110,9 @@
 
         <Border Name="TopBar" Grid.ColumnSpan="3" ZIndex="3">
             <Border Name="TopSheen" Padding="6,1">
+                <DockPanel>
+                <Button Name="ThemeButton" DockPanel.Dock="Right" Content="Theme" AutomationProperties.Name="Theme"
+                        Padding="10,3" Margin="6,0,0,0" FontSize="12" CornerRadius="6" VerticalAlignment="Center"/>
                 <Menu Name="MainMenu" Background="Transparent">
                     <MenuItem Name="FileMenu" Header="_File"/>
                     <MenuItem Name="PlayMenu" Header="_Play"/>
@@ -125,6 +128,7 @@
                         </MenuItem.Header>
                     </MenuItem>
                 </Menu>
+                </DockPanel>
             </Border>
         </Border>
 

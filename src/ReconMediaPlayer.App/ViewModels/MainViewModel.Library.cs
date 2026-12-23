@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using ReconMediaPlayer.Core.Language;
 using ReconMediaPlayer.Core.Library;
 using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Queue;
@@ -88,4 +89,18 @@ public partial class MainViewModel
         // The queue stays as it is, and belongs to no file now.
         if (Playlist.Path is { } open && MediaLibrary.PathComparer.Equals(open, list.Path)) Playlist.Hold(Queue.Items);
     });
+
+    /// <summary>Where the sound goes; empty for the computer's own choice.</summary>
+    [ObservableProperty] private string _outputDevice = "";
+
+    partial void OnOutputDeviceChanged(string value) => Engine.OutputDevice = value;
+
+    /// <summary>For the picker in Settings: the computer's own choice first, then what the engine finds.</summary>
+    public IReadOnlyList<(string Id, string Name)> OutputChoices()
+    {
+        List<(string Id, string Name)> found = [("", Words.T("The computer's own choice")), .. Engine.OutputDevices()];
+        // A device that is unplugged just now stays chosen and listed, so it is used again when it is back.
+        if (found.All(d => d.Id != OutputDevice)) found.Add((OutputDevice, Words.T("A device that isn't connected")));
+        return found.DistinctBy(d => d.Id).ToList();
+    }
 }

@@ -23,6 +23,7 @@ public sealed class PlayerEngine : IDisposable
 {
     public const double MinSpeed = 0.5;
     public const double MaxSpeed = 2.0;
+    private string _output = "";
 
     private readonly string[] _extraOptions;
     private LibVLC _vlc = null!;
@@ -171,6 +172,27 @@ public sealed class PlayerEngine : IDisposable
         {
             _muted = value;
             if (!_disposed) _player.Mute = value;
+        }
+    }
+
+    /// <summary>The places sound can go, as the engine names them: an id to keep and words to show.</summary>
+    public IReadOnlyList<(string Id, string Name)> OutputDevices() => _disposed
+        ? []
+        : _player.AudioOutputDeviceEnum
+            .Where(d => !string.IsNullOrEmpty(d.DeviceIdentifier))
+            .Select(d => (d.DeviceIdentifier, string.IsNullOrWhiteSpace(d.Description) ? d.DeviceIdentifier : d.Description))
+            .ToList();
+
+    /// <summary>Empty for the computer's own choice.</summary>
+    public string OutputDevice
+    {
+        get => _output;
+        set
+        {
+            var chosen = value ?? "";
+            if (_disposed || chosen == _output) return;
+            _output = chosen;
+            _player.SetOutputDevice(chosen);
         }
     }
 
