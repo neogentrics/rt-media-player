@@ -160,6 +160,23 @@ public partial class MainWindow
 
     public SettingsWindow? OpenSettings => _settingsWindow;
 
+    private ThemeWindow? _themeWindow;
+
+    public ThemeWindow? OpenTheme => _themeWindow;
+
+    public void ShowTheme()
+    {
+        if (_themeWindow is not null)
+        {
+            _themeWindow.Activate();
+            return;
+        }
+        var window = _themeWindow = new ThemeWindow(Model);
+        window.Closed += (_, _) => _themeWindow = null;
+        DressWindow(window, Skin);
+        window.Show(this);
+    }
+
     private void ShowSettings()
     {
         if (_settingsWindow is not null)
@@ -167,7 +184,7 @@ public partial class MainWindow
             _settingsWindow.Activate();
             return;
         }
-        var window = _settingsWindow = new SettingsWindow(Model, RestartToUpdate);
+        var window = _settingsWindow = new SettingsWindow(Model, RestartToUpdate, ShowTheme, () => PickLibraryFolder(_settingsWindow!));
         window.Closed += (_, _) => _settingsWindow = null;
         DressWindow(window, Skin);
         window.Show(this);

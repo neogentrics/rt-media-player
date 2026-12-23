@@ -1,4 +1,6 @@
-# 2. The playlist
+# 2. The play queue
+
+The play queue is what is playing now and what comes after. Your saved playlists are on the Playlists page (guide 9).
 
 ## Add to it
 
@@ -6,11 +8,11 @@ File, Add files to the playlist and File, Add a folder to the playlist put more 
 
 ## Tidy it
 
-Select entries and press Delete to remove them. Alt+Up and Alt+Down move them. File, Clear the playlist empties it. Q hides or shows the playlist; in the Library layout it goes to the Playlist page.
+Select entries and press Delete to remove them. Alt+Up and Alt+Down move them. File, Clear the playlist empties it. Q hides or shows the playlist; in the Library layout it goes to the Play queue page.
 
 ## Shuffle and repeat
 
-H turns shuffle on and off. R changes repeat between off, the whole playlist, and one.
+H turns shuffle on and off. R changes repeat between off, the whole queue, and one.
 
 ## Keep it
 

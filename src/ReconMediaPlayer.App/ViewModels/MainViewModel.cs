@@ -2,6 +2,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Avalonia.Media;
 using ReconMediaPlayer.Core.Language;
 using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Queue;
@@ -14,6 +15,19 @@ namespace ReconMediaPlayer.App.ViewModels;
 public sealed partial class ThemeChoice(string id, string label) : ObservableObject
 {
     public string Id { get; } = id;
+
+    /// <summary>The theme's page and accent colours, for its card in the Theme window.</summary>
+    public IBrush Page { get; } = Swatch(id, accent: false);
+    public IBrush Accent { get; } = Swatch(id, accent: true);
+
+    // Auto shows the dark and the light theme it chooses between.
+    private static IBrush Swatch(string id, bool accent)
+    {
+        var theme = ReconThemes.Find(id) ?? ReconThemes.Find(accent ? "light" : "dark")!;
+        var skin = Skin.For(theme, Look.Solid);
+        var colour = accent && ReconThemes.Find(id) is not null ? skin.Accent : skin.Page;
+        return new SolidColorBrush(Color.FromArgb(255, colour.R, colour.G, colour.B));
+    }
 
     /// <summary>What the picker shows. Only Auto's is words: the others are the themes' own names.</summary>
     [ObservableProperty] private string _label = label;
@@ -67,9 +81,11 @@ public partial class MainViewModel : ObservableObject
         replace();
     }
 
-    public MainViewModel(PlayerEngine engine)
+    /// <param name="data">The app's folder, for the library and playlists. None: nothing is remembered.</param>
+    public MainViewModel(PlayerEngine engine, string? data = null)
     {
         Engine = engine;
+        Library = new LibraryViewModel(data);
         ThemeChoices =
         [
             new ThemeChoice("auto", Words.T("Auto (follow the system)")),
@@ -364,6 +380,9 @@ public partial class MainViewModel : ObservableObject
         settings.PlaylistPath = Playlist.Path;
         settings.PlaylistStamp = Playlist.Stamp;
         settings.PlaylistHeld = Playlist.Held.ToList();
+        settings.OutputDevice = OutputDevice;
+        settings.RememberRecent = RememberRecent;
+        settings.Recent = Library.Recent.ToList();
     }
 
     /// <summary>
@@ -389,6 +408,12 @@ public partial class MainViewModel : ObservableObject
         SelectedTheme = ThemeChoices.FirstOrDefault(c => c.Id == id) ?? ThemeChoices[0];
         LookIndex = Enum.TryParse<Look>(settings.Look, out var look) && Enum.IsDefined(look) ? (int)look : 0;
         TypefaceIndex = Math.Max(0, Typefaces.All.ToList().FindIndex(t => t.Id == settings.Typeface));
+
+        RememberRecent = settings.RememberRecent;
+        OutputDevice = settings.OutputDevice ?? "";
+        Library.Recent = RememberRecent
+            ? (settings.Recent ?? []).Where(e => !string.IsNullOrEmpty(e?.Path) && e.Title is not null).Take(ReconMediaPlayer.Core.Library.Recent.Most).ToList()
+            : [];
 
         if (!queue || settings.Queue is not { Items: not null } saved) return;
         saved.RestoreTo(Queue);
@@ -563,7 +588,7 @@ public partial class MainViewModel : ObservableObject
         {
             Engine.Open(item.Path, _droppedSubtitles, from);
             _droppedSubtitles = [];
-            ReadTags(item);
+            ReadTags(item, played: true);
             return;
         }
         Engine.Stop();
@@ -585,7 +610,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     // Away from the window's thread: a file on a slow disk mustn't freeze it.
-    private async void ReadTags(QueueItem item)
+    private async void ReadTags(QueueItem item, bool played = false)
     {
         if (WebAddress.Is(item.Path)) return; // nothing to read without fetching it
         var (tags, cover) = await Task.Run(() =>
@@ -594,6 +619,7 @@ public partial class MainViewModel : ObservableObject
             return (read, CoverArt.Decode(read.Cover));
         });
         Note(item, tags);
+        if (played) Remember(item, tags);
         if (_shown != item) return; // something else is playing by now
         Title = tags.Title ?? item.Title;
         Details = string.Join(" — ", new[] { tags.Artist, tags.Album }.OfType<string>());

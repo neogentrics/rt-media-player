@@ -32,7 +32,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [v1.0](#v10--play-it) | Play it: the alpha, finished (Windows complete) | ✅ Released 22 December 2026 |
 | 1.1.0 – 1.4.0 | Typefaces, Intel Macs, Mac and Linux installers and updates, the engine built in | ✅ Released 22–23 December 2026 |
 | 1.4.1 | Fixes: muted slider, hovered row, sidebar highlight, and closing never loses a playlist | ✅ Released |
-| [v1.5](#v15--your-library) | Your library, search, playlists, and proper Settings and Help | Next |
+| [v1.5](#v15--your-library) | Your library, search, playlists, and proper Settings and Help | 🔨 Built |
 | [v1.6](#v16--smart-lists-and-tags) | Smart lists and tag editing | Planned |
 | [v1.7](#v17--audiobooks) | Audiobooks: pick up where you stopped | Planned |
 | [v1.8](#v18--audio-cds) | Audio CDs | Planned |
@@ -153,7 +153,9 @@ What Windows' own Media Player has and this app doesn't ([#78](https://github.co
 | 🙋 Playlists | M | Saved playlists kept apart from the play queue: make, rename and delete them. Import and export M3U and M3U8. |
 | 🙋 Cover art tiles | M | From the files' own covers. Any lookup online is off until the person turns it on. |
 | 🙋 Settings in sections | M | Playback, sound output device, subtitles, video, library folders, file types to open with this app, updates. |
-| 🙋 Help Center lines and the Theme button | S | Dividers between the list, the page and the sections; the suite's Theme button and picker, once the shared themes `v0.7.2` is tagged. |
+| 🙋 Help Center lines and the Theme button | S | Dividers between the list, the page and the sections; the suite's Theme button and picker. |
+
+**Not built:** looking covers up online. It would send album and artist names to an outside service, which waits for the owner to choose one.
 
 **Test:** a library of 2,000 made-up files opens fast and searches instantly; a folder removed from disk is shown as missing, not lost.
 

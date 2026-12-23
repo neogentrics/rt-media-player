@@ -191,6 +191,7 @@ public partial class MainWindow
         PaintStage();
         ApplyLayout();
         if (_settingsWindow is not null) DressWindow(_settingsWindow, skin);
+        if (_themeWindow is not null) DressWindow(_themeWindow, skin);
     }
 
     // The page's colours, for a window itself and what opens straight from it.

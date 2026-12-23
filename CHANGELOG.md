@@ -5,6 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.5.0]
+
+### Added
+- **A library.** Add the folders that hold your music and videos; browse songs, albums and artists with covers, sort and narrow by genre, Shuffle and play, and a video page (#78).
+- **Home** with what you played lately, which can be cleared or turned off, and a search over everything.
+- **Playlists** of your own, apart from the play queue: make, rename, add to, import, export and delete.
+- **A Theme button** with colours, looks and typefaces as cards (#77).
+- Settings in sections, with a choice of audio output device, playback choices, the library folders and, on Windows, a way to the file type settings.
+
+### Changed
+- What was called the playlist beside the screen is now the **play queue**.
+- The Help Center has divider lines, and a new guide on the library.
+
 ## [1.4.1] - 2026-12-23
 
 ### Added

@@ -12,7 +12,8 @@ RT Media Player plays your music and videos. Pick a guide on the left, or search
 ## Quick links
 
 - Play something: guide 1
-- Make a playlist: guide 2
+- Your library and playlists: guide 9
+- The play queue: guide 2
 - Videos and subtitles: guide 3
 - Play a web address: guide 4
 - Layouts, themes and looks: guide 5

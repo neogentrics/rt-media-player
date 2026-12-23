@@ -1,0 +1,152 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ReconMediaPlayer.App.ViewModels"
+             xmlns:lib="using:ReconMediaPlayer.Core.Library"
+             x:Class="ReconMediaPlayer.App.Views.LibraryView"
+             x:DataType="vm:LibraryViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="ListBox.rows ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
+        <Style Selector="TextBlock.soft">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.cell">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style Selector="ListBox.tiles ListBoxItem">
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel Margin="18,12,18,6">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*,240" Margin="0,0,0,10">
+            <Button Name="BackButton" Content="Back" AutomationProperties.Name="Back to the list" Margin="0,0,10,0"
+                    IsVisible="{Binding InGroup}"/>
+            <TextBlock Grid.Column="1" Text="{Binding Heading}" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"
+                       MaxWidth="360" TextTrimming="CharacterEllipsis"/>
+            <TextBox Name="SearchBox" Grid.Column="3" Watermark="Search" AutomationProperties.Name="Search"
+                     Text="{Binding Search}" VerticalAlignment="Center"/>
+        </Grid>
+
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"
+                   IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                   AutomationProperties.LiveSetting="Polite"/>
+
+        <!-- Music: songs, albums or artists, then what is done with the list. -->
+        <WrapPanel DockPanel.Dock="Top" ItemSpacing="8" LineSpacing="8" Margin="0,0,0,8" Name="Actions">
+            <ListBox Name="Tabs" AutomationProperties.Name="Music by" IsVisible="{Binding IsMusic}"
+                     ItemsSource="{Binding TabChoices}" SelectedIndex="{Binding Tab}" Background="Transparent">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+            </ListBox>
+            <ComboBox AutomationProperties.Name="Sort by" ToolTip.Tip="Sort by" MinWidth="130" IsVisible="{Binding ShowFilters}"
+                      ItemsSource="{Binding SortChoices}" SelectedIndex="{Binding SortIndex}"/>
+            <ComboBox AutomationProperties.Name="Genre" ToolTip.Tip="Genre" MinWidth="130" MaxDropDownHeight="300"
+                      IsVisible="{Binding ShowFilters}" ItemsSource="{Binding GenreChoices}" SelectedIndex="{Binding GenreIndex}"/>
+            <Button Name="PlayAllButton" Content="Play all" AutomationProperties.Name="Play all" IsVisible="{Binding CanPlayListed}"/>
+            <Button Name="ShuffleAllButton" Content="Shuffle and play" AutomationProperties.Name="Shuffle and play" IsVisible="{Binding CanPlayListed}"/>
+            <Button Name="AddFolderButton" Content="Add a library folder…" AutomationProperties.Name="Add a library folder"/>
+            <Button Name="OpenFileButton" Content="Open file…" AutomationProperties.Name="Open a file to play"/>
+            <TextBox Name="NameBox" Width="220" Watermark="Name of the playlist" AutomationProperties.Name="Name of the playlist"
+                     IsVisible="{Binding IsPlaylists}"/>
+            <Button Name="NewListButton" Content="New playlist" AutomationProperties.Name="New playlist"
+                    IsVisible="{Binding IsPlaylists}"/>
+            <Button Name="FromQueueButton" Content="Save the play queue" AutomationProperties.Name="Save the play queue as a playlist"
+                    IsVisible="{Binding IsPlaylists}"/>
+            <Button Name="ImportButton" Content="Import…" AutomationProperties.Name="Import a playlist" IsVisible="{Binding IsPlaylists}"/>
+        </WrapPanel>
+
+        <Panel>
+            <TextBlock Name="EmptyText" Text="{Binding Empty}" FontSize="14" TextWrapping="Wrap" TextAlignment="Center"
+                       VerticalAlignment="Center" IsVisible="{Binding Empty, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+            <ListBox Name="SongList" Classes="rows" AutomationProperties.Name="Library entries" SelectionMode="Multiple"
+                     Background="Transparent" ItemsSource="{Binding Songs}" IsVisible="{Binding ShowSongs}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SongRow">
+                        <Grid ColumnDefinitions="2*,1.5*,1.5*,48,56" ColumnSpacing="10" Margin="10,0" Background="Transparent">
+                            <TextBlock Classes="cell" Text="{Binding Title}"/>
+                            <TextBlock Grid.Column="1" Classes="cell soft" Text="{Binding Artist}"/>
+                            <TextBlock Grid.Column="2" Classes="cell soft" Text="{Binding Album}"/>
+                            <TextBlock Grid.Column="3" Classes="soft" Text="{Binding Year}"/>
+                            <TextBlock Grid.Column="4" Classes="soft" Text="{Binding Time}" TextAlignment="Right"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <ListBox Name="TileList" Classes="tiles" AutomationProperties.Name="Albums and artists" Background="Transparent"
+                     ItemsSource="{Binding Tiles}" IsVisible="{Binding ShowTiles}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GroupTile">
+                        <StackPanel Width="140" Spacing="3" Background="Transparent" AutomationProperties.Name="{Binding Name}">
+                            <Border Width="140" Height="140" CornerRadius="8" ClipToBounds="True" BorderThickness="1" BorderBrush="#44808080">
+                                <Panel>
+                                    <TextBlock Text="{Binding Letter}" FontSize="48" FontWeight="Light"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Image Source="{Binding Cover}" Stretch="UniformToFill"/>
+                                </Panel>
+                            </Border>
+                            <TextBlock Classes="cell" Text="{Binding Name}" FontWeight="SemiBold"/>
+                            <TextBlock Classes="cell soft" Text="{Binding By}"
+                                       IsVisible="{Binding By, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                            <TextBlock Classes="soft" Text="{Binding Count}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <DockPanel Name="RecentPanel" IsVisible="{Binding ShowRecent}">
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                    <TextBlock Text="Recently played" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button Name="ClearRecentButton" Grid.Column="1" Content="Clear" AutomationProperties.Name="Clear recently played"/>
+                </Grid>
+                <ListBox Name="RecentList" Classes="rows" AutomationProperties.Name="Recently played" Background="Transparent"
+                         ItemsSource="{Binding Recent}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="lib:RecentEntry">
+                            <Grid ColumnDefinitions="2*,1.5*" ColumnSpacing="10" Margin="10,0" Background="Transparent">
+                                <TextBlock Classes="cell" Text="{Binding Title}"/>
+                                <TextBlock Grid.Column="1" Classes="cell soft" Text="{Binding Artist}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+
+            <DockPanel Name="ListsPanel" IsVisible="{Binding IsPlaylists}">
+                <WrapPanel DockPanel.Dock="Bottom" ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0" IsVisible="{Binding !!Playlists.Count}">
+                    <Button Name="PlayListButton" Content="Play" AutomationProperties.Name="Play the playlist"/>
+                    <Button Name="QueueListButton" Content="Add to the play queue" AutomationProperties.Name="Add the playlist to the play queue"/>
+                    <Button Name="RenameListButton" Content="Rename" AutomationProperties.Name="Rename the playlist"/>
+                    <Button Name="ExportListButton" Content="Export…" AutomationProperties.Name="Export the playlist"/>
+                    <Button Name="DeleteListButton" Content="Delete…" AutomationProperties.Name="Delete the playlist"/>
+                </WrapPanel>
+                <ListBox Name="SavedList" Classes="rows" AutomationProperties.Name="Saved playlists" Background="Transparent"
+                         ItemsSource="{Binding Playlists}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="lib:SavedPlaylist">
+                            <TextBlock Classes="cell" Text="{Binding Name}" Margin="10,0"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Panel>
+    </DockPanel>
+</UserControl>

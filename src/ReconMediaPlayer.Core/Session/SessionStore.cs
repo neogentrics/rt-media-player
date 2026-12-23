@@ -9,6 +9,9 @@ public sealed class SessionStore(string folder)
 
     private string? _written;
 
+    /// <summary>Where the settings, the library and the person's playlists are.</summary>
+    public string Folder => folder;
+
     private string File => Path.Combine(folder, "settings.json");
 
     /// <summary>
