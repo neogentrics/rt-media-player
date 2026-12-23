@@ -33,7 +33,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | 1.1.0 – 1.4.0 | Typefaces, Intel Macs, Mac and Linux installers and updates, the engine built in | ✅ Released 22–23 December 2026 |
 | 1.4.1 | Fixes: muted slider, hovered row, sidebar highlight, and closing never loses a playlist | ✅ Released |
 | [v1.5](#v15--your-library) | Your library, search, playlists, and proper Settings and Help | 🔨 Built |
-| [v1.6](#v16--smart-lists-and-tags) | Smart lists and tag editing | Planned |
+| [v1.6](#v16--smart-lists-and-tags) | Smart lists and more playlist formats | 🔨 Built |
 | [v1.7](#v17--audiobooks) | Audiobooks: pick up where you stopped | Planned |
 | [v1.8](#v18--audio-cds) | Audio CDs | Planned |
 | [v1.9](#v19--sound) | Sound: equaliser, gapless, volume levelling | Planned |
@@ -164,8 +164,8 @@ What Windows' own Media Player has and this app doesn't ([#78](https://github.co
 | Feature | Size | Details |
 |---|:-:|---|
 | Smart lists | M | Recently added, most played, never played, and "genre is …". |
-| Edit tags | M | Change the tags and cover of one file or a whole album, with Undo. Writes only when the person saves. Because saving changes the original file, the owner is asked before it is built. |
-| More playlist formats | M | PLS, XSPF and WPL; `.cue` sheets open as one album. |
+| Edit tags | M | Change the tags and cover of one file or a whole album, with Undo. Writes only when the person saves. Because saving changes the original file, the owner is asked before it is built. **Not in 1.6.0.** |
+| More playlist formats | M | PLS, XSPF and WPL; `.cue` sheets open as one album. **1.6.0 has PLS, XSPF and WPL; `.cue` sheets are still to do.** |
 
 **Test:** import a playlist from each format and export it back; edit tags on a copy and read them back.
 
