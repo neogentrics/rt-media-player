@@ -7,7 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [1.8.0]
 
+### In short
+- **Audio CDs.** Put a disc in to see its tracks, play them and eject it.
+- **Discs seen before.** Their names are remembered, and nothing is looked up online.
+- **What's new.** After an update this window says what changed.
+
 ### Added
+- **What's new** opens once after an update, and from Help or About.
 - **Audio CDs:** a disc put in the drive is listed with its tracks, played and ejected, with the names the disc itself carries.
 - Files on a disc that also has tracks are listed with it.
 - **Discs seen before** are remembered with their names. Nothing is looked up online.

@@ -52,6 +52,7 @@ public partial class MainWindow
             new("Treat this folder as a book", "", ToggleBook),
             .. Model.SleepChoices.Select((_, i) => new PlayerCommand(
                 $"Sleep timer: {new[] { "No timer", "15 minutes", "30 minutes", "60 minutes", "End of chapter" }[i]}", "", () => Model.SleepIndex = i)),
+            new("Show what's new", "", ShowWhatsNew),
             new("Show the Audio CD", "", () => ShowPage(LibraryPageKind.Discs)),
             new("Play audio CD", "", PlayDiscOrShow),
             new("Eject the disc", "", EjectOrShow),

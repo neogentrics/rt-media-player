@@ -14,7 +14,7 @@ public partial class AboutWindow : Window
 {
     public AboutWindow() => InitializeComponent();
 
-    public AboutWindow(string version, bool portable, string? engineVersion) : this()
+    public AboutWindow(string version, bool portable, string? engineVersion, Action whatsNew) : this()
     {
         Localizer.Follow(this);
         VersionText.Text = (version.Length == 0 ? Words.T("A build from the source") : Words.F("Version {0}", version)) + (portable ? Words.T(", portable copy") : "");
@@ -23,7 +23,7 @@ public partial class AboutWindow : Window
         Footer.Text = Words.F("© {0} Recon Towers. All rights reserved.", DateTime.Now.Year);
 
         Link("Website", "The app's page on recontowers.com.", AppInfo.Website);
-        Link("What's new in this version", "The release notes.", AppInfo.ReleaseNotes(version));
+        Link("What's new in this version", "The release notes.", whatsNew);
         Link("Report a problem or suggest a feature", "Opens the issue forms on GitHub.", AppInfo.Issues);
         Link("Source code", "The project on GitHub.", AppInfo.Repository);
 
@@ -39,13 +39,15 @@ public partial class AboutWindow : Window
     public IReadOnlyList<string> LinkNames => Links.Children.OfType<StackPanel>()
         .Select(p => AutomationProperties.GetName(p.Children.OfType<Button>().Single()) ?? "").ToList();
 
-    private void Link(string name, string explanation, string address)
+    private void Link(string name, string explanation, string address) => Link(name, explanation, () => Open(address));
+
+    private void Link(string name, string explanation, Action press)
     {
         name = Words.T(name);
         explanation = Words.T(explanation);
         var button = new Button { Content = name, MinWidth = 250, HorizontalContentAlignment = HorizontalAlignment.Left };
         AutomationProperties.SetName(button, name);
-        button.Click += (_, _) => Open(address);
+        button.Click += (_, _) => press();
         Links.Children.Add(new StackPanel
         {
             Orientation = Orientation.Horizontal,
