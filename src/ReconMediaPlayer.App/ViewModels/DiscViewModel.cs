@@ -21,7 +21,7 @@ public sealed partial class DiscViewModel : ObservableObject
     private static readonly TimeSpan NameWait = TimeSpan.FromSeconds(20);
     private IReadOnlyList<DiscName> _names = [];
     private string? _at = "";
-    private bool _busy;
+    private Task _check = Task.CompletedTask;
     private bool _looked;
 
     public DiscViewModel(string? data)
@@ -69,59 +69,52 @@ public sealed partial class DiscViewModel : ObservableObject
     /// <summary>Whether there is anything to show: a drive, or a disc seen before.</summary>
     public bool Available => HasDrive || Shelf.All.Count > 0;
 
-    /// <summary>Looks for a change in the drives. A call while one is still reading does nothing.</summary>
-    public async Task Check()
+    /// <summary>Looks for a change in the drives. A call while one is still going on waits for that one.</summary>
+    public Task Check() => _check.IsCompleted ? _check = LookAtDrives() : _check;
+
+    private async Task LookAtDrives()
     {
-        if (_busy) return;
-        _busy = true;
-        try
+        var drives = Drives;
+        var (there, any) = await Task.Run(() =>
         {
-            var drives = Drives;
-            var (there, any) = await Task.Run(() =>
-            {
-                var all = drives.Drives();
-                var found = all.Select(d => (Drive: d, Mark: drives.Signature(d))).Where(f => f.Mark is not null).ToList();
-                return (found, all.Count > 0);
-            });
-            if (HasDrive != any)
-            {
-                HasDrive = any;
-                OnPropertyChanged(nameof(Available));
-            }
-            var at = string.Join('|', there.Select(f => f.Drive + " " + f.Mark));
-            // A disc already in the drive when the app opens is not news.
-            var first = !_looked;
-            _looked = true;
-            if (at == _at) return;
-            _at = at;
-
-            if (there.Count > 0) Status = Words.T("Reading the disc…");
-            var disc = await Task.Run(() => there.Select(f => drives.Read(f.Drive)).FirstOrDefault(d => d is not null));
-            if (disc?.Id == Disc?.Id && disc?.Drive == Disc?.Drive)
-            {
-                Show();
-                return;
-            }
-            Disc = disc;
-            _names = [];
-            Looking = null;
-            ListSeen();
-            Show();
-            Changed?.Invoke();
-            if (disc is null) return;
-            if (!first) Inserted?.Invoke(disc);
-
-            var names = await ReadNames(disc.Drive, NameWait);
-            if (Disc != disc) return;
-            _names = names;
-            Keep(disc);
-            Show();
-            Changed?.Invoke();
-        }
-        finally
+            var all = drives.Drives();
+            var found = all.Select(d => (Drive: d, Mark: drives.Signature(d))).Where(f => f.Mark is not null).ToList();
+            return (found, all.Count > 0);
+        });
+        if (HasDrive != any)
         {
-            _busy = false;
+            HasDrive = any;
+            OnPropertyChanged(nameof(Available));
         }
+        var at = string.Join('|', there.Select(f => f.Drive + " " + f.Mark));
+        // A disc already in the drive when the app opens is not news.
+        var first = !_looked;
+        _looked = true;
+        if (at == _at) return;
+        _at = at;
+
+        if (there.Count > 0) Status = Words.T("Reading the disc…");
+        var disc = await Task.Run(() => there.Select(f => drives.Read(f.Drive)).FirstOrDefault(d => d is not null));
+        if (disc?.Id == Disc?.Id && disc?.Drive == Disc?.Drive)
+        {
+            Show();
+            return;
+        }
+        Disc = disc;
+        _names = [];
+        Looking = null;
+        ListSeen();
+        Show();
+        Changed?.Invoke();
+        if (disc is null) return;
+        if (!first) Inserted?.Invoke(disc);
+
+        var names = await ReadNames(disc.Drive, NameWait);
+        if (Disc != disc) return;
+        _names = names;
+        Keep(disc);
+        Show();
+        Changed?.Invoke();
     }
 
     public async Task<bool> Eject()

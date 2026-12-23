@@ -20,16 +20,24 @@ public sealed class DiscWindowTests : IDisposable
         new(null, null, "Made Up Songs")
     ];
 
+    // Milliseconds the drive takes to answer.
+    private int _delay;
+
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
     private string Volumes => Directory.CreateDirectory(Path.Combine(_folder, "volumes")).FullName;
 
     // A drive whose "eject" takes the folder away, as taking a disc out would.
-    private sealed class Drive(string volumes, params string[] files) : IDiscDrives
+    private sealed class Drive(string volumes, int delay, params string[] files) : IDiscDrives
     {
         private readonly MacDiscDrives _inner = new(volumes);
 
-        public IReadOnlyList<string> Drives() => _inner.Drives();
+        public IReadOnlyList<string> Drives()
+        {
+            Thread.Sleep(delay);
+            return _inner.Drives();
+        }
+
         public string? Signature(string drive) => _inner.Signature(drive);
         public Disc? Read(string drive) => _inner.Read(drive) is { } disc ? disc with { Files = files } : null;
 
@@ -46,7 +54,7 @@ public sealed class DiscWindowTests : IDisposable
         window.PickPlaylistPath = () => Task.FromResult<string?>(null);
         window.OfferSaveAs = _ => Task.FromResult(false);
         var discs = ((MainViewModel)window.DataContext!).Discs;
-        discs.Drives = new Drive(Volumes, files);
+        discs.Drives = new Drive(Volumes, _delay, files);
         discs.ReadNames = (_, _) => Task.FromResult(_names);
         window.Show();
         return window;
@@ -130,6 +138,8 @@ public sealed class DiscWindowTests : IDisposable
     {
         var extra = Path.Combine(_folder, "extra.wav");
         MediaFactory.WriteWav(extra, seconds: 1);
+        // A slow drive: the window's first look is still going on when the disc is made.
+        _delay = 300;
         var window = Open(extra);
         var model = (MainViewModel)window.DataContext!;
         var discs = model.Discs;
