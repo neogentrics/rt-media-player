@@ -23,6 +23,7 @@ bash scripts/pack-unix.sh "$new" "$out"
 fail() {
   echo "::error::$1"
   [ -f "$work/said.txt" ] && cat "$work/said.txt"
+  echo "Copies still running:"; pgrep -fl RTMediaPlayer || true
   [ "$(uname -s)" != Darwin ] || { ls -ld "${bundle:-/Applications}"; find "$HOME/Library/Logs" "$HOME/Library/Caches/velopack" /tmp -iname '*.log' 2>/dev/null | grep -i -E 'velopack|recontowers' | while read -r log; do echo "== $log"; tail -40 "$log"; done; }
   exit 1
 }
@@ -64,6 +65,10 @@ Darwin)
   done
   [ -n "$bundle" ] || fail "The package installed nothing in either Applications folder"
   echo "Installed at $bundle"
+  # The package may open the app when it finishes. While another copy runs, no update is put in
+  # (it could be playing), so close that one first.
+  sleep 10
+  if pgrep -x RTMediaPlayer > /dev/null; then echo "The installer had opened the app; closing it."; pkill -x RTMediaPlayer; sleep 3; fi
   app="$bundle/Contents/MacOS/RTMediaPlayer"
   version() { grep -o '<version>[^<]*' "$bundle/Contents/MacOS/sq.version" | cut -d'>' -f2; }
   ;;
