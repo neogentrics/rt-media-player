@@ -38,6 +38,12 @@ jobs:
       with:
         dotnet-version: 10.0.x
 
+    - name: The packer
+      shell: bash
+      run: |
+        dotnet tool install --global vpk --version 1.2.161
+        echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
     - name: VLC (Linux)
       if: runner.os == 'Linux'
       run: sudo apt-get update && sudo apt-get install -y libvlc5 vlc-plugin-base xvfb
@@ -46,14 +52,18 @@ jobs:
       if: runner.os == 'macOS'
       run: brew install --cask vlc
 
-    - name: Pack it and open it
+    - name: Prove the installer and updates
       shell: bash
-      env:
-        VERSION: ${{ steps.check.outputs.version }}
       run: |
         run=()
         if [ "$RUNNER_OS" = "Linux" ]; then run=(xvfb-run -a); fi
-        ${run[@]+"${run[@]}"} bash scripts/pack-unix.sh "$VERSION" download
+        ${run[@]+"${run[@]}"} bash scripts/test-installer-unix.sh "$RUNNER_TEMP/proof"
+
+    - name: Pack the release
+      shell: bash
+      env:
+        VERSION: ${{ steps.check.outputs.version }}
+      run: bash scripts/pack-unix.sh "$VERSION" download "docs/release-notes/v$VERSION.md"
 
     - uses: actions/upload-artifact@v7
       with:
@@ -139,8 +149,11 @@ jobs:
         for f in ReconTowers.RTMediaPlayer-win-Setup.exe ReconTowers.RTMediaPlayer-win-Portable.zip \
                  releases.rtwin.json "ReconTowers.RTMediaPlayer-$VERSION-rtwin-full.nupkg" \
                  releases.win.json "ReconTowers.ReconMediaPlayer-$VERSION-full.nupkg" \
-                 "RTMediaPlayer-$VERSION-linux-x64.tar.gz" "RTMediaPlayer-$VERSION-macos-arm64.zip" \
-                 "RTMediaPlayer-$VERSION-macos-x64.zip"; do
+                 "RTMediaPlayer-$VERSION-linux-x64.AppImage" releases.linux.json "ReconTowers.RTMediaPlayer-$VERSION-linux-full.nupkg" \
+                 "RTMediaPlayer-$VERSION-macos-arm64.pkg" "RTMediaPlayer-$VERSION-macos-arm64.zip" \
+                 releases.osx-arm64.json "ReconTowers.RTMediaPlayer-$VERSION-osx-arm64-full.nupkg" \
+                 "RTMediaPlayer-$VERSION-macos-x64.pkg" "RTMediaPlayer-$VERSION-macos-x64.zip" \
+                 releases.osx-x64.json "ReconTowers.RTMediaPlayer-$VERSION-osx-x64-full.nupkg"; do
           test -f "$f" || { echo "::error::Missing $f"; exit 1; }
         done
         for f in ReconTowers.ReconMediaPlayer-win-Setup.exe ReconTowers.ReconMediaPlayer-win-Portable.zip; do
