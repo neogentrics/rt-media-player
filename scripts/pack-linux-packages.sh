@@ -45,7 +45,7 @@ Maintainer: Recon Towers <noreply@recontowers.com>
 Section: video
 Priority: optional
 Installed-Size: $(du -sk "$tree" | cut -f1)
-Depends: libc6 (>= 2.35), libstdc++6, libgcc-s1, libasound2t64 | libasound2, libpulse0, libfontconfig1, libfreetype6, zlib1g, libdbus-1-3, libexpat1, libsystemd0, libx11-6, libice6, libsm6, libxext6, libicu76 | libicu74 | libicu72 | libicu70, libssl3t64 | libssl3
+Depends: libc6 (>= 2.35), libstdc++6, libgcc-s1, libasound2t64 | libasound2, libpulse0, libfontconfig1, libfreetype6, zlib1g, libdbus-1-3, libexpat1, libsystemd0, libx11-6, libice6, libsm6, libxext6, libicu78 | libicu77 | libicu76 | libicu74 | libicu72 | libicu70, libssl3t64 | libssl3
 Description: RT Media Player
  Plays your music and video. It carries its own player engine.
 Homepage: https://github.com/neogentrics/rt-media-player
@@ -64,7 +64,7 @@ Summary: Plays your music and video. It carries its own player engine.
 License: LicenseRef-Proprietary
 URL: https://github.com/neogentrics/rt-media-player
 AutoReqProv: no
-Requires: glibc, libstdc++, libgcc, alsa-lib, pulseaudio-libs, fontconfig, freetype, zlib-ng-compat, dbus-libs, expat, systemd-libs, libX11, libICE, libSM, libXext, libicu, openssl-libs
+Requires: glibc, libstdc++, libgcc, alsa-lib, pulseaudio-libs, fontconfig, freetype, libz.so.1()(64bit), dbus-libs, expat, systemd-libs, libX11, libICE, libSM, libXext, libicu, openssl-libs
 
 %description
 Plays your music and video. It carries its own player engine.
