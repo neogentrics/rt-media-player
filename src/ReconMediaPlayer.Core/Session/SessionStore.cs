@@ -20,6 +20,9 @@ public sealed class SessionStore(string folder)
         Environment.GetEnvironmentVariable("RMP_DATA_DIR")
         ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ReconMediaPlayer"));
 
+    /// <summary>True when the app has been used here before.</summary>
+    public bool Exists => System.IO.File.Exists(File);
+
     /// <summary>A missing or damaged file gives a fresh start rather than an error.</summary>
     public Settings Load()
     {

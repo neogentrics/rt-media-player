@@ -30,6 +30,8 @@ internal class Program
         // Updates an installed copy now and closes, without a window.
         if (args is ["--update"])
         {
+            // Nothing newer is offered where it might not start.
+            if (OsSupport.ThisComputer() is not null) return;
             var updater = new Updater(TestFeed);
             if (updater.FetchAsync().GetAwaiter().GetResult() is not null) updater.InstallAfterExit();
             return;

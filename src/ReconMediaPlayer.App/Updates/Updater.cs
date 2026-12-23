@@ -17,6 +17,9 @@ public interface IUpdater
     /// <summary>A copy that can't replace itself: the notice opens the download page instead.</summary>
     bool ByHand => false;
 
+    /// <summary>Why no newer version is offered, when that is on purpose.</summary>
+    string? Why => null;
+
     /// <summary>Looks for a newer version and downloads it. Its number once ready, else null.</summary>
     Task<string?> FetchAsync();
 

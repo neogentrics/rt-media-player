@@ -93,6 +93,10 @@ jobs:
   release:
     needs: unix
     runs-on: windows-latest
+    # These runners are Windows Server, which the app doesn't support: this lets it run here.
+    # scripts/test-installer.ps1 also proves that without it the app says no.
+    env:
+      RMP_ALLOW_UNSUPPORTED_OS: '1'
 
     steps:
     - uses: actions/checkout@v4
