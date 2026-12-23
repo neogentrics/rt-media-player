@@ -23,7 +23,7 @@ apt-get update -qq
 apt-get install -y -qq --no-install-recommends build-essential pkg-config wget xz-utils ca-certificates \
   patchelf file nasm gettext \
   libasound2-dev libpulse-dev libfreetype-dev libfontconfig-dev libfribidi-dev libharfbuzz-dev \
-  libass-dev libmatroska-dev libebml-dev libmpg123-dev libvorbis-dev libogg-dev libopus-dev \
+  libass-dev libdvbpsi-dev libmatroska-dev libebml-dev libmpg123-dev libvorbis-dev libogg-dev libopus-dev \
   libflac-dev libxml2-dev libgnutls28-dev libtag1-dev zlib1g-dev libdav1d-dev libgcrypt20-dev > /dev/null
 
 mkdir -p "$work" && cd "$work"
@@ -82,6 +82,14 @@ find "$plugins/video_output" -type f ! -name 'libvmem_plugin.so' ! -name 'libvdu
 rm -f "$plugins"/audio_output/libafile_plugin.so "$plugins"/audio_filter/libdolby_surround_decoder_plugin.so \
       "$plugins"/audio_filter/libheadphone_channel_mixer_plugin.so
 
+# Some of VLC's own plug-ins are GPL and say so inside, in the words the Windows test looks for.
+# None is one a player needs, so they are left out, and named in the build's output.
+marker="GNU General Public License, version"
+while IFS= read -r file; do
+  echo "Left out, GPL: ${file#"$plugins"/}"
+  rm -f "$file"
+done < <(grep -rlF "$marker" "$plugins" || true)
+
 # What the engine needs from the system beyond what every Linux desktop has goes along with it.
 # These stay the system's: the C library, sound, fonts and their settings.
 system='^(ld-linux.*|libc|libm|libdl|libpthread|librt|libresolv|libgcc_s|libstdc\+\+|libasound|libpulse.*|libfontconfig|libfreetype|libz|libdbus-1|libexpat|libsystemd|libX.*|libxcb.*)\.so'
@@ -109,11 +117,16 @@ find "$out/lib" -maxdepth 1 -type f -name '*.so*' -exec patchelf --set-rpath '$O
 find "$plugins" -type f -name '*.so' -exec patchelf --set-rpath '$ORIGIN/../../..' {} \;
 find "$out/lib" -type f -name '*.so*' -exec strip --strip-unneeded {} +
 
-# The build stops if anything says it is GPL: the words a GPL VLC plug-in carries (the same as the
-# Windows test looks for) or FFmpeg's own statement. LibVLC's core and libgpg-error also print the
-# GPL's name in help text while being LGPL themselves, which is why the longer words are used.
-bad=$(grep -rlE "GNU General Public License, version|libavcodec license: GPL|libavutil license: GPL" "$out/lib" || true)
+# The build stops if anything left says it is GPL. LibVLC's core and libgpg-error print the GPL's
+# name in help text while being LGPL themselves, which is why the longer words are used.
+bad=$(grep -rlE "$marker|libavcodec license: GPL|libavutil license: GPL" "$out/lib" || true)
 [ -z "$bad" ] || { echo "GPL code in: $bad"; exit 1; }
+# What must be there for a player to be worth shipping.
+for needed in demux/libmp4_plugin demux/libmkv_plugin demux/libts_plugin demux/libogg_plugin codec/libavcodec_plugin \
+              codec/libsubsdec_plugin codec/liblibass_plugin text_renderer/libfreetype_plugin audio_output/libpulse_plugin \
+              audio_output/libalsa_plugin video_output/libvmem_plugin access/libfilesystem_plugin access/libhttps_plugin; do
+  [ -f "$plugins/$needed.so" ] || { echo "No $needed"; exit 1; }
+done
 grep -q "libavcodec license: LGPL" "$out"/lib/libavcodec.so.* || { echo "FFmpeg does not say LGPL"; exit 1; }
 missing=$(find "$out/lib" -type f -name '*.so*' -exec env LD_LIBRARY_PATH="$out/lib" ldd {} + | grep "not found" || true)
 [ -z "$missing" ] || { echo "Missing: $missing"; exit 1; }
