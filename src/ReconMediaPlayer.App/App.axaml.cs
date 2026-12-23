@@ -29,6 +29,8 @@ public partial class App : Application
             // Windows carries its own engine. A Mac or Linux copy without VLC says what to install.
             catch (Exception e) when (!OperatingSystem.IsWindows() && NeedsVlcWindow.IsMissingVlc(e))
             {
+                // Also on the error stream, where scripts/test-installer-unix.sh looks for it.
+                Console.Error.WriteLine($"VLC not found: {e.Message}");
                 desktop.MainWindow = new NeedsVlcWindow(SessionStore.Default().Load().Language);
                 base.OnFrameworkInitializationCompleted();
                 return;

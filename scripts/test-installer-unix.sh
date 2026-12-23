@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Proves the Mac or Linux installer: install an old build, open it, update it in place from a
+# newer one, and open it again. It installs for real, so it is meant for a CI machine.
+#   scripts/test-installer-unix.sh <output folder>
+# Linux needs a display (run it under xvfb-run). Both need VLC and vpk.
+# What is left in <output folder> is the newer build, as a person would download it.
+set -euo pipefail
+
+out=${1:?give a folder for the downloads}
+cd "$(dirname "$0")/.."
+run=${GITHUB_RUN_NUMBER:-1}
+old=0.1.0-alpha.0.$run
+new=0.1.0-alpha.1.$run
+work=$(mktemp -d)
+
+bash scripts/pack-unix.sh "$old" "$work/old"
+bash scripts/pack-unix.sh "$new" "$out"
+
+fail() { echo "::error::$1"; [ -f "$work/said.txt" ] && cat "$work/said.txt"; exit 1; }
+
+# Still there after twenty seconds, and not showing the window that asks for VLC.
+opens() {
+  "$app" > "$work/said.txt" 2>&1 & local pid=$!
+  sleep 20
+  kill -0 "$pid" 2>/dev/null || fail "It closed by itself"
+  kill "$pid"; wait "$pid" 2>/dev/null || true
+  if grep -q "VLC not found" "$work/said.txt"; then fail "It did not find VLC"; fi
+  echo "It opened, found VLC and stayed open."
+}
+
+case "$(uname -s)" in
+Linux)
+  # The data folders are this test's own, so it can look at what the app wrote.
+  export XDG_DATA_HOME="$work/data"
+  mkdir -p "$work/home-apps"
+  app="$work/home-apps/RTMediaPlayer.AppImage"
+  cp "$work/old"/*.AppImage "$app"
+  version() { (cd "$(mktemp -d -p "$work")" && "$app" --appimage-extract usr/bin/sq.version > /dev/null && grep -o '<version>[^<]*' squashfs-root/usr/bin/sq.version | cut -d'>' -f2); }
+  ;;
+Darwin)
+  sudo installer -pkg "$work/old"/*.pkg -target / > /dev/null
+  bundle=""
+  for place in /Applications "$HOME/Applications"; do
+    found=$(find "$place" -maxdepth 1 -name 'RT Media Player*.app' 2>/dev/null | head -1)
+    [ -z "$found" ] || bundle=$found
+  done
+  [ -n "$bundle" ] || fail "The package installed nothing in either Applications folder"
+  echo "Installed at $bundle"
+  app="$bundle/Contents/MacOS/RTMediaPlayer"
+  version() { grep -o '<version>[^<]*' "$bundle/Contents/MacOS/sq.version" | cut -d'>' -f2; }
+  ;;
+*) echo "Linux or macOS only"; exit 1 ;;
+esac
+
+[ "$(version)" = "$old" ] || fail "Installed $(version), not $old"
+opens
+if [ "$(uname -s)" = Linux ]; then
+  entry="$XDG_DATA_HOME/applications/com.recontowers.mediaplayer.desktop"
+  grep -q "$app" "$entry" || fail "No menu entry for the AppImage at $entry"
+fi
+
+RMP_UPDATE_FEED="$out" "$app" --update
+for _ in $(seq 60); do
+  [ "$(version 2>/dev/null)" = "$new" ] && break
+  sleep 2
+done
+[ "$(version)" = "$new" ] || fail "Still $(version) after updating, not $new"
+echo "Updated in place from $old to $new."
+opens
+if [ "$(uname -s)" = Darwin ]; then codesign --verify "$bundle" || fail "The updated app is not signed"; fi
+rm -rf "$work"
