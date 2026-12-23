@@ -5,6 +5,8 @@
 # Linux needs a display (run it under xvfb-run). Both need VLC and vpk.
 # What is left in <output folder> is the newer build, as a person would download it.
 set -euo pipefail
+# A step that fails says where, rather than only that something did.
+trap 'echo "::error::test-installer-unix.sh stopped at line $LINENO"' ERR
 
 out=${1:?give a folder for the downloads}
 cd "$(dirname "$0")/.."
@@ -41,7 +43,7 @@ Darwin)
   sudo installer -pkg "$work/old"/*.pkg -target / > /dev/null
   bundle=""
   for place in /Applications "$HOME/Applications"; do
-    found=$(find "$place" -maxdepth 1 -name 'RT Media Player*.app' 2>/dev/null | head -1)
+    found=$(find "$place" -maxdepth 1 -name 'RT Media Player*.app' 2>/dev/null | head -1 || true)   # one of the two folders may not exist
     [ -z "$found" ] || bundle=$found
   done
   [ -n "$bundle" ] || fail "The package installed nothing in either Applications folder"
