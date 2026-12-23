@@ -403,12 +403,27 @@ public sealed class PlayerEngine : IDisposable
 
     private static void Initialise()
     {
-        // Windows finds the engine shipped beside the app and Linux the system's own.
-        // RMP_LIBVLC_DIR points elsewhere, which the Mac build needs for now.
+        // Windows finds the engine shipped beside the app, Linux the system's own and a Mac
+        // the one inside VLC.app. RMP_LIBVLC_DIR points elsewhere.
         var folder = Environment.GetEnvironmentVariable("RMP_LIBVLC_DIR");
         if (OperatingSystem.IsLinux()) FindSystemVlc();
+        if (OperatingSystem.IsMacOS() && string.IsNullOrEmpty(folder)) folder = UseVlcApp();
         LibVLCSharp.Shared.Core.Initialize(string.IsNullOrEmpty(folder) ? null : folder);
     }
+
+    /// <summary>The engine inside VLC.app on a Mac, or null when VLC isn't installed.</summary>
+    private static string? UseVlcApp()
+    {
+        var found = MacVlc.Find("/Applications", System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Applications"));
+        if (found is null) return null;
+        // The engine reads this with the system's getenv, which Environment.SetEnvironmentVariable
+        // doesn't reach on a Mac.
+        _ = setenv("VLC_PLUGIN_PATH", System.IO.Path.Combine(found, "plugins"), 1);
+        return System.IO.Path.Combine(found, "lib");
+    }
+
+    [DllImport("libc")]
+    private static extern int setenv(string name, string value, int overwrite);
 
     private static int _lookingForVlc;
 

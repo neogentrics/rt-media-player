@@ -83,9 +83,10 @@ jobs:
         name: RTMediaPlayer-Setup
         path: installer/
 
-  # The Mac and Linux downloads, made as the release makes them and started once.
+  # The Mac and Linux installers, made as the release makes them: installed, opened, updated in
+  # place from a newer build, and opened again.
   package:
-    name: download (${{ matrix.os }})
+    name: installer (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -100,6 +101,12 @@ jobs:
       with:
         dotnet-version: 10.0.x
 
+    - name: The packer
+      shell: bash
+      run: |
+        dotnet tool install --global vpk --version 1.2.161
+        echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
     # Only what a person has: VLC itself, without the developer package.
     - name: VLC (Linux)
       if: runner.os == 'Linux'
@@ -109,13 +116,12 @@ jobs:
       if: runner.os == 'macOS'
       run: brew install --cask vlc
 
-    - name: Pack it and open it
+    - name: Prove the installer and updates
       shell: bash
       run: |
-        version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | tr -d '\r')
         run=()
         if [ "$RUNNER_OS" = "Linux" ]; then run=(xvfb-run -a); fi
-        ${run[@]+"${run[@]}"} bash scripts/pack-unix.sh "$version" download
+        ${run[@]+"${run[@]}"} bash scripts/test-installer-unix.sh download
 
     - uses: actions/upload-artifact@v7
       with:

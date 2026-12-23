@@ -52,6 +52,17 @@ internal class Program
         var version = typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
         // Without the commit that follows a "+".
         InstalledFile.Write(InstalledFile.AppLinkFolder(), launch, version?.Split('+')[0] ?? "");
+        // An AppImage adds itself to nothing, so the menu entry is written here.
+        if (OperatingSystem.IsLinux() && launch == Environment.GetEnvironmentVariable("APPIMAGE"))
+            DesktopEntry.Write(DesktopEntry.DataHome(), launch, Icon());
+    }
+
+    private static byte[] Icon()
+    {
+        using var stream = typeof(Program).Assembly.GetManifestResourceStream("icon.png")!;
+        using var copy = new MemoryStream();
+        stream.CopyTo(copy);
+        return copy.ToArray();
     }
 
     // In or out of Windows' "Open with" list.

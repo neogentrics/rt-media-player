@@ -33,6 +33,8 @@
     <AvaloniaResource Include="../../build/icon.ico" Link="icon.ico" />
     <!-- The shared typefaces (static Regular and Bold), from recon-theme's fonts-native group. -->
     <AvaloniaResource Include="Assets/fonts/**" />
+    <!-- For the Linux menu entry, which is written before the window toolkit starts. -->
+    <EmbeddedResource Include="../../build/icon.png" LogicalName="icon.png" />
   </ItemGroup>
 
   <!-- The Help Center guides, plain Markdown files, travel with every copy. -->

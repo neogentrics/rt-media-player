@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-23
+
+### Added
+- **Installers for Mac and Linux.** A `.pkg` and a portable `.zip` for Apple silicon and for Intel, and an AppImage for Linux that adds itself to the applications menu.
+- **Updates on Mac and Linux**, the same way as on Windows. Each has its own feed (`releases.osx-arm64.json`, `releases.osx-x64.json`, `releases.linux.json`).
+- Without VLC, the Mac and Linux app opens a window that says what to install.
+
+### Changed
+- The Mac zip and the Linux `tar.gz` of earlier versions are replaced. Those copies can't update themselves: install the new one once.
+- CI and the release install an old build, open it, update it in place, open it again and check the no-VLC window, on both kinds of Mac and on Linux.
+
 ## [1.2.0] - 2026-12-23
 
 ### Added

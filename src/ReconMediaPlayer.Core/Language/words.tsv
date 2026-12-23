@@ -276,3 +276,6 @@ Only web addresses starting with http or https can be played.	Solo se pueden rep
 Typeface	Tipo de letra	Police	Schriftart
 Typefa_ce	T_ipo de letra	Pol_ice	S_chriftart
 Default	Predeterminada	Par défaut	Standard
+RT Media Player needs VLC to play anything.	RT Media Player necesita VLC para reproducir.	RT Media Player a besoin de VLC pour lire quoi que ce soit.	RT Media Player braucht VLC, um etwas abzuspielen.
+Install VLC from videolan.org into Applications, then open RT Media Player again.	Instala VLC desde videolan.org en Aplicaciones y vuelve a abrir RT Media Player.	Installez VLC depuis videolan.org dans Applications, puis rouvrez RT Media Player.	Installieren Sie VLC von videolan.org in „Programme“ und öffnen Sie RT Media Player erneut.
+Install VLC with your package manager (on Ubuntu or Debian: sudo apt install vlc), then open RT Media Player again.	Instala VLC con tu gestor de paquetes (en Ubuntu o Debian: sudo apt install vlc) y vuelve a abrir RT Media Player.	Installez VLC avec votre gestionnaire de paquets (sous Ubuntu ou Debian : sudo apt install vlc), puis rouvrez RT Media Player.	Installieren Sie VLC mit Ihrer Paketverwaltung (unter Ubuntu oder Debian: sudo apt install vlc) und öffnen Sie RT Media Player erneut.

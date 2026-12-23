@@ -46,7 +46,8 @@ public sealed class Updater : IUpdater
             var installed = new UpdateManager(new SimpleFileSource(new DirectoryInfo(AppContext.BaseDirectory)));
             if (!installed.IsInstalled || installed.CurrentVersion is not { } version) return;
             Version = version.ToString();
-            Portable = installed.IsPortable;
+            // Only Windows has a portable zip to tell apart; an AppImage is the normal Linux copy.
+            Portable = OperatingSystem.IsWindows() && installed.IsPortable;
             _manager = new UpdateManager(new ForThisBuild(SourceFor(testFeed, version.IsPrerelease), version.IsPrerelease));
         }
         catch (Exception)

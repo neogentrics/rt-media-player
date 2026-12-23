@@ -7,7 +7,9 @@ On Windows an installed copy looks for a newer version by itself and says so in 
 
 ## Mac and Linux
 
-These copies can't replace themselves yet. The card says a new version is out and opens the download page.
+The installed Mac app and the Linux AppImage update themselves the same way. If the Mac app was installed for everyone who uses the computer, macOS asks for an administrator's password before it can update. On Linux, keep the AppImage in a folder you can write to; if it is somewhere you can't, the card says a new version is out and opens the download page.
+
+A copy downloaded before version 1.3.0 can't replace itself: its card opens the download page, and one install of the new version ends that.
 
 ## Where your things are
 
