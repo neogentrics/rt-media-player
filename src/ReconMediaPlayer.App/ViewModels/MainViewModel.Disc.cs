@@ -1,6 +1,7 @@
 using ReconMediaPlayer.Core.Discs;
 using ReconMediaPlayer.Core.Language;
 using ReconMediaPlayer.Core.Queue;
+using ReconMediaPlayer.Core.Session;
 
 namespace ReconMediaPlayer.App.ViewModels;
 
@@ -12,9 +13,14 @@ public partial class MainViewModel
     private void WatchDiscs()
     {
         Discs.Changed += NameDiscEntries;
-        Discs.Inserted += disc =>
+        Discs.Inserted += _ =>
         {
-            if (Message.Length == 0) Message = Words.T("An Audio CD was put in.");
+            // In the Library the disc's page comes up, unless something else is being done.
+            if (LayoutIndex == (int)PlayerLayout.Library)
+            {
+                if (!IsPlaying && Library.Page is LibraryPageKind.None or LibraryPageKind.Home) Library.Page = LibraryPageKind.Discs;
+            }
+            else if (Message.Length == 0) Message = Words.T("An Audio CD was put in.");
         };
     }
 

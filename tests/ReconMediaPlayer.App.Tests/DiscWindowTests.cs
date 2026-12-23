@@ -140,7 +140,7 @@ public sealed class DiscWindowTests : IDisposable
         TestDisc.Make(Volumes, "Audio CD", 2, 2, 2);
         await Until(() => discs.HasDisc || Poll());
 
-        await Until(() => model.Message.Length > 0);
+        await Until(() => model.Library.Page == LibraryPageKind.Discs);
         Assert.Equal("extra.wav", Assert.Single(discs.Files).Name);
         Assert.True(discs.HasFiles);
         Close(window);

@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.8.0]
+
+### Added
+- **Audio CDs:** a disc put in the drive is listed with its tracks, played and ejected, with the names the disc itself carries.
+- Files on a disc that also has tracks are listed with it.
+- **Discs seen before** are remembered with their names. Nothing is looked up online.
+
 ## [1.7.0]
 
 ### Added

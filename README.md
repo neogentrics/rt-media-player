@@ -64,7 +64,7 @@ On Windows, Mac and Linux, with the shared Recon Towers themes and looks.
 
 ### What's next
 
-Next are audio CDs. Everything is in the [roadmap](ROADMAP.md).
+Audio CDs play from 1.8.0 (not yet tried with a real disc on a Mac or Linux). Next is sound: an equaliser, gapless playback and volume levelling. Everything is in the [roadmap](ROADMAP.md).
 
 | | |
 |---|---|
