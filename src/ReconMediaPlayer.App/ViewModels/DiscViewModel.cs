@@ -105,6 +105,7 @@ public sealed partial class DiscViewModel : ObservableObject
             Disc = disc;
             _names = [];
             Looking = null;
+            ListSeen();
             Show();
             Changed?.Invoke();
             if (disc is null) return;
@@ -135,6 +136,7 @@ public sealed partial class DiscViewModel : ObservableObject
         Disc = null;
         _names = [];
         _at = null;
+        ListSeen();
         Show();
         Changed?.Invoke();
         return true;
@@ -209,7 +211,6 @@ public sealed partial class DiscViewModel : ObservableObject
     /// <summary>Makes the page again from what is known.</summary>
     public void Show()
     {
-        ListSeen();
         if (Looking is { } old)
         {
             Title = old.Title ?? "";
