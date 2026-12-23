@@ -1,15 +1,15 @@
 {
   "now": {
-    "title": "Version 1.4.0 is out",
+    "title": "Version 1.4.1 is out",
     "note": "Windows, Mac and Linux all play with nothing else to install, and all three have downloads that keep themselves current or say when to.",
     "items": [
       {
         "title": "Done",
-        "text": "1.2.0 added Intel Macs. 1.3.0 gave Mac and Linux installers and updates. 1.4.0 put the player engine inside them, added Fedora, Ubuntu and plain archive downloads, and turns away versions of Windows it can't run on."
+        "text": "1.2.0 added Intel Macs. 1.3.0 gave Mac and Linux installers and updates. 1.4.0 put the player engine inside them, added Fedora, Ubuntu and plain archive downloads, and turns away versions of Windows it can't run on. 1.4.1 fixes the muted volume slider and hard-to-read playlist rows, and never loses a changed playlist on closing."
       },
       {
         "title": "Next",
-        "text": "Your library: folders, search and playlists that follow rules."
+        "text": "1.5.0: your music and video library, a home page, search, playlists, and a fuller Settings window and Help Center."
       },
       {
         "title": "Later",
@@ -32,7 +32,7 @@
     },
     {
       "q": "Can I switch layouts?",
-      "a": "Yes, from the View menu or the Settings window, without stopping what is playing. The layouts may become skins in 1.5."
+      "a": "Yes, from the View menu or the Settings window, without stopping what is playing. The layouts may become skins in 1.10."
     },
     {
       "q": "Can I change the typeface?",

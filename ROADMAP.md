@@ -17,7 +17,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 
 **Legend:** 🙋 asked for in the owner's [specification](MEDIA_PLAYER_SPECIFICATION.md) · 🛡️ needs a legal or safety check first · Size: **S** ≈ a day, **M** ≈ a few days, **L** ≈ a week or more
 
-**Version numbers:** as the owner set them out. **x.0.0** is an official version, **0.x.0** is a release of new and basic features, and **0.0.x** is a patch. So the first real release is **1.0.0**, the feature releases after it are 1.1.0, 1.2.0 … 1.9.0, 1.10.0 and on (1.10 comes after 1.9), and a fix to any of them is 1.0.1, 1.1.1 and so on. Patches aren't planned ahead, so they aren't listed. The next official version, 2.0.0, is kept for a change as big as a new kind of app. The typefaces came ahead of the plan as 1.1.0, so the planned feature releases below keep their names ("v1.1" and on) but ship under the next free number. The first test build is `0.1.0-alpha.1`. Below, "v1.1" is short for 1.1.0. A release is only a release once it has a tag and a page on GitHub's Releases list; until then it is *Planned* or *Built*. The old, never-released `0.1.0-alpha` skeleton has no tag and is not reused.
+**Version numbers:** as the owner set them out. **x.0.0** is an official version, **0.x.0** is a release of new and basic features, and **0.0.x** is a patch. The first real release was **1.0.0**. 1.1.0 to 1.4.0 went to the typefaces, Intel Macs, the Mac and Linux installers and the built-in player engine, so the planned features were renumbered on 23 December 2026: the library, "v1.5" in older notes, is **1.5.0**, and the rest follow it. Below, "v1.10" is short for 1.5.0. Patches aren't planned ahead. The next official version, 2.0.0, is kept for a change as big as a new kind of app. A release is only a release once it has a tag and a page on GitHub's Releases list; until then it is *Planned* or *Built*. The old, never-released `0.1.0-alpha` skeleton has no tag and is not reused.
 
 **The shape of the plan:** a plain, solid player first, then the things that make it Recon's. Skins, discs and rare formats come after the player already does its everyday job well. If work stops after any release, what's there still works on its own.
 
@@ -30,16 +30,19 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [Second alpha](#second-alpha--0101-alpha2) | The new look: three layouts and a menu bar | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v0.1.0-alpha.2) 8 December 2026, a Windows test build |
 | [Next update](#next-update--010-alpha3) | Clearer buttons and the Crystal look | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v0.1.0-alpha.3) 9 December 2026, a Windows test build |
 | [v1.0](#v10--play-it) | Play it: the alpha, finished (Windows complete) | ✅ Released 22 December 2026 |
-| [v1.1](#v11--your-library-and-mac-and-linux-installers) | Your library and playlists, Mac and Linux installers | Planned |
-| [v1.2](#v12--audiobooks) | Audiobooks: pick up where you stopped | Planned |
-| [v1.3](#v13--audio-cds) | Audio CDs | Planned |
-| [v1.4](#v14--sound) | Sound: equaliser, gapless, volume levelling | Planned |
-| [v1.5](#v15--skins) | Skins and the mini-player | Planned |
-| [v1.6](#v16--visualisers) | Visualisers | Planned |
-| [v1.7](#v17--the-suite) | Working with the other apps | Planned |
-| [v1.8](#v18--video-discs) | DVDs, Blu-ray and video discs | Planned, 🛡️ |
-| [v1.9](#v19--copying-cds) | Copying Audio CDs to files | Planned, 🛡️ |
-| [v1.10](#v110--tracker-and-game-music) | Tracker and game music | Planned |
+| 1.1.0 – 1.4.0 | Typefaces, Intel Macs, Mac and Linux installers and updates, the engine built in | ✅ Released 22–23 December 2026 |
+| 1.4.1 | Fixes: muted slider, hovered row, sidebar highlight, and closing never loses a playlist | 🔨 Built |
+| [v1.5](#v15--your-library) | Your library, search, playlists, and proper Settings and Help | Next |
+| [v1.6](#v16--smart-lists-and-tags) | Smart lists and tag editing | Planned |
+| [v1.7](#v17--audiobooks) | Audiobooks: pick up where you stopped | Planned |
+| [v1.8](#v18--audio-cds) | Audio CDs | Planned |
+| [v1.9](#v19--sound) | Sound: equaliser, gapless, volume levelling | Planned |
+| [v1.10](#v110--skins) | Skins and the mini-player | Planned |
+| [v1.11](#v111--visualisers) | Visualisers | Planned |
+| [v1.12](#v112--the-suite) | Working with the other apps | Planned |
+| [v1.13](#v113--video-discs) | DVDs, Blu-ray and video discs | Planned, 🛡️ |
+| [v1.14](#v114--copying-cds) | Copying Audio CDs to files | Planned, 🛡️ |
+| [v1.15](#v115--tracker-and-game-music) | Tracker and game music | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
 | [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |
 
@@ -51,7 +54,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 |---|:-:|---|
 | Project setup | M | Move the skeleton to the current long-term .NET (10; 8 stopped getting security fixes on 10 November 2026). Add tests, CI on all three systems, a `THIRD_PARTY_NOTICES.md`, and remove the plugin and skin code that isn't wired to anything. |
 | Video under a skinned window | L | Play a video in a window with an odd shape and see-through corners, with buttons *on top of* the picture. On some systems a video is drawn in its own little window that sits above everything, so the buttons vanish. The test shows which method works on each system. |
-| What is actually in the player we'd ship | S | Read the exact LibVLC package we'd ship and list every part and its licence. In particular: is any part GPL, and does the DVD-menu part come in the licence-safe build, and does the Blu-ray part? Settles whether v1.8 can exist as planned. 🛡️ |
+| What is actually in the player we'd ship | S | Read the exact LibVLC package we'd ship and list every part and its licence. In particular: is any part GPL, and does the DVD-menu part come in the licence-safe build, and does the Blu-ray part? Settles whether v1.13 can exist as planned. 🛡️ |
 | Hear it and see it | M | Get the sound out of the player as numbers, for the equaliser and the visualiser, while it still plays in step with the picture on all three systems. |
 | Tests that need no media we don't own | S | Make tiny test sound and picture files in the tests themselves, so the repository never holds a copyrighted file. |
 
@@ -84,7 +87,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 |---|:-:|---|
 | 🙋 A menu bar | S | File, Play, View, Tools and Help, with the keys shown beside each command. |
 | 🙋 Controls with depth | M | Raised round buttons, a glossy round play button and shaded bars, in every theme. High Contrast stays flat. |
-| 🙋 Three layouts | L | Library (the usual one), Classic and Compact, switched from the View menu or Settings. No control that does nothing: library sections come in 1.1, sound bars in 1.6. |
+| 🙋 Three layouts | L | Library (the usual one), Classic and Compact, switched from the View menu or Settings. No control that does nothing: library sections and sound bars come with their own releases. |
 | 🙋 A Settings window | S | Layout, theme, look, subtitle look and updates in one place. |
 
 **Test:** each layout in screenshots, lined up at its usual and smallest size; every theme and look keeps words and button marks readable; switching layout never stops what is playing.
@@ -124,35 +127,47 @@ After 1.0, as its own tested release. **Not part of 1.0.** Until then both folde
 
 ## v1.0 — Play it
 
-**Released on 22 December 2026.** The alpha, finished, with Windows complete. Mac and Linux are plain downloads in 1.0; their installers and updaters moved to v1.1 (the owner accepted this on 22 December).
+**Released on 22 December 2026.** The alpha, finished, with Windows complete. Mac and Linux are plain downloads in 1.0; their installers and updaters came in 1.3.0 (the owner accepted this on 22 December).
 
 | Feature | Size | Details |
 |---|:-:|---|
-| ✅ Windows installer and updates | L | Installer, updates in place for alphas and new downloads, the card with Restart to update and Later. Mac and Linux installers and updates moved to v1.1. |
+| ✅ Windows installer and updates | L | Installer, updates in place for alphas and new downloads, the card with Restart to update and Later. Mac and Linux installers and updates came in 1.3.0. |
 | ✅ Help Center, tutorial and About | M | In the same order as the other apps' Help menu: *Help Center* (`F1`: a home page and nine searchable guides, plain Markdown files in `help/`, buttons that jump to a setting), *Tutorial* (a hands-on tour with a practice sound, offered on the first start and to anyone updating from an alpha, skippable, resumable, replayable), *Check for Updates…*, *About RT Media Player* (version, portable mark, four links, details to copy, licence and notices). The command palette (`Ctrl+K`) was already there. |
 | ✅ Checked for access and languages | M | Every button and control has a name for a screen reader, and a test keeps it so. Every theme and look passes WCAG AA for the page, the bars, the quieter words, a chosen row and the accent, and High Contrast (which Windows turns on by itself) is held to 7:1. Nothing on the bars is faded. Everything works from the keyboard (Tab reaches every control, `Ctrl+K` every command). All words live in one table, `words.tsv`: English, Spanish, French and German, picked in Settings (Language) or taken from the computer, and changed at once without a restart. Tests fail until a new phrase has all four. **Not done:** the Help Center guides are English only; the theme and look names stay as the shared names; the Spanish, French and German were written by Claude and want a native reader; a real screen reader and Windows High Contrast were not tried. |
 | ✅ Open a web address | S | File, *Open web address* (`Ctrl+L`): paste a link (http or https) to a video, audio file or radio stream and play it. Only when the person does it: nothing is fetched in the background, and a playlist or a saved queue still never makes the app reach out by itself. Links with a name and password in them are refused. |
 | ✅ Hardware video decoding (switch) | M | A switch in Settings, Tools and the command list. Built and tested for not breaking playback, but **off by default** until it has been tried on real hardware: with it on, the engine could not draw subtitles on a Mac. Turning it on by default needs that try on Windows (subtitles, a 4K file). |
-| ✅ Installed file | S | Writes `installed/rt-media-player.json` in the App Link folder so the other apps can find it. App Link itself stays off until v1.7. |
+| ✅ Installed file | S | Writes `installed/rt-media-player.json` in the App Link folder so the other apps can find it. App Link itself stays off until v1.12. |
 | ✅ Crash-safe | S | If a file can't be played, damaged ones included, the app says which file and carries on with the next one. |
 
 **Test:** the alpha's tests on all three systems; install on a clean machine, update from the installed alpha to this one, with no reinstall and without losing the queue; a broken file in the middle of a queue is skipped with a message.
 
-## v1.1 — Your library, and Mac and Linux installers
+## v1.5 — Your library
+
+What Windows' own Media Player has and this app doesn't ([#78](https://github.com/neogentrics/rt-media-player/issues/78)), with a proper Settings window and Help Center ([#77](https://github.com/neogentrics/rt-media-player/issues/77)).
 
 | Feature | Size | Details |
 |---|:-:|---|
-| ✅ Mac and Linux installers | L | Built in 1.3.0: a `.pkg` for each kind of Mac and an AppImage for Linux, installed, opened and updated by CI. 1.4.0 put the engine inside (LGPL parts only) and added `.deb`, `.rpm` and `.tar.gz`. **Still to do:** signing and notarising once there is an Apple account. Moved from 1.0. |
-| ✅ Updates on Mac and Linux | M | Built in 1.3.0: the Windows updater on the other two systems. Where the app can't replace itself, the notice offers the download page. Moved from 1.0. |
-| 🙋 Library | L | Tell it which folders hold your media. It reads titles, artists, albums, years and covers into a list you can sort and search. A local database, nothing leaves the computer. Watching folders is on only for folders the person added. |
-| Playlists | M | Make, rename and delete playlists. Import and export M3U, M3U8, PLS, XSPF and WPL. `.cue` sheets open as one album. |
+| 🙋 Music and video library | L | Tell it which folders hold your media. It reads titles, artists, albums, years, genres and covers into Songs, Albums, Artists and Videos, with sorting, a genre filter and Shuffle and play. A local database, nothing leaves the computer. |
+| 🙋 Home | M | Recently played, with a choice not to remember anything. |
+| 🙋 Search | S | Across the whole library. |
+| 🙋 Playlists | M | Saved playlists kept apart from the play queue: make, rename and delete them. Import and export M3U and M3U8. |
+| 🙋 Cover art tiles | M | From the files' own covers. Any lookup online is off until the person turns it on. |
+| 🙋 Settings in sections | M | Playback, sound output device, subtitles, video, library folders, file types to open with this app, updates. |
+| 🙋 Help Center lines and the Theme button | S | Dividers between the list, the page and the sections; the suite's Theme button and picker, once the shared themes `v0.7.2` is tagged. |
+
+**Test:** a library of 2,000 made-up files opens fast and searches instantly; a folder removed from disk is shown as missing, not lost.
+
+## v1.6 — Smart lists and tags
+
+| Feature | Size | Details |
+|---|:-:|---|
 | Smart lists | M | Recently added, most played, never played, and "genre is …". |
-| Edit tags | M | Change the tags and cover of one file or a whole album, with Undo. Writes only when the person saves. |
-| Browse | S | By artist, album, genre, folder and video. |
+| Edit tags | M | Change the tags and cover of one file or a whole album, with Undo. Writes only when the person saves. Because saving changes the original file, the owner is asked before it is built. |
+| More playlist formats | M | PLS, XSPF and WPL; `.cue` sheets open as one album. |
 
-**Test:** a library of 2,000 made-up files opens fast and searches instantly; import a playlist from each format and export it back; edit tags on a copy and read them back; a folder removed from disk is shown as missing, not lost.
+**Test:** import a playlist from each format and export it back; edit tags on a copy and read them back.
 
-## v1.2 — Audiobooks
+## v1.7 — Audiobooks
 
 The listening side of what RT Audio Studio makes, and it works with any audiobook. It doesn't edit sound: that stays in Audio Studio.
 
@@ -167,7 +182,7 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 
 **Test:** a made-up three-chapter `.m4b` and a folder of three numbered files both show three chapters; stop in the middle, close, reopen, land within a second; the sleep timer fades and stops.
 
-## v1.3 — Audio CDs
+## v1.8 — Audio CDs
 
 🙋 🛡️ The disc itself, with no copying yet. The owner's Windows PC has a drive and he has discs, so this is tested for real there (decision 11). Mac and Linux drives are untested and the notes say so.
 
@@ -180,7 +195,7 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 
 **Test:** a real disc on Windows, Mac and Linux, including a scratched one that must not freeze the app; with no internet the names are the track numbers, and nothing hangs.
 
-## v1.4 — Sound
+## v1.9 — Sound
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -191,7 +206,7 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 
 **Test:** an equaliser band at +12 dB raises a made-up tone by 12 dB (measured); two tone files play back to back with no gap longer than a few milliseconds; ReplayGain brings two files of different loudness to the same level.
 
-## v1.5 — Skins
+## v1.10 — Skins
 
 🙋 The idea that gives the app its name. Skins are *data*, not programs (decision 4), so a skin can't run code.
 
@@ -206,7 +221,7 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 
 **Test:** load a good skin, a skin with a missing picture, a skin larger than the limit and a skin whose paths try to escape its folder; the first works and the other three are refused with a message that names the problem. Click through the see-through parts on all three systems.
 
-## v1.6 — Visualisers
+## v1.11 — Visualisers
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -216,7 +231,7 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 
 **Test:** a made-up tone at 1 kHz lights the bar for 1 kHz and no other; calm mode stops all movement.
 
-## v1.7 — The suite
+## v1.12 — The suite
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -228,7 +243,7 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 
 **Test:** a linked app asks for a file and it plays; an unlinked app is refused; with the app off, no pipe or socket exists.
 
-## v1.8 — Video discs
+## v1.13 — Video discs
 
 🛡️ Step zero found that DVD menus can't ship (that part is GPL) and Blu-ray reading can. For DVDs, their video files are played if a test shows it works (decision 12). Tested for real on the owner's Windows drive, which reads Blu-ray, with discs made at home.
 
@@ -240,13 +255,13 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 | Shop-bought discs say why | S | Opening a copy-protected DVD or Blu-ray shows a plain message that says it is protected and isn't supported, never a blank screen. |
 | Video CD | S | VCD and SVCD. |
 
-🙋 **Plan, 9 December (owner's decision on GPL): DVD menus written by us.** The DVD menu libraries are GPL, and the owner chose to stay proprietary, so the plan is our own menu code, written clean-room from the public DVD-Video format description and never from GPL code. A plan only: nothing is built, and the first try of v1.8 stays the video files without menus. Opening copy-protected discs stays out, for legal reasons as well as licence ones.
+🙋 **Plan, 9 December (owner's decision on GPL): DVD menus written by us.** The DVD menu libraries are GPL, and the owner chose to stay proprietary, so the plan is our own menu code, written clean-room from the public DVD-Video format description and never from GPL code. A plan only: nothing is built, and the first try of v1.13 stays the video files without menus. Opening copy-protected discs stays out, for legal reasons as well as licence ones.
 
 Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and aren't planned (decision 3). Being able to read a Blu-ray in the drive doesn't change that.
 
 **Test:** a home-made DVD folder made by the tests; its video files play and the subtitle switch works on all three systems. On the owner's Windows PC: an unprotected Blu-ray he made plays with chapters and subtitle choice, and a shop-bought disc is refused with the plain message. Blu-ray on Mac and Linux is untested.
 
-## v1.9 — Copying CDs
+## v1.14 — Copying CDs
 
 🛡️ Copying your own Audio CDs to files. The code that reads raw sectors is different on each system and can't use the common free CD libraries, which are GPL. 🙋 **Plan, 9 December:** our own raw-sector reading, as planned. The owner chose to stay proprietary, so no GPL ripping code is read, ported or pasted.
 
@@ -258,7 +273,7 @@ Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and ar
 
 **Test:** a real disc copied twice on each system gives identical files; a scratched disc finishes with a report instead of freezing.
 
-## v1.10 — Tracker and game music
+## v1.15 — Tracker and game music
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -276,10 +291,10 @@ Ideas with no date. The reason each one waits is stated.
 
 | Feature | Size | Details |
 |---|:-:|---|
-| Disc images and 1:1 backups | L | Making an `.iso` of a data disc or an unprotected DVD, with a checksum. Needs v1.9's disc-reading code first. |
+| Disc images and 1:1 backups | L | Making an `.iso` of a data disc or an unprotected DVD, with a checksum. Needs v1.14's disc-reading code first. |
 | Scratched-disc recovery | L | Research first: reading slower and backwards helps on some drives and does nothing on others. |
 | Commercial DVDs and Blu-ray | L | Needs copy-protection keys (AACS for Blu-ray, and BD+ on some) and legal advice in each country (decision 3). Not planned, even with a drive that reads them. |
-| Copying Blu-rays | L | Not planned. The disc-reading code in v1.9 is for Audio CDs. |
+| Copying Blu-rays | L | Not planned. The disc-reading code in v1.14 is for Audio CDs. |
 | C64 `.sid` | M | The common player is GPL, so it can't be built in. 🙋 **Plan, 9 December:** write our own, clean-room, from the public `.sid` file and 6502/SID chip descriptions, never from GPL code. A plan only; nothing is built. |
 | Interactive Flash `.swf` | L | Flash is gone and an old file is a risky thing to run. Probably never. |
 | Rare video | M | DivX menus, Bink, RealMedia and the rest: whatever the player engine plays is a bonus, and a list says which. Nothing is promised. |

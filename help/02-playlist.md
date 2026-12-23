@@ -6,7 +6,7 @@ File, Add files to the playlist and File, Add a folder to the playlist put more 
 
 ## Tidy it
 
-Select entries and press Delete to remove them. Alt+Up and Alt+Down move them. File, Clear the playlist empties it. Q hides or shows the playlist.
+Select entries and press Delete to remove them. Alt+Up and Alt+Down move them. File, Clear the playlist empties it. Q hides or shows the playlist; in the Library layout it goes to the Playlist page.
 
 ## Shuffle and repeat
 
@@ -15,6 +15,10 @@ H turns shuffle on and off. R changes repeat between off, the whole playlist, an
 ## Keep it
 
 File, Save the playlist (Ctrl+S) writes an .m3u or .m3u8 playlist file. Opening such a file loads it.
+
+Nothing you put into a playlist is lost by closing. If you change a playlist that came from a file, it is saved there when you close the app, open something else or restart to update. One you built yourself asks for a name first, and nothing closes until you save it or cancel. Opening songs or a folder just to play them asks nothing. To close without keeping a playlist, clear it first.
+
+If the file was changed or removed outside the app, or can't be written, the app says so, stays open and offers another name.
 
 ## Files on other computers
 

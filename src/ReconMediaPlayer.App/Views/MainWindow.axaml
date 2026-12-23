@@ -128,7 +128,7 @@
             </Border>
         </Border>
 
-        <!-- The Library layout's places to go. Library sections arrive with the library, in 1.1. -->
+        <!-- The Library layout's places to go. Library sections arrive with the library, in 1.5. -->
         <Border Name="SideBar" Grid.Row="1" Grid.RowSpan="2" Width="190" ZIndex="1" IsVisible="False">
             <Border Name="SideSheen" Padding="8,10">
                 <StackPanel Spacing="2">

@@ -5,6 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-23
+
+### Added
+- **Closing never loses a playlist.** A changed playlist is saved to its file when the app closes, when something else is opened, and before restarting to update. One that was never a file asks where, and nothing closes until it is saved or cancelled. A file changed outside the app is not written over.
+
+### Fixed
+- Muting puts the volume slider at zero and unmuting puts it back (#75). Moving the slider up, or a volume key, unmutes.
+- The playlist row under the pointer is readable in every theme (#76).
+- In the Library, Q brings up the Playlist page, and the side bar shows it (#76).
+- Coming back from the Compact layout keeps a maximized window maximized.
+- The Save the playlist box can't write over a sound or video file.
+
 ## [1.4.0] - 2026-12-23
 
 ### Added
