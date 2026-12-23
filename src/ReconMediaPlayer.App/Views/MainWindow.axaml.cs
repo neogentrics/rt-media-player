@@ -78,6 +78,7 @@ public partial class MainWindow : Window
         SetUpKeys();
         SetUpMenus(); // after the commands they show
         SetUpHelp();
+        SetUpSaving(); // after the tutorial's practice sound is taken out, before the run is kept
         _store = store;
         _settings = store?.Load() ?? new Settings();
         if (store is null) RestoreSize();
@@ -188,18 +189,7 @@ public partial class MainWindow : Window
     private async void SaveQueue(object? sender, RoutedEventArgs e)
     {
         if (Model.Queue.Items.Count == 0) return;
-        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            Title = Words.T("Save the playlist"),
-            SuggestedFileName = "playlist",
-            DefaultExtension = "m3u8",
-            FileTypeChoices =
-            [
-                new FilePickerFileType(Words.T("M3U8 playlist")) { Patterns = ["*.m3u8"] },
-                new FilePickerFileType(Words.T("M3U playlist")) { Patterns = ["*.m3u"] }
-            ]
-        });
-        if (file?.TryGetLocalPath() is { } path) Model.Save(path);
+        if (await PickPlaylistPath() is { } path) Model.Save(path);
     }
 
     private async Task PickSubtitles()

@@ -342,7 +342,7 @@
                                 </Panel>
                             </ToggleButton>
                             <Slider Name="VolumeSlider" Width="76" Margin="4,0" Minimum="0" Maximum="100"
-                                    AutomationProperties.Name="Volume" ToolTip.Tip="Volume" Value="{Binding Volume}"
+                                    AutomationProperties.Name="Volume" ToolTip.Tip="Volume" Value="{Binding ShownVolume}"
                                     VerticalAlignment="Center"/>
                             <Button Name="FullScreenButton" Theme="{StaticResource Round}" Width="34" Height="34"
                                     AutomationProperties.Name="Full screen" ToolTip.Tip="Full screen (F)">

@@ -25,6 +25,9 @@ public interface IUpdater
 
     void RestartAndInstall();
 
+    /// <summary>False when <see cref="RestartAndInstall"/> leaves the app open, as opening a download page does.</summary>
+    bool ClosesApp => true;
+
     /// <summary>Installs what is ready once the app has closed, without starting it again.</summary>
     void InstallAfterExit();
 }

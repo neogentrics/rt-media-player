@@ -16,6 +16,8 @@ public sealed class NoUpdates(string? version, string why) : IUpdater
     {
     }
 
+    public bool ClosesApp => false;
+
     public void InstallAfterExit()
     {
     }

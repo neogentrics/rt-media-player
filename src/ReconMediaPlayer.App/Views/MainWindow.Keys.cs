@@ -153,6 +153,7 @@ public partial class MainWindow
 
     private void Louder(int by)
     {
+        Model.Muted = false; // a volume key is a wish to hear it
         Model.Volume = Math.Clamp(Model.Volume + by, 0, 100);
         Flash(Words.F("Volume {0}", Model.Volume.ToString("0")));
     }

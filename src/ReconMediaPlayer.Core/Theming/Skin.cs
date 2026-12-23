@@ -59,6 +59,12 @@ public sealed record Skin(
     CrystalSet? Colours)
 {
     /// <summary>
+    /// The playlist row under the pointer: half way from the bar to a chosen row, so words that
+    /// can be read on both can be read on it.
+    /// </summary>
+    public Rgba BarRowHover => BarSelection.WithAlpha(BarSelection.A * .5);
+
+    /// <summary>
     /// Solid is the theme as it is. Metallic and Glass follow recon-theme's finishes, with the
     /// same strengths: how strong each layer is comes from the lightness of the text on it.
     /// Crystal takes its colours ready worked out. In every look but a flat theme's, buttons take
