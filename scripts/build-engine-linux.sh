@@ -74,6 +74,10 @@ for part in vlc vlccore avcodec avformat avutil swscale swresample; do
     [[ $file =~ \.so\.[0-9]+$ ]] && cp -L "$file" "$out/lib/"
   done
 done
+# Small libraries of VLC's own that some plug-ins share (the sound server's, for one).
+for file in "$prefix"/lib/vlc/libvlc_*.so.*; do
+  [[ $file =~ \.so\.[0-9]+$ ]] && cp -L "$file" "$out/lib/"
+done
 for folder in access audio_filter audio_mixer audio_output codec demux packetizer video_chroma \
               video_filter stream_filter stream_extractor meta_engine logger misc text_renderer video_output; do
   [ -d "$prefix/lib/vlc/plugins/$folder" ] || continue
