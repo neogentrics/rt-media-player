@@ -4,8 +4,8 @@
 #   scripts/build-engine-linux.sh <output folder>
 # Run it on Ubuntu 22.04 (the CI does, in a container), as root: it installs what it needs.
 # An older system makes a build that runs on more computers, so don't move it forward lightly.
-# The result is <output>/lib (LibVLC, FFmpeg and what they need) and <output>/plugins,
-# with <output>/licenses beside them. See docs/player-engine.md.
+# The result is <output>/lib (LibVLC, FFmpeg and what they need), the plug-ins in
+# <output>/lib/vlc/plugins (where LibVLC looks for them by itself) and <output>/licenses. See docs/player-engine.md.
 set -euo pipefail
 
 mkdir -p "$1"
@@ -65,21 +65,22 @@ tar xf "vlc-$vlc_version.tar.xz"
 )
 
 # Keep the same kinds of plug-in as on Windows (build/libvlc-windows.props).
-rm -rf "$out/lib" "$out/plugins" "$out/licenses"
-mkdir -p "$out/lib" "$out/plugins" "$out/licenses"
+rm -rf "$out/lib" "$out/licenses"
+plugins="$out/lib/vlc/plugins"
+mkdir -p "$out/lib" "$plugins" "$out/licenses"
 cp -a "$prefix"/lib/libvlc.so.* "$prefix"/lib/libvlccore.so.* "$out/lib/"
 cp -a "$prefix"/lib/libavcodec.so.* "$prefix"/lib/libavformat.so.* "$prefix"/lib/libavutil.so.* \
       "$prefix"/lib/libswscale.so.* "$prefix"/lib/libswresample.so.* "$out/lib/"
 for folder in access audio_filter audio_mixer audio_output codec demux packetizer video_chroma \
               video_filter stream_filter stream_extractor meta_engine logger misc text_renderer video_output; do
   [ -d "$prefix/lib/vlc/plugins/$folder" ] || continue
-  mkdir -p "$out/plugins/$folder"
-  cp "$prefix/lib/vlc/plugins/$folder"/*.so "$out/plugins/$folder/" 2>/dev/null || true
+  mkdir -p "$plugins/$folder"
+  cp "$prefix/lib/vlc/plugins/$folder"/*.so "$plugins/$folder/" 2>/dev/null || true
 done
 # Not needed by a player: writing files, other pictures outputs, the effects that are GPL.
-find "$out/plugins/video_output" -type f ! -name 'libvmem_plugin.so' ! -name 'libvdummy_plugin.so' -delete
-rm -f "$out"/plugins/audio_output/libafile_plugin.so "$out"/plugins/audio_filter/libdolby_surround_decoder_plugin.so \
-      "$out"/plugins/audio_filter/libheadphone_channel_mixer_plugin.so
+find "$plugins/video_output" -type f ! -name 'libvmem_plugin.so' ! -name 'libvdummy_plugin.so' -delete
+rm -f "$plugins"/audio_output/libafile_plugin.so "$plugins"/audio_filter/libdolby_surround_decoder_plugin.so \
+      "$plugins"/audio_filter/libheadphone_channel_mixer_plugin.so
 
 # What the engine needs from the system beyond what every Linux desktop has goes along with it.
 # These stay the system's: the C library, sound, fonts and their settings.
@@ -97,23 +98,25 @@ while [ "$pass" = 1 ]; do
     # The licence text of the package it came from travels with it.
     package=$(dpkg -S "$(readlink -f "$needed")" 2>/dev/null | head -1 | cut -d: -f1 || true)
     [ -z "$package" ] || cp "/usr/share/doc/$package/copyright" "$out/licenses/$package.txt" 2>/dev/null || true
-  done < <(find "$out/lib" "$out/plugins" -type f -name '*.so*' -exec env LD_LIBRARY_PATH="$out/lib" ldd {} + 2>/dev/null \
+  done < <(find "$out/lib" -type f -name '*.so*' -exec env LD_LIBRARY_PATH="$out/lib" ldd {} + 2>/dev/null \
              | awk '$2 == "=>" && $3 ~ /^\// {print $3}' | sort -u)
 done
 cp "$work/ffmpeg-$ffmpeg_version/COPYING.LGPLv2.1" "$out/licenses/FFmpeg-LGPL-2.1.txt"
 cp "$work/vlc-$vlc_version/COPYING.LIB" "$out/licenses/VLC-LGPL-2.1.txt"
 
 # Each finds its neighbours by where it is, wherever the app is put.
-find "$out/lib" -type f -name '*.so*' -exec patchelf --set-rpath '$ORIGIN' {} \;
-find "$out/plugins" -type f -name '*.so' -exec patchelf --set-rpath '$ORIGIN/../../lib' {} \;
-find "$out/lib" "$out/plugins" -type f -name '*.so*' -exec strip --strip-unneeded {} +
+find "$out/lib" -maxdepth 1 -type f -name '*.so*' -exec patchelf --set-rpath '$ORIGIN' {} \;
+find "$plugins" -type f -name '*.so' -exec patchelf --set-rpath '$ORIGIN/../../..' {} \;
+find "$out/lib" -type f -name '*.so*' -exec strip --strip-unneeded {} +
 
-# The build stops if anything says it is GPL.
-bad=$(grep -rlE "terms of the GNU General Public License|libavcodec license: GPL|libavutil license: GPL" "$out/lib" "$out/plugins" || true)
+# The build stops if anything says it is GPL: the words a GPL VLC plug-in carries (the same as the
+# Windows test looks for) or FFmpeg's own statement. LibVLC's core and libgpg-error also print the
+# GPL's name in help text while being LGPL themselves, which is why the longer words are used.
+bad=$(grep -rlE "GNU General Public License, version|libavcodec license: GPL|libavutil license: GPL" "$out/lib" || true)
 [ -z "$bad" ] || { echo "GPL code in: $bad"; exit 1; }
 grep -q "libavcodec license: LGPL" "$out"/lib/libavcodec.so.* || { echo "FFmpeg does not say LGPL"; exit 1; }
-missing=$(find "$out/lib" "$out/plugins" -type f -name '*.so*' -exec env LD_LIBRARY_PATH="$out/lib" ldd {} + | grep "not found" || true)
+missing=$(find "$out/lib" -type f -name '*.so*' -exec env LD_LIBRARY_PATH="$out/lib" ldd {} + | grep "not found" || true)
 [ -z "$missing" ] || { echo "Missing: $missing"; exit 1; }
 du -sh "$out"
 ls "$out/lib"
-find "$out/plugins" -name '*.so' | wc -l
+find "$plugins" -name '*.so' | wc -l

@@ -403,18 +403,26 @@ public sealed class PlayerEngine : IDisposable
 
     private static void Initialise()
     {
-        // Windows finds the engine shipped beside the app, Linux the system's own and a Mac
-        // the one inside VLC.app. RMP_LIBVLC_DIR points elsewhere.
+        // Every released copy carries its own engine: Windows beside the app, Mac and Linux in
+        // vlc/. A developer's build on Mac or Linux has none and uses the system's VLC.
+        // RMP_LIBVLC_DIR points elsewhere.
         var folder = Environment.GetEnvironmentVariable("RMP_LIBVLC_DIR");
-        if (OperatingSystem.IsLinux()) FindSystemVlc();
-        if (OperatingSystem.IsMacOS() && string.IsNullOrEmpty(folder)) folder = UseVlcApp();
+        var own = System.IO.Path.Combine(AppContext.BaseDirectory, "vlc");
+        if (!OperatingSystem.IsWindows() && !Directory.Exists(System.IO.Path.Combine(own, "lib"))) own = null;
+        if (OperatingSystem.IsLinux())
+        {
+            // LibVLC finds its plug-ins beside itself, so loading it from there is all it takes.
+            if (own is null) FindSystemVlc();
+            else UseLinuxEngine(System.IO.Path.Combine(own, "lib"));
+        }
+        if (OperatingSystem.IsMacOS() && string.IsNullOrEmpty(folder)) folder = UseMacEngine(own);
         LibVLCSharp.Shared.Core.Initialize(string.IsNullOrEmpty(folder) ? null : folder);
     }
 
-    /// <summary>The engine inside VLC.app on a Mac, or null when VLC isn't installed.</summary>
-    private static string? UseVlcApp()
+    /// <summary>The Mac's own copy of the engine, or else the one inside VLC.app; null for neither.</summary>
+    private static string? UseMacEngine(string? own)
     {
-        var found = MacVlc.Find("/Applications", System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Applications"));
+        var found = own ?? MacVlc.Find("/Applications", System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Applications"));
         if (found is null) return null;
         // The engine reads this with the system's getenv, which Environment.SetEnvironmentVariable
         // doesn't reach on a Mac.
@@ -422,10 +430,19 @@ public sealed class PlayerEngine : IDisposable
         return System.IO.Path.Combine(found, "lib");
     }
 
-    [DllImport("libc")]
+    [DllImport("libSystem.B.dylib")]
     private static extern int setenv(string name, string value, int overwrite);
 
     private static int _lookingForVlc;
+
+    private static void UseLinuxEngine(string lib)
+    {
+        if (Interlocked.Exchange(ref _lookingForVlc, 1) != 0) return;
+        NativeLibrary.Load(System.IO.Path.Combine(lib, "libvlccore.so.9"));
+        var libvlc = NativeLibrary.Load(System.IO.Path.Combine(lib, "libvlc.so.5"));
+        NativeLibrary.SetDllImportResolver(typeof(LibVLC).Assembly, (name, _, _) =>
+            name is "libvlc" or "libvlc.so" ? libvlc : IntPtr.Zero);
+    }
 
     // A distribution's VLC brings libvlc.so.5. The unnumbered name only comes with the
     // developer package, which nobody who just wants to play a song has.
