@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ReconMediaPlayer.Core.Discs;
 using ReconMediaPlayer.Core.Language;
@@ -66,7 +67,7 @@ public sealed partial class DiscViewModel : ObservableObject
     public bool ShowBack => Looking is not null && Disc is not null;
 
     /// <summary>Whether there is anything to show: a drive, or a disc seen before.</summary>
-    public bool Available => HasDrive || HasSeen;
+    public bool Available => HasDrive || Shelf.All.Count > 0;
 
     /// <summary>Looks for a change in the drives. A call while one is still reading does nothing.</summary>
     public async Task Check()
@@ -197,13 +198,18 @@ public sealed partial class DiscViewModel : ObservableObject
         ListSeen();
     }
 
-    private void ListSeen() => Seen = Shelf.All.Select(d => new SeenRow(d, d.Title ?? Words.T("Audio CD"),
-        string.Join(" — ", new[] { d.Artist, Words.F(d.Tracks.Count == 1 ? "{0} track" : "{0} tracks", d.Tracks.Count) }
-            .OfType<string>()))).ToList();
+    // The disc that is in is not one seen "before": it is the page itself.
+    private void ListSeen() => Seen = Shelf.All.Where(d => d.Id != Disc?.Id).Select(d => new SeenRow(d, d.Title ?? Words.T("Audio CD"),
+        string.Join(" — ", new[]
+        {
+            d.Artist, Words.F(d.Tracks.Count == 1 ? "{0} track" : "{0} tracks", d.Tracks.Count),
+            d.Seen.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)
+        }.OfType<string>()))).ToList();
 
     /// <summary>Makes the page again from what is known.</summary>
     public void Show()
     {
+        ListSeen();
         if (Looking is { } old)
         {
             Title = old.Title ?? "";

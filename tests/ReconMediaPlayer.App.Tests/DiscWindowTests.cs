@@ -158,11 +158,13 @@ public sealed class DiscWindowTests : IDisposable
         TestDisc.Make(Volumes, "Audio CD", 2, 2, 2);
         var window = Open();
         var model = (MainViewModel)window.DataContext!;
-        await Until(() => model.Discs.Seen.Count == 1);
+        await Until(() => model.Discs.Shelf.All.Count == 1);
+        // The disc that is in is not listed as one seen before.
+        Assert.Empty(model.Discs.Seen);
 
         model.RememberRecent = false;
 
-        Assert.Empty(model.Discs.Seen);
+        Assert.Empty(model.Discs.Shelf.All);
         Close(window);
     }
 }
