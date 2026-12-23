@@ -37,7 +37,8 @@ public partial class App : Application
             }
             var installed = new Updater(Program.TestFeed);
             var window = new MainWindow(engine, SessionStore.Default(), restoreQueue: args.Length == 0,
-                updater: LooseUpdater.ForThisCopy(installed.Version, Environment.GetEnvironmentVariable("APPIMAGE")) ?? (IUpdater)installed);
+                updater: LooseUpdater.Marked(AppContext.BaseDirectory)
+                    ?? LooseUpdater.ForThisCopy(installed.Version, Environment.GetEnvironmentVariable("APPIMAGE")) ?? (IUpdater)installed);
             if (args.Length > 0) window.Opened += (_, _) => window.Model.Open(args);
             desktop.MainWindow = window;
         }

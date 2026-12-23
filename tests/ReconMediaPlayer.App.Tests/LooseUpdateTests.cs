@@ -50,6 +50,16 @@ public sealed class LooseUpdateTests
         Directory.Delete(folder, recursive: true);
     }
 
+    [Fact]
+    public void APackagedCopyIsKnownByItsMarker()
+    {
+        var folder = Directory.CreateTempSubdirectory("rmp-mark-").FullName;
+        Assert.Null(LooseUpdater.Marked(folder));
+        File.WriteAllText(Path.Combine(folder, LooseUpdater.Marker), "1.4.0\n");
+        Assert.Equal("1.4.0", LooseUpdater.Marked(folder)!.Version);
+        Directory.Delete(folder, recursive: true);
+    }
+
     [AvaloniaFact]
     public void WithoutVlcTheWindowSaysWhatToInstall()
     {

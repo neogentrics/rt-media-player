@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Makes the Linux or Mac installer and its update feed with Velopack, on the system it is for.
 #   scripts/pack-unix.sh <version> <output folder> [release notes file]
-#   Linux: RTMediaPlayer-<version>-linux-x64.AppImage
+#   Linux: RTMediaPlayer-<version>-linux-x64.AppImage, .tar.gz, and rt-media-player .deb and .rpm
 #   Mac:   RTMediaPlayer-<version>-macos-<arm64|x64>.pkg and the same app as a .zip
 # Beside them, the update package and releases.<channel>.json, which installed copies read.
 # Both carry their own player engine, so nobody has to install VLC:
@@ -41,6 +41,9 @@ mkdir -p "$work/app/vlc" "$work/app/licenses/engine"
 cp -R "$engine/lib" "$work/app/vlc/lib"
 [ ! -d "$engine/plugins" ] || cp -R "$engine/plugins" "$work/app/vlc/plugins"
 cp "$engine"/licenses/* "$work/app/licenses/engine/"
+
+# Before Velopack, which adds its own files: the packages it has no part in.
+[ "$rid" != linux-x64 ] || bash scripts/pack-linux-packages.sh "$work/app" "$version" "$out"
 
 pack=(vpk pack --packId "$id" --packVersion "$version" --packDir "$work/app" --mainExe RTMediaPlayer
       --packTitle "RT Media Player" --packAuthors "Recon Towers" --channel "$channel" --outputDir "$feed")
