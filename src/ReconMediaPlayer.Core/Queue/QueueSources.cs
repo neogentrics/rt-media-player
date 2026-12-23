@@ -1,4 +1,5 @@
 using ReconMediaPlayer.Core.Playback;
+using ReconMediaPlayer.Core.Discs;
 
 namespace ReconMediaPlayer.Core.Queue;
 
@@ -12,6 +13,17 @@ public sealed record QueueSource(
 /// <summary>Turns files, folders and playlists the person opened into queue entries.</summary>
 public static class QueueSources
 {
+    private static QueueItem? CdaTrack(string path)
+    {
+        if (!OperatingSystem.IsWindows() || !path.EndsWith(".cda", StringComparison.OrdinalIgnoreCase)) return null;
+        var name = System.IO.Path.GetFileNameWithoutExtension(path);
+        var root = System.IO.Path.GetPathRoot(System.IO.Path.GetFullPath(path));
+        if (root is not { Length: 3 } || !int.TryParse(name.AsSpan(name.TrimEnd("0123456789".ToCharArray()).Length), out var number))
+            return null;
+        var address = AudioCd.Address(root[..2], number);
+        return AudioCd.Is(address) ? new QueueItem(address, name) : null;
+    }
+
     public static QueueSource Load(IEnumerable<string> paths)
     {
         var all = paths.ToList();
@@ -23,7 +35,9 @@ public static class QueueSources
 
         foreach (var path in all)
         {
-            if (CueSheet.IsCue(path) && File.Exists(path))
+            // Windows shows a disc's tracks as tiny .cda files, which stand for the tracks.
+            if (CdaTrack(path) is { } track) items.Add(track);
+            else if (CueSheet.IsCue(path) && File.Exists(path))
             {
                 try
                 {

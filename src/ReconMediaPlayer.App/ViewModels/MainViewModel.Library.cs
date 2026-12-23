@@ -16,16 +16,18 @@ public partial class MainViewModel
 
     partial void OnRememberRecentChanged(bool value)
     {
+        Discs.Remember = value;
         if (value) return;
         Library.Recent = [];
         Library.ForgetPlays();
         Books.ForgetPlaces();
+        Discs.ForgetSeen();
     }
 
     // A file on another computer isn't listed: choosing it from Home would reach out to that computer.
     private void Remember(QueueItem item, MediaTags tags)
     {
-        if (!RememberRecent || item.Path == PracticePath || item.Computer is not null || WebAddress.Is(item.Path)
+        if (!RememberRecent || item.Path == PracticePath || item.Computer is not null || WebAddress.Is(item.Path) || IsDiscTrack(item.Path)
             || item.Path.StartsWith(@"\\", StringComparison.Ordinal) || item.Path.StartsWith("//", StringComparison.Ordinal)) return;
         Library.Recent = Recent.With(Library.Recent, new RecentEntry(item.Path, tags.Title ?? item.Title, tags.Artist));
     }

@@ -16,6 +16,9 @@ public partial class MainWindow
             Run("_Open file…", "Open file"),
             Run("Open _folder…", "Open folder"),
             Run("Open _web address…", "Open web address"),
+            // Only where there is a drive, or a disc has been seen.
+            .. Model.Discs.Available ? new Control[] { Run("Play audio C_D", "Play audio CD") } : [],
+            .. Model.Discs.HasDisc ? new Control[] { Run("E_ject the disc", "Eject the disc") } : [],
             new Separator(),
             Run("_Add files to the playlist…", "Add files to the playlist"),
             Run("Add a folder to the playlist…", "Add a folder to the playlist"),

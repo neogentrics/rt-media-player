@@ -7,6 +7,8 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using ReconMediaPlayer.Core.Session;
 
+using ReconMediaPlayer.App.ViewModels;
+
 namespace ReconMediaPlayer.App.Views;
 
 /// <summary>Something the player can be told to do, by name or by key.</summary>
@@ -50,6 +52,9 @@ public partial class MainWindow
             new("Treat this folder as a book", "", ToggleBook),
             .. Model.SleepChoices.Select((_, i) => new PlayerCommand(
                 $"Sleep timer: {new[] { "No timer", "15 minutes", "30 minutes", "60 minutes", "End of chapter" }[i]}", "", () => Model.SleepIndex = i)),
+            new("Show the Audio CD", "", () => ShowPage(LibraryPageKind.Discs)),
+            new("Play audio CD", "", PlayDiscOrShow),
+            new("Eject the disc", "", EjectOrShow),
             new("Volume up", "Up", () => Louder(5), Key.Up),
             new("Volume down", "Down", () => Louder(-5), Key.Down),
             new("Mute or unmute", "M", () => Model.Muted = !Model.Muted, Key.M),

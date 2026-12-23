@@ -76,6 +76,7 @@ public partial class MainWindow : Window
         };
         SetUpLayout();
         SetUpLibrary();
+        SetUpDiscs();
         SetUpKeys();
         SetUpMenus(); // after the commands they show
         SetUpHelp();

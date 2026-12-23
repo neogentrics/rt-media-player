@@ -1,0 +1,240 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using ReconMediaPlayer.Core.Discs;
+using ReconMediaPlayer.Core.Language;
+using ReconMediaPlayer.Core.Queue;
+
+namespace ReconMediaPlayer.App.ViewModels;
+
+/// <summary>A track on the CD page. A track of a disc that isn't in the drive can't be played.</summary>
+public sealed record DiscRow(int Number, string Title, string Artist, string Time);
+
+/// <summary>A media file that is on the disc beside its tracks.</summary>
+public sealed record DiscFileRow(string Name, string Path);
+
+/// <summary>A disc seen before.</summary>
+public sealed record SeenRow(SeenDisc Disc, string Title, string Detail);
+
+/// <summary>The disc in the drive, and the discs seen lately. Drives are never asked on the window's thread.</summary>
+public sealed partial class DiscViewModel : ObservableObject
+{
+    private static readonly TimeSpan NameWait = TimeSpan.FromSeconds(20);
+    private IReadOnlyList<DiscName> _names = [];
+    private string? _at = "";
+    private bool _busy;
+
+    public DiscViewModel(string? data)
+    {
+        Shelf = new DiscShelf(data);
+        ListSeen();
+        Show();
+    }
+
+    public IDiscDrives Drives { get; set; } = DiscDrives.ForThisComputer();
+
+    /// <summary>Reads the names a disc carries. Tests answer for themselves.</summary>
+    public Func<string, TimeSpan, Task<IReadOnlyList<DiscName>>> ReadNames { get; set; } = DiscText.Read;
+
+    public DiscShelf Shelf { get; }
+
+    /// <summary>Whether discs seen are kept: the person's choice about what is remembered.</summary>
+    public bool Remember { get; set; } = true;
+
+    /// <summary>The Audio CD in a drive, or null.</summary>
+    public Disc? Disc { get; private set; }
+
+    /// <summary>A disc was put in, taken out, or its names arrived.</summary>
+    public event Action? Changed;
+
+    public event Action<Disc>? Inserted;
+
+    [ObservableProperty] private IReadOnlyList<DiscRow> _rows = [];
+    [ObservableProperty] private IReadOnlyList<DiscFileRow> _files = [];
+    [ObservableProperty] private IReadOnlyList<SeenRow> _seen = [];
+    [ObservableProperty] private string _title = "";
+    [ObservableProperty] private string _status = "";
+    [ObservableProperty] private bool _hasDrive;
+    [ObservableProperty] private SeenDisc? _looking; // a disc seen before, being looked at
+
+    public bool HasDisc => Disc is not null;
+
+    /// <summary>The disc in the drive is the one on the page.</summary>
+    public bool CanPlay => Disc is not null && Looking is null;
+
+    public bool HasFiles => CanPlay && Files.Count > 0;
+    public bool HasSeen => Seen.Count > 0;
+    public bool ShowBack => Looking is not null && Disc is not null;
+
+    /// <summary>Whether there is anything to show: a drive, or a disc seen before.</summary>
+    public bool Available => HasDrive || HasSeen;
+
+    /// <summary>Looks for a change in the drives. A call while one is still reading does nothing.</summary>
+    public async Task Check()
+    {
+        if (_busy) return;
+        _busy = true;
+        try
+        {
+            var drives = Drives;
+            var (there, any) = await Task.Run(() =>
+            {
+                var all = drives.Drives();
+                var found = all.Select(d => (Drive: d, Mark: drives.Signature(d))).Where(f => f.Mark is not null).ToList();
+                return (found, all.Count > 0);
+            });
+            if (HasDrive != any)
+            {
+                HasDrive = any;
+                OnPropertyChanged(nameof(Available));
+            }
+            var at = string.Join('|', there.Select(f => f.Drive + " " + f.Mark));
+            if (at == _at) return;
+            var first = _at is "";
+            _at = at;
+
+            if (there.Count > 0) Status = Words.T("Reading the disc…");
+            var disc = await Task.Run(() => there.Select(f => drives.Read(f.Drive)).FirstOrDefault(d => d is not null));
+            if (disc?.Id == Disc?.Id && disc?.Drive == Disc?.Drive)
+            {
+                Show();
+                return;
+            }
+            Disc = disc;
+            _names = [];
+            Looking = null;
+            Show();
+            Changed?.Invoke();
+            if (disc is null) return;
+            // A disc already in the drive when the app opens is not news.
+            if (!first) Inserted?.Invoke(disc);
+
+            var names = await ReadNames(disc.Drive, NameWait);
+            if (Disc != disc) return;
+            _names = names;
+            Keep(disc);
+            Show();
+            Changed?.Invoke();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    public async Task<bool> Eject()
+    {
+        if (Disc is not { } disc) return false;
+        var drives = Drives;
+        if (!await Task.Run(() => drives.Eject(disc.Drive)))
+        {
+            Status = Words.T("The disc couldn't be ejected.");
+            return false;
+        }
+        Disc = null;
+        _names = [];
+        _at = null;
+        Show();
+        Changed?.Invoke();
+        return true;
+    }
+
+    public void Look(SeenDisc? disc)
+    {
+        // The disc in the drive is shown as itself.
+        Looking = disc is not null && disc.Id != Disc?.Id ? disc : null;
+        Show();
+    }
+
+    public void ForgetSeen()
+    {
+        Shelf.Clear();
+        Looking = null;
+        ListSeen();
+        Show();
+    }
+
+    /// <summary>What is known about a track of the disc in the drive.</summary>
+    public TrackDetails? DetailsOf(string location)
+    {
+        if (Disc?.Songs.FirstOrDefault(s => s.Location == location) is not { } song) return null;
+        var (title, artist, album) = NameOf(Disc, song);
+        return new TrackDetails(title ?? Words.F("Track {0}", song.Number), artist, album ?? Words.T("Audio CD"), song.Length);
+    }
+
+    /// <summary>The disc's tracks as queue entries.</summary>
+    public List<QueueItem> Entries() => Disc?.Songs.Select(song =>
+    {
+        var details = DetailsOf(song.Location)!;
+        return new QueueItem(song.Location, details.Title) { Details = details };
+    }).ToList() ?? [];
+
+    // The disc's own names first, then the ones seen on it before.
+    private (string? Title, string? Artist, string? Album) NameOf(Disc disc, DiscSong song)
+    {
+        var at = disc.Songs.ToList().IndexOf(song);
+        var own = at >= 0 && at < _names.Count ? _names[at] : null;
+        var seen = Shelf.Find(disc.Id);
+        var kept = seen?.Tracks.FirstOrDefault(t => t.Number == song.Number);
+        return (own?.Title ?? kept?.Title, own?.Artist ?? kept?.Artist, own?.Album ?? seen?.Title);
+    }
+
+    private void Keep(Disc disc)
+    {
+        if (!Remember) return;
+        var names = disc.Songs.Select(s => (Song: s, Name: NameOf(disc, s))).ToList();
+        Shelf.Keep(new SeenDisc
+        {
+            Id = disc.Id,
+            Title = names.Select(n => n.Name.Album).FirstOrDefault(a => a is not null),
+            Artist = names.Select(n => n.Name.Artist).FirstOrDefault(a => a is not null),
+            Seen = DateTime.UtcNow,
+            Tracks = names.Select(n => new SeenTrack
+            {
+                Number = n.Song.Number, Title = n.Name.Title, Artist = n.Name.Artist, Seconds = n.Song.Length.TotalSeconds
+            }).ToList()
+        });
+        ListSeen();
+    }
+
+    private void ListSeen() => Seen = Shelf.All.Select(d => new SeenRow(d, d.Title ?? Words.T("Audio CD"),
+        string.Join(" — ", new[] { d.Artist, Words.F(d.Tracks.Count == 1 ? "{0} track" : "{0} tracks", d.Tracks.Count) }
+            .OfType<string>()))).ToList();
+
+    /// <summary>Makes the page again from what is known.</summary>
+    public void Show()
+    {
+        if (Looking is { } old)
+        {
+            Title = old.Title ?? Words.T("Audio CD");
+            Rows = old.Tracks.Select(t => new DiscRow(t.Number, t.Title ?? Words.F("Track {0}", t.Number), t.Artist ?? "",
+                MainViewModel.Clock(TimeSpan.FromSeconds(t.Seconds)))).ToList();
+            Files = [];
+            Status = Words.T("This disc isn't in the drive. Put it in to play it.");
+        }
+        else if (Disc is { } disc)
+        {
+            var details = disc.Songs.Select(s => (s.Number, Details: DetailsOf(s.Location)!)).ToList();
+            Title = details.Count > 0 ? details[0].Details.Album! : Words.T("Audio CD");
+            Rows = details.Select(d => new DiscRow(d.Number, d.Details.Title!, d.Details.Artist ?? "", d.Details.Time)).ToList();
+            Files = disc.Files.Select(f => new DiscFileRow(Path.GetFileName(f), f)).ToList();
+            Status = "";
+        }
+        else
+        {
+            Title = "";
+            Rows = [];
+            Files = [];
+            Status = Words.T("No Audio CD in the drive.");
+        }
+        foreach (var name in new[]
+                 {
+                     nameof(HasDisc), nameof(CanPlay), nameof(HasFiles), nameof(HasSeen), nameof(ShowBack), nameof(Available)
+                 })
+            OnPropertyChanged(name);
+    }
+
+    public void Retranslate()
+    {
+        ListSeen();
+        Show();
+    }
+}

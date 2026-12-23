@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ReconMediaPlayer.App.ViewModels"
+             x:Class="ReconMediaPlayer.App.Views.DiscView"
+             x:DataType="vm:DiscViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="ListBox.rows ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
+        <Style Selector="TextBlock.cell">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+            <TextBlock Name="DiscTitle" Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                       IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <Button Name="PlayDiscButton" Content="Play all" AutomationProperties.Name="Play all the tracks"
+                        IsVisible="{Binding CanPlay}"/>
+                <Button Name="ShuffleDiscButton" Content="Shuffle and play" AutomationProperties.Name="Shuffle and play the disc"
+                        IsVisible="{Binding CanPlay}"/>
+                <Button Name="QueueDiscButton" Content="Add to the play queue" AutomationProperties.Name="Add the disc to the play queue"
+                        IsVisible="{Binding CanPlay}"/>
+                <Button Name="EjectButton" Content="Eject" AutomationProperties.Name="Eject the disc" IsVisible="{Binding HasDisc}"/>
+                <Button Name="BackToDiscButton" Content="Back to the disc in the drive" AutomationProperties.Name="Back to the disc in the drive"
+                        IsVisible="{Binding ShowBack}"/>
+            </WrapPanel>
+            <TextBlock Name="DiscStatus" Text="{Binding Status}" TextWrapping="Wrap"
+                       IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                       AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+
+        <DockPanel DockPanel.Dock="Bottom" IsVisible="{Binding HasSeen}" Margin="0,8,0,0">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                <TextBlock Text="Discs seen before" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button Name="ForgetDiscsButton" Grid.Column="1" Content="Forget them" AutomationProperties.Name="Forget the discs seen before"/>
+            </Grid>
+            <ListBox Name="SeenList" Classes="rows" AutomationProperties.Name="Discs seen before" Background="Transparent"
+                     MaxHeight="110" ItemsSource="{Binding Seen}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SeenRow">
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="10,0" Background="Transparent">
+                            <TextBlock Classes="cell" Text="{Binding Title}"/>
+                            <TextBlock Grid.Column="1" Classes="cell" FontSize="12" Text="{Binding Detail}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Bottom" IsVisible="{Binding HasFiles}" Margin="0,8,0,0">
+                <TextBlock DockPanel.Dock="Top" Text="Files on this disc" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <ListBox Name="DiscFileList" Classes="rows" AutomationProperties.Name="Files on this disc" Background="Transparent"
+                         MaxHeight="110" ItemsSource="{Binding Files}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DiscFileRow">
+                            <TextBlock Classes="cell" Text="{Binding Name}" Margin="10,0" Background="Transparent"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+            <ListBox Name="TrackList" Classes="rows" AutomationProperties.Name="Tracks on the disc" Background="Transparent"
+                     ItemsSource="{Binding Rows}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DiscRow">
+                        <Grid ColumnDefinitions="36,2*,1.5*,56" ColumnSpacing="10" Margin="10,0" Background="Transparent">
+                            <TextBlock Classes="cell" Text="{Binding Number}"/>
+                            <TextBlock Grid.Column="1" Classes="cell" Text="{Binding Title}"/>
+                            <TextBlock Grid.Column="2" Classes="cell" FontSize="12" Text="{Binding Artist}"/>
+                            <TextBlock Grid.Column="3" Classes="cell" FontSize="12" Text="{Binding Time}" TextAlignment="Right"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+    </DockPanel>
+</UserControl>
