@@ -8,6 +8,7 @@ folder=$(cd "$1" && pwd)
 ffmpeg -hide_banner -loglevel error -y -f lavfi -i sine=frequency=440:duration=60 -q:a 7 "$folder/test-tone.mp3"
 
 # Runs inside the container: the app must still be there, with LibVLC and FFmpeg from /opt.
+cp "$(dirname "$0")/../tests/media/check.mp4" "$folder/check.mp4"
 cat > "$folder/inside.sh" <<'INSIDE'
 set -eu
 command -v vlc && { echo "VLC is already here, so this proves nothing"; exit 1; }
@@ -15,6 +16,7 @@ export HOME=/tmp/home RMP_DATA_DIR=/tmp/data
 mkdir -p $HOME
 Xvfb :99 > /dev/null 2>&1 &
 sleep 3
+rt-media-player --check-engine /packages/check.mp4 || exit 1
 DISPLAY=:99 rt-media-player /packages/test-tone.mp3 > /tmp/said.txt 2>&1 &
 app=$!
 sleep 25
@@ -38,4 +40,4 @@ echo "== Fedora"
   set -e
   dnf install -y -q xorg-x11-server-Xvfb /packages/*.rpm > /dev/null
   bash /packages/inside.sh'
-rm -f "$folder/inside.sh" "$folder/test-tone.mp3"
+rm -f "$folder/inside.sh" "$folder/test-tone.mp3" "$folder/check.mp4"

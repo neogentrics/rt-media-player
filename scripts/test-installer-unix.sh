@@ -2,7 +2,8 @@
 # Proves the Mac or Linux installer: install an old build, open it, update it in place from a
 # newer one, and open it again. It installs for real, so it is meant for a CI machine.
 #   scripts/test-installer-unix.sh <output folder>
-# Linux needs a display (run it under xvfb-run). Both need VLC and vpk.
+# Linux needs a display (run it under xvfb-run) and ENGINE_DIR (see pack-unix.sh); both need vpk.
+# VLC must not be installed: the point is that the app brings its own engine.
 # What is left in <output folder> is the newer build, as a person would download it.
 set -euo pipefail
 
@@ -18,14 +19,21 @@ bash scripts/pack-unix.sh "$new" "$out"
 
 fail() { echo "::error::$1"; [ -f "$work/said.txt" ] && cat "$work/said.txt"; exit 1; }
 
-# Still there after twenty seconds, and not showing the window that asks for VLC.
+case "$(uname -s)" in
+  Linux) ! ldconfig -p | grep -q 'libvlc\.so' || fail "VLC is installed here, so this would prove nothing" ;;
+  Darwin) [ ! -d /Applications/VLC.app ] || fail "VLC is installed here, so this would prove nothing" ;;
+esac
+
+# Plays a file with its own engine, then is still there after twenty seconds with a window open.
 opens() {
+  "$app" --check-engine "$PWD/tests/media/check.mp4" > "$work/said.txt" 2>&1 || fail "Its engine did not play the test video"
+  cat "$work/said.txt"
   "$app" > "$work/said.txt" 2>&1 & local pid=$!
   sleep 20
   kill -0 "$pid" 2>/dev/null || fail "It closed by itself"
   kill "$pid"; wait "$pid" 2>/dev/null || true
-  if grep -q "VLC not found" "$work/said.txt"; then fail "It did not find VLC"; fi
-  echo "It opened, found VLC and stayed open."
+  if grep -q "VLC not found" "$work/said.txt"; then fail "It did not find its engine"; fi
+  echo "It played with its own engine, opened and stayed open."
 }
 
 case "$(uname -s)" in
@@ -69,21 +77,4 @@ echo "Updated in place from $old to $new."
 opens
 if [ "$(uname -s)" = Darwin ]; then codesign --verify "$bundle" || fail "The updated app is not signed"; fi
 
-# And with no VLC it stays open to say so. VLC is moved aside for this, so only on a CI machine.
-if [ -n "${CI:-}" ]; then
-  case "$(uname -s)" in
-  Linux) vlc=$(readlink -f "/usr/lib/$(uname -m)-linux-gnu/libvlc.so.5"); move=(sudo mv) ;;
-  Darwin) vlc=/Applications/VLC.app; move=(sudo mv) ;;
-  esac
-  "${move[@]}" "$vlc" "$vlc.away"
-  trap '"${move[@]}" "$vlc.away" "$vlc"' EXIT
-  "$app" > "$work/said.txt" 2>&1 & pid=$!
-  sleep 20
-  kill -0 "$pid" 2>/dev/null || fail "Without VLC it closed by itself"
-  kill "$pid"; wait "$pid" 2>/dev/null || true
-  grep -q "VLC not found" "$work/said.txt" || fail "Without VLC it did not say so"
-  echo "Without VLC it stayed open and said so."
-  "${move[@]}" "$vlc.away" "$vlc"
-  trap - EXIT
-fi
 rm -rf "$work"

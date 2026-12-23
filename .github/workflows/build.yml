@@ -107,14 +107,29 @@ jobs:
         dotnet tool install --global vpk --version 1.2.161
         echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
-    # Only what a person has: VLC itself, without the developer package.
-    - name: VLC (Linux)
+    # Each download carries its own engine, so VLC is deliberately not installed on these.
+    # Linux builds its engine from source (an older system, so it runs on more computers), which
+    # takes a while, so it is kept until the script changes. A Mac takes it from VideoLAN's build.
+    - name: Engine cache (Linux)
       if: runner.os == 'Linux'
-      run: sudo apt-get update && sudo apt-get install -y libvlc5 vlc-plugin-base xvfb
+      id: engine
+      uses: actions/cache@v5
+      with:
+        path: engine-out
+        key: engine-linux-${{ hashFiles('scripts/build-engine-linux.sh') }}
 
-    - name: VLC (Mac)
-      if: runner.os == 'macOS'
-      run: brew install --cask vlc
+    - name: Build the engine (Linux)
+      if: runner.os == 'Linux' && steps.engine.outputs.cache-hit != 'true'
+      run: |
+        mkdir -p engine-out
+        docker run --rm -v "$PWD/scripts:/scripts:ro" -v "$PWD/engine-out:/out" ubuntu:22.04 bash /scripts/build-engine-linux.sh /out
+        sudo chown -R "$USER" engine-out
+
+    - name: Tools (Linux)
+      if: runner.os == 'Linux'
+      run: |
+        sudo apt-get update && sudo apt-get install -y xvfb rpm ffmpeg
+        echo "ENGINE_DIR=$PWD/engine-out" >> "$GITHUB_ENV"
 
     - name: Prove the installer and updates
       shell: bash
@@ -122,6 +137,10 @@ jobs:
         run=()
         if [ "$RUNNER_OS" = "Linux" ]; then run=(xvfb-run -a); fi
         ${run[@]+"${run[@]}"} bash scripts/test-installer-unix.sh download
+
+    - name: Prove the .deb and .rpm on clean Ubuntu and Fedora
+      if: runner.os == 'Linux'
+      run: bash scripts/test-packages.sh download
 
     - uses: actions/upload-artifact@v7
       with:
