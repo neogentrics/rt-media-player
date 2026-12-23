@@ -22,7 +22,7 @@ RT Media Player is a **Recon**-branded extra app from the Recon Towers Dev Depar
 of the writing and publishing apps (RT Markdown Reader, RT Story Tracker, RT Author Desk, RT Press and RT Audio Studio), but
 it is a good place to *listen* to what they make, such as an audiobook from RT Audio Studio.
 
-> **Status: version 1.2.0 (1.0.0 was the first official release). Windows is complete; the Mac builds (Apple silicon and Intel) and the Linux build are plain downloads that nobody has tried yet.**
+> **Status: version 1.3.0 (1.0.0 was the first official release). Windows is complete. Mac (Apple silicon and Intel) and Linux have installers that update themselves, which nobody has tried on a real machine yet; both need VLC installed.**
 > Get it from the [releases page](https://github.com/neogentrics/rt-media-player/releases). It plays sound and video with a
 > queue, subtitles, covers and names, the shared themes, and a Windows installer that updates itself. The rest of the
 > [plan](ROADMAP.md) is still to come, and nothing here is a promise of a date.
@@ -64,7 +64,7 @@ On Windows, Mac and Linux, with the shared Recon Towers themes and looks.
 
 ### What's next
 
-Next is **1.1**: real installers and self-updating on Mac and Linux, then the library. Everything is in the [roadmap](ROADMAP.md).
+Next is **1.1**: the library, and VLC inside the Mac app. Everything is in the [roadmap](ROADMAP.md).
 
 | | |
 |---|---|
