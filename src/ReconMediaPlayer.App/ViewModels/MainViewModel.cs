@@ -19,6 +19,13 @@ public sealed partial class ThemeChoice(string id, string label) : ObservableObj
     [ObservableProperty] private string _label = label;
 }
 
+public enum SaveResult
+{
+    Saved,
+    NeedsName,
+    Failed
+}
+
 public partial class MainViewModel : ObservableObject
 {
     private const string NothingKey = "Open a file or a folder, or drop one here";
@@ -38,6 +45,28 @@ public partial class MainViewModel : ObservableObject
 
     public PlayQueue Queue { get; } = new();
 
+    /// <summary>The playlist file the queue belongs to, and what in the queue isn't saved yet.</summary>
+    public PlaylistFile Playlist { get; } = new();
+
+    /// <summary>The tutorial's practice sound: it is never saved and never counts as a change.</summary>
+    public string? PracticePath { get; set; }
+
+    private IEnumerable<QueueItem> Kept => Queue.Items.Where(i => i.Path != PracticePath);
+
+    public bool HasUnsavedPlaylist => Playlist.IsUnsaved(Kept);
+
+    /// <summary>
+    /// Asks the window to save the playlist, or have it saved, before the queue is replaced.
+    /// False means the person kept it open.
+    /// </summary>
+    public Func<Task<bool>>? SavePlaylistFirst { get; set; }
+
+    private async void Replacing(Action replace)
+    {
+        if (HasUnsavedPlaylist && SavePlaylistFirst is not null && !await SavePlaylistFirst()) return;
+        replace();
+    }
+
     public MainViewModel(PlayerEngine engine)
     {
         Engine = engine;
@@ -55,6 +84,21 @@ public partial class MainViewModel : ObservableObject
 
     // A bar of no length draws its handle at the far end, so an empty one has a length of one.
     public double BarLength => DurationSeconds > 0 ? DurationSeconds : 1;
+
+    /// <summary>
+    /// Where the volume slider stands: at nothing while muted. The level itself is kept, so
+    /// unmuting goes back to it, and moving the slider up unmutes.
+    /// </summary>
+    public double ShownVolume
+    {
+        get => Muted ? 0 : Volume;
+        set
+        {
+            if (Muted && value <= 0) return;
+            Volume = value;
+            Muted = false;
+        }
+    }
 
     public IReadOnlyList<ThemeChoice> ThemeChoices { get; }
 
@@ -89,8 +133,12 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _timeText = "0:00 / 0:00";
     [ObservableProperty] private string _positionText = "0:00";
     [ObservableProperty] private string _durationText = "0:00";
-    [ObservableProperty] private double _volume;
-    [ObservableProperty] private bool _muted;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShownVolume))]
+    private double _volume;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShownVolume))]
+    private bool _muted;
     [ObservableProperty] private double _speed = 1.0;
     [ObservableProperty] private bool _isPlaying;
     [ObservableProperty] private bool _hasPicture;
@@ -125,13 +173,17 @@ public partial class MainViewModel : ObservableObject
             Message = WhyNothing(source);
             return;
         }
-        Queue.Replace(source.Items, source.Style);
-        _failures = 0;
-        _droppedSubtitles = subtitles;
-        _asking.Clear();
-        Ask(source.Items);
-        if (Question.Length == 0) PlayItem(Queue.Next());
-        else Wait();
+        Replacing(() =>
+        {
+            Queue.Replace(source.Items, source.Style);
+            Playlist.Hold(source.Items, source.Playlist);
+            _failures = 0;
+            _droppedSubtitles = subtitles;
+            _asking.Clear();
+            Ask(source.Items);
+            if (Question.Length == 0) PlayItem(Queue.Next());
+            else Wait();
+        });
     }
 
     /// <summary>The box for pasting a web address, and what the person typed in it.</summary>
@@ -163,12 +215,16 @@ public partial class MainViewModel : ObservableObject
             return;
         }
         ShowAddress = false;
-        Queue.Replace([new QueueItem(address, WebAddress.TitleOf(address))], null);
-        _failures = 0;
-        _droppedSubtitles = [];
-        _asking.Clear();
-        Ask([]);
-        PlayItem(Queue.Next());
+        Replacing(() =>
+        {
+            Queue.Replace([new QueueItem(address, WebAddress.TitleOf(address))], null);
+            Playlist.Hold(Queue.Items);
+            _failures = 0;
+            _droppedSubtitles = [];
+            _asking.Clear();
+            Ask([]);
+            PlayItem(Queue.Next());
+        });
     }
 
     /// <summary>Puts them at the end of the queue. An empty queue starts playing.</summary>
@@ -192,6 +248,8 @@ public partial class MainViewModel : ObservableObject
         Ask(source.Items);
         if (!wasEmpty) return;
         Queue.Style = source.Style;
+        // A playlist file added to an empty queue is that playlist, opened.
+        if (source.Playlist is not null) Playlist.Hold(source.Items, source.Playlist);
         _droppedSubtitles = subtitles;
         if (Question.Length == 0) PlayItem(Queue.Next());
         else Wait();
@@ -303,6 +361,9 @@ public partial class MainViewModel : ObservableObject
         var position = resuming ? TimeSpan.FromSeconds(PositionSeconds) : active ? Engine.Position : TimeSpan.Zero;
         var duration = resuming || !active ? TimeSpan.FromSeconds(DurationSeconds) : Engine.Duration;
         settings.Queue = SavedQueue.From(Queue, position, duration);
+        settings.PlaylistPath = Playlist.Path;
+        settings.PlaylistStamp = Playlist.Stamp;
+        settings.PlaylistHeld = Playlist.Held.ToList();
     }
 
     /// <summary>
@@ -331,6 +392,9 @@ public partial class MainViewModel : ObservableObject
 
         if (!queue || settings.Queue is not { Items: not null } saved) return;
         saved.RestoreTo(Queue);
+        // Settings from before 1.4.1 didn't say: what comes back is taken as needing no saving.
+        if (settings.PlaylistHeld is null) Playlist.Hold(Queue.Items);
+        else Playlist.Restore(settings.PlaylistPath, settings.PlaylistStamp, settings.PlaylistHeld);
         if (Queue.Current is not { } current) return;
 
         Show(current);
@@ -358,6 +422,8 @@ public partial class MainViewModel : ObservableObject
     {
         var wasActive = Engine.State is PlayerState.Playing or PlayerState.Opening or PlayerState.Paused;
         var currentGoes = Queue.Remove(items);
+        // Emptied by the person: nothing of the old playlist file stays with it.
+        if (Queue.Items.Count == 0) Playlist.Hold([]);
         _asking.RemoveAll(items.Contains);
         Ask([]);
         if (!currentGoes) return;
@@ -374,17 +440,45 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void ClearQueue() => Remove([.. Queue.Items]);
 
-    public void Save(string path)
+    /// <summary>Writes the queue to a playlist file. False, with the reason shown, if it couldn't.</summary>
+    public bool Save(string path)
     {
+        // Only ever a playlist: a sound or a video of the person's must never be written over.
+        if (!M3u.IsPlaylist(path))
+        {
+            Message = Words.T("Save the playlist under a name ending in .m3u8 or .m3u.");
+            return false;
+        }
         try
         {
-            M3u.Write(path, Queue.Items, Queue.Style);
+            var kept = Kept.ToList();
+            M3u.Write(path, kept, Queue.Style);
+            Playlist.Hold(kept, path);
             Message = "";
+            return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             Message = Words.F("Couldn't save the playlist: {0}", e.Message);
+            return false;
         }
+    }
+
+    /// <summary>
+    /// Saves the playlist where it came from, without asking. <see cref="SaveResult.NeedsName"/>
+    /// when it has never been a file; <see cref="SaveResult.Failed"/>, with the reason in
+    /// <see cref="Message"/>, when writing it would not be safe or didn't work.
+    /// </summary>
+    public SaveResult SaveByItself()
+    {
+        if (!HasUnsavedPlaylist) return SaveResult.Saved;
+        if (Playlist.Path is not { } path) return SaveResult.NeedsName;
+        if (Playlist.ChangedOutside)
+        {
+            Message = Words.F("{0} was changed or removed outside this app, so it wasn't written over.", Path.GetFileName(path));
+            return SaveResult.Failed;
+        }
+        return Save(path) ? SaveResult.Saved : SaveResult.Failed;
     }
 
     [RelayCommand]

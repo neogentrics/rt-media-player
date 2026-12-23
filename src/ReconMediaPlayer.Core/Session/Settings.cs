@@ -37,6 +37,11 @@ public sealed class Settings
     public double CompactWidth { get; set; }
     public double CompactHeight { get; set; }
     public SavedQueue? Queue { get; set; }
+    // The playlist file the queue belongs to, and the entries that needed no saving (see
+    // Queue/PlaylistFile.cs). Null in settings written before 1.4.1.
+    public string? PlaylistPath { get; set; }
+    public string? PlaylistStamp { get; set; }
+    public List<string>? PlaylistHeld { get; set; }
 }
 
 public sealed record SavedItem(

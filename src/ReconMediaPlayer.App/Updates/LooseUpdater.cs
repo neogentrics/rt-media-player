@@ -101,4 +101,6 @@ public sealed class LooseUpdater(string version, Func<Task<string>>? releases = 
     }
 
     public void InstallAfterExit() { }
+
+    public bool ClosesApp => false;
 }

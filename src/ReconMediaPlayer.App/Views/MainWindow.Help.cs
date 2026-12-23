@@ -137,6 +137,7 @@ public partial class MainWindow
     {
         _practice = PracticeSound.Write(Path.GetTempPath());
         var path = _practice;
+        Model.PracticePath = path;
         Model.Add([path]);
         if (Model.Queue.Items.FirstOrDefault(i => i.Path == path) is { } item) Model.PlayChosen(item);
     }

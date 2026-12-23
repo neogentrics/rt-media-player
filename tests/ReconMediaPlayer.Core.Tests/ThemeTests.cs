@@ -100,6 +100,7 @@ public class ThemeTests
                 Check(name + " button", skin.ButtonText,
                     behind.SelectMany(b => new[] { .3, .5, .7 }.Select(at => skin.Button.At(at).Over(b))).ToList());
                 Check(name + " chosen row", skin.BarText, behind.Select(b => skin.BarSelection.Over(b)).ToList());
+                Check(name + " hovered row", skin.BarText, behind.Select(b => skin.BarRowHover.Over(b)).ToList());
             }
 
             void Check(string part, Rgba text, IReadOnlyList<Rgba> backgrounds)

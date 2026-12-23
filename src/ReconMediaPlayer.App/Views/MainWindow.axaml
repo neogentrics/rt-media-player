@@ -128,7 +128,7 @@
             </Border>
         </Border>
 
-        <!-- The Library layout's places to go. Library sections arrive with the library, in 1.1. -->
+        <!-- The Library layout's places to go. Library sections arrive with the library, in 1.5. -->
         <Border Name="SideBar" Grid.Row="1" Grid.RowSpan="2" Width="190" ZIndex="1" IsVisible="False">
             <Border Name="SideSheen" Padding="8,10">
                 <StackPanel Spacing="2">
@@ -342,7 +342,7 @@
                                 </Panel>
                             </ToggleButton>
                             <Slider Name="VolumeSlider" Width="76" Margin="4,0" Minimum="0" Maximum="100"
-                                    AutomationProperties.Name="Volume" ToolTip.Tip="Volume" Value="{Binding Volume}"
+                                    AutomationProperties.Name="Volume" ToolTip.Tip="Volume" Value="{Binding ShownVolume}"
                                     VerticalAlignment="Center"/>
                             <Button Name="FullScreenButton" Theme="{StaticResource Round}" Width="34" Height="34"
                                     AutomationProperties.Name="Full screen" ToolTip.Tip="Full screen (F)">

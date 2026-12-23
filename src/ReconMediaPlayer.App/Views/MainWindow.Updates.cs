@@ -26,8 +26,10 @@ public partial class MainWindow
         };
     }
 
-    public void RestartToUpdate()
+    public async void RestartToUpdate()
     {
+        // Restarting closes the app, so it waits for the playlist like closing does.
+        if (Model.Updater?.ClosesApp == true && !await SavePlaylist()) return;
         // The restart doesn't close the window the usual way, so the place is noted here.
         if (_store is not null) Keep();
         Model.Updater?.RestartAndInstall();

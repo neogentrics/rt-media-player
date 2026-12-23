@@ -23,6 +23,7 @@ public partial class MainWindow
     // Library: "Playlist" was picked in the side bar.
     private bool _listOnly;
     private bool _sizedCompact;
+    private bool _maximizedBeforeCompact;
     private bool _coverFollowsStage = true;
     // A short window gets a shorter top to the Library, so the table keeps its rows.
     private bool _short;
@@ -61,7 +62,9 @@ public partial class MainWindow
                 ChangeSize();
                 break;
             case nameof(MainViewModel.ShowQueue):
-                _listOnly = false;
+                // In the Library, asking for the playlist (Q) goes to its page, so the side bar
+                // shows where one is.
+                _listOnly = _skin is not null && CurrentLayout == PlayerLayout.Library && Model.ShowQueue;
                 break;
             // A picture, a question or a message is on the screen, so the screen has to be seen.
             case nameof(MainViewModel.HasPicture):
@@ -258,7 +261,9 @@ public partial class MainWindow
         if (compact == _sizedCompact) return;
         if (WindowState == WindowState.Normal) KeepSize();
         // A small player filling the screen would be no small player.
-        if (compact && WindowState == WindowState.Maximized) WindowState = WindowState.Normal;
+        if (compact) _maximizedBeforeCompact = WindowState == WindowState.Maximized;
+        if (compact && _maximizedBeforeCompact) WindowState = WindowState.Normal;
         RestoreSize();
+        if (!compact && _maximizedBeforeCompact) WindowState = WindowState.Maximized;
     }
 }

@@ -103,6 +103,10 @@ public partial class MainWindow
             Dress(panel.Resources, skin.BarText, skin.BarAccent, skin.BarOnAccent, skin.BarSelection, skin.ButtonBorder,
                 solid, Brush(skin.Button), Brush(skin.ButtonHover), skin.ButtonText);
             TextElement.SetForeground(panel, Brush(skin.BarText));
+            // A row under the pointer keeps the bar's words, so it mustn't take the button's
+            // hover colour, which is made for the button's own words.
+            panel.Resources["SystemControlHighlightListLowBrush"] = panel.Resources["SystemControlHighlightListMediumBrush"] =
+                panel.Resources["ComboBoxItemBackgroundPointerOver"] = Brush(skin.BarRowHover);
             panel.Resources["SliderTrackFill"] = panel.Resources["SliderTrackFillPointerOver"] =
                 panel.Resources["SliderTrackFillPressed"] = Brush(depth.Groove);
             var filled = Brush(Down(depth.OrbLight, depth.OrbMiddle));
