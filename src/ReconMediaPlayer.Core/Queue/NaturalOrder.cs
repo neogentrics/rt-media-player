@@ -16,7 +16,8 @@ public sealed class NaturalOrder : IComparer<string>
             int order;
             if (aNumber && bNumber)
             {
-                var (s, t) = (a.TrimStart('0'), b.TrimStart('0'));
+                var s = a.TrimStart('0');
+                var t = b.TrimStart('0');
                 order = s.Length != t.Length ? s.Length.CompareTo(t.Length) : string.CompareOrdinal(s.ToString(), t.ToString());
             }
             else order = a.CompareTo(b, StringComparison.CurrentCultureIgnoreCase);
