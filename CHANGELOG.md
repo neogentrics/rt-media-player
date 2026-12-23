@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.7.0]
+
+### Added
+- **Chapters:** the chapters inside `.m4b` and other files are listed and jumped between. Next and Previous go by chapter.
+- **Folders of numbered files** can be listened to as one book, which carries on where you left it.
+- **Long files remember their place**, even after the app is closed.
+- **Bookmarks** with a note of your own.
+- **Sleep timer:** 15, 30 or 60 minutes, or the end of the chapter, fading out.
+- **Back 15 and ahead 30 seconds** (J and L), and speeds up to 3 times.
+- **Cue sheets** (`.cue`) open as one album with its tracks.
+
+### Changed
+- Files in an opened folder are ordered as people count: 2 before 10.
+
 ## [1.6.0]
 
 ### Added

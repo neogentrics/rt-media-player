@@ -19,6 +19,7 @@ public partial class MainViewModel
         if (value) return;
         Library.Recent = [];
         Library.ForgetPlays();
+        Books.ForgetPlaces();
     }
 
     // A file on another computer isn't listed: choosing it from Home would reach out to that computer.
@@ -50,7 +51,7 @@ public partial class MainViewModel
                 Queue.Select(items[Random.Shared.Next(items.Count)]);
             }
             else Queue.Select(items[Math.Clamp(start, 0, items.Count - 1)]);
-            PlayItem(Queue.Current);
+            PlayItem(Queue.Current, resume: !shuffle);
         });
     }
 

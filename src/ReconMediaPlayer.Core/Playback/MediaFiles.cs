@@ -33,7 +33,7 @@ public static class MediaFiles
             {
                 files.AddRange(Directory.EnumerateFiles(path, "*", options)
                     .Where(IsMedia)
-                    .Order(StringComparer.CurrentCultureIgnoreCase));
+                    .Order(Queue.NaturalOrder.Instance));
             }
             else if (File.Exists(path))
             {

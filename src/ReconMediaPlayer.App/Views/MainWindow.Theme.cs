@@ -386,6 +386,9 @@ public partial class MainWindow
                 "ToggleButtonForegroundPointerOver", "ToggleButtonForegroundPressed", "ComboBoxForeground",
                 "ComboBoxForegroundFocused", "ComboBoxForegroundFocusedPressed", "ComboBoxDropDownGlyphForeground",
                 "ComboBoxPlaceHolderForeground");
+        // Where buttons are a strong colour, typed text needs the plain background to be read on.
+        if (buttonText is not null)
+            Set(popup, "TextControlBackground", "TextControlBackgroundPointerOver", "TextControlBackgroundFocused");
         Set(words, "MenuFlyoutItemForeground", "MenuFlyoutItemForegroundPointerOver", "MenuFlyoutItemForegroundPressed",
             "MenuFlyoutSubItemChevron", "MenuFlyoutItemKeyboardAcceleratorTextForeground");
         Set(chosen, "MenuFlyoutItemBackgroundPointerOver", "MenuFlyoutItemBackgroundPressed");

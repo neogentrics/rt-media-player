@@ -49,12 +49,12 @@ The album and the film are invented, and made by [a script](scripts/make-screens
 
 ### What it will do
 
-These are the plans, in the order they are planned. Much of the first is in the alpha; the others are not built.
+These are the plans, in the order they are planned. The first three are built; the others are not.
 
 - **Play it.** Music and video, a queue, subtitles, the covers and names from your files. Hardware video decoding (not in the
   alpha), and a published list of the formats that were tried.
 - **Your library and playlists.** The folders you choose, searchable, with M3U, PLS, XSPF and WPL playlists.
-- **Audiobooks.** Pick up where you stopped, jump by chapter, bookmarks, a sleep timer.
+- **Audiobooks.** Pick up where you stopped, jump by chapter, bookmarks, a sleep timer. Cue sheets open as one album.
 - **Audio CDs and, later, DVDs and Blu-ray you made yourself.** Shop-bought copy-protected discs are not planned.
 - **Skins.** Custom windows in any shape, as `.reconskin` files that are pictures and a layout, never code.
 - **Sound and sights.** A ten-band equaliser, gapless playback, even volume and visualisers.
@@ -64,7 +64,7 @@ On Windows, Mac and Linux, with the shared Recon Towers themes and looks.
 
 ### What's next
 
-Next is the library. Everything is in the [roadmap](ROADMAP.md).
+Next are audio CDs. Everything is in the [roadmap](ROADMAP.md).
 
 | | |
 |---|---|

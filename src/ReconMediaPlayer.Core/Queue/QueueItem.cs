@@ -28,6 +28,9 @@ public sealed class QueueItem : INotifyPropertyChanged
 
     public string Title { get; }
 
+    /// <summary>The cue sheet that names this file's tracks, when it was opened through one.</summary>
+    public string? Cue { get; init; }
+
     public QueueProblem Problem { get; internal set; }
 
     /// <summary>The computer to ask about before this entry may be opened, if there is one.</summary>
@@ -93,6 +96,8 @@ public sealed class QueueItem : INotifyPropertyChanged
 /// <summary>A file's own title, artist, album and length. Any part may be missing.</summary>
 public sealed record TrackDetails(string? Title, string? Artist, string? Album, TimeSpan Length)
 {
+    public string? Genre { get; init; }
+
     public static TrackDetails None { get; } = new(null, null, null, TimeSpan.Zero);
 
     /// <summary>"3:32", or nothing while the length isn't known.</summary>

@@ -140,7 +140,7 @@ public static class M3u
         }
     }
 
-    private static (string Text, Encoding Encoding) Decode(byte[] bytes)
+    internal static (string Text, Encoding Encoding) Decode(byte[] bytes)
     {
         if (bytes.AsSpan().StartsWith(Utf8WithMark.Preamble))
             return (Encoding.UTF8.GetString(bytes.AsSpan(3)), Utf8WithMark);
@@ -173,7 +173,7 @@ public static class M3u
         };
     }
 
-    private static (string Path, QueueProblem Problem, string? Computer) Resolve(string value, string folder)
+    internal static (string Path, QueueProblem Problem, string? Computer) Resolve(string value, string folder)
     {
         var entry = value;
         if (value.Contains("://"))

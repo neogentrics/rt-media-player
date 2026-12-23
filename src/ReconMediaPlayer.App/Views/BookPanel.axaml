@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ReconMediaPlayer.App.ViewModels"
+             x:Class="ReconMediaPlayer.App.Views.BookPanel"
+             x:DataType="vm:MainViewModel">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="10" Margin="0,8,0,12">
+            <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="14,0">
+                <Button Content="−15 s" AutomationProperties.Name="Back 15 seconds" ToolTip.Tip="Back 15 seconds"
+                        Command="{Binding SkipBackCommand}"/>
+                <Button Content="+30 s" AutomationProperties.Name="Skip ahead 30 seconds" ToolTip.Tip="Skip ahead 30 seconds"
+                        Command="{Binding SkipAheadCommand}"/>
+                <Button Name="AddBookmarkButton" Content="Add bookmark" AutomationProperties.Name="Add bookmark"
+                        ToolTip.Tip="Add bookmark" Command="{Binding MarkCommand}"/>
+            </WrapPanel>
+
+            <WrapPanel ItemSpacing="8" LineSpacing="6" Margin="14,0">
+                <TextBlock Text="Sleep timer" VerticalAlignment="Center"/>
+                <ComboBox Name="SleepPicker" AutomationProperties.Name="Sleep timer" MinWidth="150"
+                          ItemsSource="{Binding SleepChoices}" SelectedIndex="{Binding SleepIndex}"/>
+                <TextBlock Name="SleepTextBlock" Text="{Binding SleepText}" FontSize="12" VerticalAlignment="Center"
+                           AutomationProperties.LiveSetting="Off"/>
+            </WrapPanel>
+
+            <WrapPanel ItemSpacing="8" LineSpacing="6" Margin="14,0"
+                       IsVisible="{Binding BookNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Name="BookNoteText" Text="{Binding BookNote}" VerticalAlignment="Center"
+                           AutomationProperties.LiveSetting="Polite"/>
+                <Button Name="StartOverButton" Content="Start from the beginning" AutomationProperties.Name="Start from the beginning"
+                        Command="{Binding StartOverCommand}"/>
+            </WrapPanel>
+
+            <ListBox Name="ChapterList" Classes="playlist" AutomationProperties.Name="Chapters" Background="Transparent"
+                     IsVisible="{Binding HasChapterRows}" ItemsSource="{Binding ChapterRows}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ChapterRow">
+                        <Border Classes="row" Classes.current="{Binding IsCurrent}" Padding="14,0"
+                                AutomationProperties.Name="{Binding Says}">
+                            <Grid ColumnDefinitions="32,*,Auto">
+                                <TextBlock Classes="soft" Text="{Binding Number}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Classes="title" Text="{Binding Title}" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="2" Classes="soft" Text="{Binding Time}" VerticalAlignment="Center"
+                                           Margin="10,0,0,0"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <TextBlock Text="Bookmarks" FontWeight="SemiBold" Margin="14,4,14,0" IsVisible="{Binding HasBookmarks}"/>
+            <ItemsControl Name="BookmarkList" Margin="14,0" ItemsSource="{Binding BookmarkRows}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:BookmarkRow">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" Margin="0,0,0,6">
+                            <Button Content="{Binding Time}" AutomationProperties.Name="Go to the bookmark" MinWidth="62"
+                                    Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).GoToBookmarkCommand}"
+                                    CommandParameter="{Binding}"/>
+                            <TextBox Grid.Column="1" Text="{Binding Name}" Watermark="Note" AutomationProperties.Name="Bookmark note"/>
+                            <Button Grid.Column="2" Content="×" AutomationProperties.Name="Delete bookmark" ToolTip.Tip="Delete bookmark"
+                                    Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).DeleteBookmarkCommand}"
+                                    CommandParameter="{Binding}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

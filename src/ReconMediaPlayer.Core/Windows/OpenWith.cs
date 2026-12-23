@@ -30,7 +30,7 @@ public static class OpenWith
     private static readonly string[] Sounds =
         [".mp3", ".m4a", ".m4b", ".aac", ".flac", ".ogg", ".oga", ".opus", ".wav", ".wma", ".aif", ".aiff", ".mka"];
 
-    private static readonly string[] Playlists = [".m3u", ".m3u8", ".pls", ".xspf", ".wpl"];
+    private static readonly string[] Playlists = [".m3u", ".m3u8", ".pls", ".xspf", ".wpl", ".cue"];
 
     public static IReadOnlyList<string> Types { get; } = [.. MediaFiles.Extensions, .. Playlists];
 

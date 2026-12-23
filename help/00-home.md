@@ -20,6 +20,7 @@ RT Media Player plays your music and videos. Pick a guide on the left, or search
 - Every key: guide 6
 - Updates: guide 7
 - When something doesn't play: guide 8
+- Audiobooks and long files: guide 10
 
 ## Common questions
 

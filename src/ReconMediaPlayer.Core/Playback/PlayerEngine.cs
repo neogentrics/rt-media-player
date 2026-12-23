@@ -22,8 +22,9 @@ public enum PlayerState
 public sealed class PlayerEngine : IDisposable
 {
     public const double MinSpeed = 0.5;
-    public const double MaxSpeed = 2.0;
+    public const double MaxSpeed = 3.0;
     private string _output = "";
+    private double _fade = 1;
 
     private readonly string[] _extraOptions;
     private LibVLC _vlc = null!;
@@ -161,7 +162,35 @@ public sealed class PlayerEngine : IDisposable
         set
         {
             _volume = Math.Clamp(value, 0, 100);
-            if (!_disposed) _player.Volume = _volume;
+            if (!_disposed) _player.Volume = Heard;
+        }
+    }
+
+    /// <summary>Turns the sound down, from 1 to 0, without moving the person's volume.</summary>
+    public double Fade
+    {
+        get => _fade;
+        set
+        {
+            var level = Math.Clamp(value, 0, 1);
+            if (level == _fade) return;
+            _fade = level;
+            if (!_disposed) _player.Volume = Heard;
+        }
+    }
+
+    private int Heard => (int)Math.Round(_volume * _fade);
+
+    /// <summary>The chapters the file has inside it, once it is playing.</summary>
+    public IReadOnlyList<Chapter> FileChapters
+    {
+        get
+        {
+            if (_disposed || State is not (PlayerState.Playing or PlayerState.Paused) || _player.ChapterCount < 2) return [];
+            return _player.FullChapterDescriptions()
+                .Select(c => new Chapter(c.Name ?? "", TimeSpan.FromMilliseconds(Math.Max(0, c.TimeOffset))))
+                .OrderBy(c => c.Start)
+                .ToList();
         }
     }
 
@@ -196,7 +225,7 @@ public sealed class PlayerEngine : IDisposable
         }
     }
 
-    /// <summary>0.5 to 2 times normal, with the pitch kept.</summary>
+    /// <summary>0.5 to 3 times normal, with the pitch kept.</summary>
     public double Speed
     {
         get => _speed;
@@ -395,7 +424,7 @@ public sealed class PlayerEngine : IDisposable
             lock (_shutdown)
             {
                 if (_disposed || start != _starts) return;
-                _player.Volume = _volume;
+                _player.Volume = Heard;
                 _player.Mute = _muted;
                 _player.SetRate((float)_speed);
 

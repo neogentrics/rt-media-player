@@ -222,7 +222,7 @@ public partial class MainWindow : Window
             [
                 new FilePickerFileType(Words.T("Sound, video and playlists"))
                 {
-                    Patterns = MediaFiles.Extensions.Concat(M3u.Extensions).Select(x => "*" + x).ToList()
+                    Patterns = MediaFiles.Extensions.Concat(M3u.Extensions).Append(CueSheet.Extension).Select(x => "*" + x).ToList()
                 },
                 FilePickerFileTypes.All
             ]

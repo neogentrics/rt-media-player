@@ -114,7 +114,7 @@ public sealed class PlayerEngineTests : IDisposable
         _engine.Speed = 9;
 
         Assert.Equal(100, _engine.Volume);
-        Assert.Equal(2, _engine.Speed);
+        Assert.Equal(3, _engine.Speed);
     }
 
     [Fact]
