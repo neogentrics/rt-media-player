@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Proves the Linux .deb and .rpm on systems that have never had VLC: install on a clean Ubuntu and
 # a clean Fedora container, start the app with a sound file, and check it loaded its own engine.
-#   scripts/test-packages.sh <folder with the packages>     (needs docker and ffmpeg)
+#   scripts/test-packages.sh <folder with the packages>     (needs docker or podman, and ffmpeg)
 set -euo pipefail
 
 folder=$(cd "$1" && pwd)
@@ -27,13 +27,14 @@ kill $app
 echo "Installed, opened and loaded its own engine."
 INSIDE
 
+docker=$(command -v docker || command -v podman)
 echo "== Ubuntu"
-docker run --rm -v "$folder:/packages:ro" ubuntu:24.04 bash -c '
+"$docker" run --rm -v "$folder:/packages:ro" docker.io/library/ubuntu:24.04 bash -c '
   set -e; export DEBIAN_FRONTEND=noninteractive
   apt-get update -qq && apt-get install -y -qq --no-install-recommends xvfb /packages/*.deb > /dev/null
   bash /packages/inside.sh'
 echo "== Fedora"
-docker run --rm -v "$folder:/packages:ro,z" fedora:latest bash -c '
+"$docker" run --rm -v "$folder:/packages:ro,z" registry.fedoraproject.org/fedora:latest bash -c '
   set -e
   dnf install -y -q xorg-x11-server-Xvfb /packages/*.rpm > /dev/null
   bash /packages/inside.sh'
