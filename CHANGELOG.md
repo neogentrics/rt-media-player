@@ -5,6 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-23
+
+### Added
+- **The player engine ships inside the Mac and Linux builds**, as it does on Windows, so VLC is never installed separately. Only LGPL and similarly licensed parts are included: Linux builds it from source (`scripts/build-engine-linux.sh`), Mac takes a listed set from a pinned VLC download (`scripts/build-engine-mac.sh`).
+- **Linux `.deb`, `.rpm` and `.tar.gz`** beside the AppImage. They say when a newer version is out.
+- **A check of the system.** The Windows installer refuses anything older than Windows 10 22H2; a fresh copy on Windows Server says it isn't supported; a Mac needs macOS 14. Someone already using it on an unsupported Windows keeps their version and is offered no updates.
+- `--check-engine <file>` plays a file without a window, for the release checks.
+
+### Changed
+- The window that asked for VLC now says the player's own engine could not start.
+- CI and the release prove each Mac and Linux download on a system without VLC by playing a test video; the `.deb` and `.rpm` on clean Ubuntu and Fedora.
+
 ## [1.3.0] - 2026-12-23
 
 ### Added

@@ -142,7 +142,7 @@ After 1.0, as its own tested release. **Not part of 1.0.** Until then both folde
 
 | Feature | Size | Details |
 |---|:-:|---|
-| Mac and Linux installers | L | Built in 1.3.0: a `.pkg` for each kind of Mac and an AppImage for Linux, installed, opened and updated by CI. **Still to do:** VLC inside the Mac app (only its LGPL parts), signing and notarising once there is an Apple account. Linux keeps using the distribution's VLC, whose build includes GPL code this app can't ship. Moved from 1.0. |
+| ✅ Mac and Linux installers | L | Built in 1.3.0: a `.pkg` for each kind of Mac and an AppImage for Linux, installed, opened and updated by CI. 1.4.0 put the engine inside (LGPL parts only) and added `.deb`, `.rpm` and `.tar.gz`. **Still to do:** signing and notarising once there is an Apple account. Moved from 1.0. |
 | ✅ Updates on Mac and Linux | M | Built in 1.3.0: the Windows updater on the other two systems. Where the app can't replace itself, the notice offers the download page. Moved from 1.0. |
 | 🙋 Library | L | Tell it which folders hold your media. It reads titles, artists, albums, years and covers into a list you can sort and search. A local database, nothing leaves the computer. Watching folders is on only for folders the person added. |
 | Playlists | M | Make, rename and delete playlists. Import and export M3U, M3U8, PLS, XSPF and WPL. `.cue` sheets open as one album. |

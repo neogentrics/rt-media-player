@@ -70,6 +70,20 @@ On a Mac the engine showed the picture but drew no subtitles on ordinary H.264 v
 - **DVD menus are not in the licence-safe package.** `libdvdnav` and `libdvdread` are GPL and VideoLAN removes them. Without them the engine can't open a DVD as a disc. The video files on an unprotected DVD (`.VOB`) can still be played one by one as ordinary files, which is untested. So v1.8's DVD part shrinks to that or is dropped, as the roadmap said it might.
 - **Blu-ray is in the package** (`access/liblibbluray_plugin.dll`, LGPL). It is left out of the alpha and can be added for v1.8.
 
-## Mac and Linux
+## Linux: built from source
 
-Not checked, and not shipped in the alpha (decision 8). On Linux the tests use the system's own VLC. Before 1.0 the Mac package needs the same check.
+Distributions build VLC and FFmpeg with GPL code, so theirs can't be shipped. `scripts/build-engine-linux.sh` builds FFmpeg 4.4.5 without `--enable-gpl` and VLC 3.0.21 without its GPL options, on Ubuntu 22.04 (so it runs on systems from 2022 on). Some of VLC's own plug-ins are GPL; any file that says so is deleted and named in the build's output. The build fails if FFmpeg doesn't say it is LGPL, if anything left says GPL, or if a plug-in a player needs is missing.
+
+The libraries it takes from Ubuntu (for example GnuTLS, FreeType, libass, FFmpeg's dav1d) are under LGPL, BSD, MIT, ISC, zlib and similar licences; each one's licence text is copied into `licenses/engine/`.
+
+Sources: [VLC 3.0.21](https://download.videolan.org/pub/videolan/vlc/3.0.21/vlc-3.0.21.tar.xz), [FFmpeg 4.4.5](https://ffmpeg.org/releases/ffmpeg-4.4.5.tar.xz), and Ubuntu's source packages for the rest. The script is the whole recipe.
+
+## Mac: a listed set from VideoLAN's build
+
+`scripts/build-engine-mac.sh` downloads VLC 3.0.24 from VideoLAN (checked against its SHA-256) and takes `libvlc`, `libvlccore` and the plug-ins named in `build/engine-mac-plugins.txt`. VLC's own build recipe never builds FFmpeg with `--enable-gpl`, and each GPL library (libpostproc, x264, x265, liba52, libmad, FAAD2 and the rest) sits in a plug-in of its own that the list doesn't name; plug-ins that say they are GPL are left out. The kept files were searched for traces of the GPL libraries. The one match, `x264 - core` in the decoder plug-in, is FFmpeg's H.264 reader recognising files that x264 made.
+
+**What this does not prove** is the same as for Windows: these binaries were not rebuilt from source. The libraries inside are the ones listed above for Windows, from the same VLC version. Source: [VLC 3.0.24](https://download.videolan.org/pub/videolan/vlc/3.0.24/vlc-3.0.24.tar.xz).
+
+## Replacing the engine
+
+On every system the engine is separate files beside the app (`libvlc` on Windows, `vlc` on Mac and Linux) that can be replaced, as the LGPL asks.
