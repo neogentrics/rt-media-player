@@ -20,9 +20,12 @@ $ErrorActionPreference = 'Stop'
 $notes = @()
 if ($ReleaseNotes) { $notes = '--releaseNotes', $ReleaseNotes }
 
+# Setup refuses a Windows older than this (10, version 22H2) with its own plain message.
+$script:runtime = 'win10.0.19045-x64'
+
 function Pack([string] $id, [string] $dir, [string] $exe, [string[]] $more) {
   vpk pack --packId $id --packVersion $Version --packDir $dir `
-    --mainExe $exe --packTitle 'RT Media Player' --packAuthors 'Recon Towers' `
+    --mainExe $exe --packTitle 'RT Media Player' --runtime $script:runtime --packAuthors 'Recon Towers' `
     --icon build/icon.ico --outputDir $Output @more @notes
   if ($LASTEXITCODE -ne 0) { throw "Packing $id $Version failed" }
 }

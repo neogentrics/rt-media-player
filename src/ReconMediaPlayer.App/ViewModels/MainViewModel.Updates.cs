@@ -14,7 +14,8 @@ public partial class MainViewModel
 
     public IUpdater? Updater { get; set; }
 
-    public string VersionText => Updater?.Version is { } version
+    public string VersionText => Updater?.Why is { } why ? why
+        : Updater?.Version is { } version
         ? Updater.Portable ? Words.F("Version {0}, portable copy", version)
           : Updater.ByHand ? Words.F("Version {0}. New versions are downloaded by hand.", version)
           : Words.F("Version {0}", version)
@@ -38,6 +39,11 @@ public partial class MainViewModel
     /// <param name="asked">The person chose "Check for updates", so say what came of it.</param>
     public async Task LookForUpdate(bool asked)
     {
+        if (Updater?.Why is { } why)
+        {
+            if (asked) Message = why;
+            return;
+        }
         if (Updater?.Version is null)
         {
             if (asked) Message = Words.T("This copy doesn't update itself.");

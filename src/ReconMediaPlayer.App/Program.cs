@@ -1,5 +1,6 @@
 using Avalonia;
 using ReconMediaPlayer.App.Updates;
+using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Suite;
 using ReconMediaPlayer.Core.Windows;
 using System;
@@ -29,9 +30,16 @@ internal class Program
         // Updates an installed copy now and closes, without a window.
         if (args is ["--update"])
         {
+            // Nothing newer is offered where it might not start.
+            if (OsSupport.ThisComputer() is not null) return;
             var updater = new Updater(TestFeed);
             if (updater.FetchAsync().GetAwaiter().GetResult() is not null) updater.InstallAfterExit();
             return;
+        }
+        // Proves the engine this copy carries can play a file, for the release checks.
+        if (args is ["--check-engine", var file])
+        {
+            Environment.Exit(EngineCheck.Run(file, Console.Error));
         }
         // Adds the app to Windows' "Open with" list, or takes it out, and does nothing else.
         if (args is ["--register-open-with" or "--unregister-open-with"])

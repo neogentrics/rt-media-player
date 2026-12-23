@@ -1,3 +1,4 @@
+using Avalonia.VisualTree;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using ReconMediaPlayer.App.Updates;
@@ -50,16 +51,35 @@ public sealed class LooseUpdateTests
         Directory.Delete(folder, recursive: true);
     }
 
-    [AvaloniaFact]
-    public void WithoutVlcTheWindowSaysWhatToInstall()
+    [Fact]
+    public void APackagedCopyIsKnownByItsMarker()
     {
-        var window = new NeedsVlcWindow("en");
+        var folder = Directory.CreateTempSubdirectory("rmp-mark-").FullName;
+        Assert.Null(LooseUpdater.Marked(folder));
+        File.WriteAllText(Path.Combine(folder, LooseUpdater.Marker), "1.4.0\n");
+        Assert.Equal("1.4.0", LooseUpdater.Marked(folder)!.Version);
+        Directory.Delete(folder, recursive: true);
+    }
+
+    [AvaloniaFact]
+    public void WithoutItsEngineTheWindowSaysWhatToDo()
+    {
+        var window = new CannotStartWindow("en", CannotStartWindow.NoEngine, CannotStartWindow.NoEngineAdvice);
         window.Show();
+        var text = string.Join("\n", window.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
+        Assert.Contains(CannotStartWindow.NoEngine, text);
+        Assert.Contains("releases", text);
+        Assert.True(CannotStartWindow.IsMissingEngine(new TypeInitializationException("x", new DllNotFoundException())));
+        Assert.False(CannotStartWindow.IsMissingEngine(new InvalidOperationException()));
         window.Close();
-        Assert.Contains("sudo apt install vlc", NeedsVlcWindow.How(mac: false));
-        Assert.Contains("videolan.org", NeedsVlcWindow.How(mac: true));
-        Assert.True(NeedsVlcWindow.IsMissingVlc(new TypeInitializationException("x", new DllNotFoundException())));
-        Assert.False(NeedsVlcWindow.IsMissingVlc(new InvalidOperationException()));
+    }
+
+    [Fact]
+    public async Task AnUnsupportedSystemKeepsItsVersionAndSaysWhy()
+    {
+        IUpdater updater = new NoUpdates("1.4.0", "why");
+        Assert.Equal("why", updater.Why);
+        Assert.Null(await updater.FetchAsync());
     }
 
     private sealed class PortableCopy : IUpdater

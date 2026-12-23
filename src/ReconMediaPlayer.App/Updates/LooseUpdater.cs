@@ -6,12 +6,32 @@ using Velopack;
 namespace ReconMediaPlayer.App.Updates;
 
 /// <summary>
-/// For a copy that can't replace itself, an AppImage in a folder this person can't write to:
-/// it looks at the project's releases and, when there is a newer one, offers the download page.
+/// For a copy that can't replace itself (the Linux .deb, .rpm and .tar.gz, and an AppImage in a
+/// folder this person can't write to): it looks at the project's releases and, when there is a
+/// newer one, offers the download page.
 /// </summary>
 public sealed class LooseUpdater(string version, Func<Task<string>>? releases = null) : IUpdater
 {
     public const string Page = "https://github.com/neogentrics/rt-media-player/releases";
+
+    /// <summary>Put beside the program by scripts/pack-linux-packages.sh, so a developer's build never asks.</summary>
+    public const string Marker = "release-copy.txt";
+
+    /// <summary>The version the marker names, or null for a copy without one.</summary>
+    public static LooseUpdater? Marked(string folder)
+    {
+        try
+        {
+            var marker = Path.Combine(folder, Marker);
+            return File.Exists(marker) && SemanticVersion.TryParse(File.ReadAllText(marker).Trim(), out var v)
+                ? new LooseUpdater(v.ToString())
+                : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>Null when the installed updater can do the job itself.</summary>
     /// <param name="installed">The installed version, or null for a copy that wasn't installed.</param>

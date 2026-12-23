@@ -4,9 +4,13 @@
 
 The player says which file it could not play and carries on with the next one. The file may be damaged, or in a form the player does not know.
 
-## Nothing happens on Mac or Linux
+## It says it couldn't start its player engine
 
-These copies use VLC, and open a window that says so when it is missing. Install VLC (on Ubuntu or Debian: sudo apt install vlc; on a Mac, VLC into Applications) and open the player again.
+The player carries its own engine; you don't need VLC or anything else. This message means a file is missing or damaged. Download the latest version from the releases page and install it again.
+
+## It says your Windows isn't supported
+
+It needs Windows 10 version 22H2 or later, 64-bit, and doesn't support Windows Server. A Mac needs macOS 14 or later.
 
 ## A lone .ac3 file doesn't play on Windows
 

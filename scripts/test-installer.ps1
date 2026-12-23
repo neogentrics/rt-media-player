@@ -15,6 +15,24 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
+# Only where this computer is one the app refuses (the CI runners are Windows Server): without the
+# override a fresh copy says why and goes no further.
+$kind = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').InstallationType
+if ($kind -like 'Server*') {
+  $allowed = $env:RMP_ALLOW_UNSUPPORTED_OS
+  $data = $env:RMP_DATA_DIR
+  $env:RMP_ALLOW_UNSUPPORTED_OS = ''
+  $env:RMP_DATA_DIR = Join-Path ([IO.Path]::GetTempPath()) "rmp-os-$([guid]::NewGuid().ToString('N'))"
+  $said = "$env:RMP_DATA_DIR.txt"
+  $app = Start-Process (Join-Path $Publish 'RTMediaPlayer.exe') -PassThru -RedirectStandardError $said
+  Start-Sleep -Seconds 20
+  if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force; $app.WaitForExit() }
+  $env:RMP_ALLOW_UNSUPPORTED_OS = $allowed
+  $env:RMP_DATA_DIR = $data
+  if (-not (Select-String -Path $said -Pattern 'Unsupported system:' -Quiet)) { throw 'An unsupported Windows was not refused' }
+  Write-Host 'On this Windows Server a fresh copy refuses and says why.'
+}
+
 function Describe([string] $id, [string] $exe) {
   $install = Join-Path $env:LOCALAPPDATA $id
   @{ Id = $id; Install = $install; Exe = Join-Path $install "current\$exe"; Process = [IO.Path]::GetFileNameWithoutExtension($exe) }

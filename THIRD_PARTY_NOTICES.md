@@ -17,6 +17,7 @@ Nothing has been released yet. This is what the Windows installer holds. The lic
 | [TagLibSharp](https://github.com/mono/taglib-sharp) | Titles, artists, albums and covers | LGPL 2.1 | `LGPL-2.1.txt` |
 | [Velopack](https://velopack.io/) | The installer and updates | MIT | `velopack.txt` |
 | The Rust parts inside Velopack's installer and updater, and Microsoft's WebView2 loader | The installer and updates | MIT, Apache 2.0, BSD, ISC, zlib, Unicode and CDLA licences | `velopack-rust-parts.txt` |
+| [LibVLC](https://www.videolan.org/vlc/libvlc.html) on Mac (3.0.24, a listed set from VideoLAN's build) and Linux (3.0.21, built without GPL parts), with [FFmpeg](https://ffmpeg.org/) and the libraries they need: [what is in each](docs/player-engine.md) | Playing sound and video on Mac and Linux | LGPL 2.1 or later, and the permissive licences of the libraries | `LGPL-2.1.txt`, `engine-libraries.txt`, and `licenses/engine/` in the download |
 | [SkiaSharp](https://github.com/mono/SkiaSharp) and the [Skia](https://skia.org/) engine inside it | Drawing | MIT (wrapper), BSD 3-Clause (Skia) | `skiasharp-harfbuzzsharp.txt` |
 | [HarfBuzzSharp](https://github.com/mono/SkiaSharp) and [HarfBuzz](https://harfbuzz.github.io/) | Laying out text | MIT | `skiasharp-harfbuzzsharp.txt` |
 | [ANGLE](https://chromium.googlesource.com/angle/angle) | Graphics on Windows | BSD 3-Clause | `angle.txt` |
@@ -40,6 +41,6 @@ Portions of this software are copyright The FreeType Project. This software is b
 
 ## LGPL parts
 
-An LGPL part is shipped as its own separate file that you can replace, never merged into the app's own program, and its licence text goes with every release. The engine is in the `libvlc` folder beside the app, the wrapper is `LibVLCSharp.dll` and the tag reader is `TagLibSharp.dll`.
+An LGPL part is shipped as its own separate file that you can replace, never merged into the app's own program, and its licence text goes with every release. The engine is in the `libvlc` folder beside the app on Windows and the `vlc` folder on Mac and Linux, the wrapper is `LibVLCSharp.dll` and the tag reader is `TagLibSharp.dll`.
 
 This page is not legal advice. Legal advice is planned before 1.0. There are no Mac or Linux downloads, and their parts have not been checked.
