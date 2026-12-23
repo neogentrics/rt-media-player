@@ -4,6 +4,13 @@ namespace ReconMediaPlayer.Core.Playback;
 /// <param name="Cover">The picture as stored in the file, not yet checked or decoded.</param>
 public sealed record MediaTags(string? Title, string? Artist, string? Album, byte[]? Cover, TimeSpan Length = default)
 {
+    // Only the library looks at these.
+    public string? AlbumArtist { get; init; }
+    public string? Genre { get; init; }
+    public int Year { get; init; }
+    public int Track { get; init; }
+    public int Disc { get; init; }
+
     private const int MaxText = 300;
     private const int MaxCover = 16 * 1024 * 1024;
 
@@ -21,7 +28,14 @@ public sealed record MediaTags(string? Title, string? Artist, string? Album, byt
                 Text(string.Join(", ", tag.Performers)) ?? Text(tag.FirstAlbumArtist),
                 Text(tag.Album),
                 Picture(tag.Pictures),
-                InfoHeaderLength(file) ?? file.Properties?.Duration ?? TimeSpan.Zero);
+                InfoHeaderLength(file) ?? file.Properties?.Duration ?? TimeSpan.Zero)
+            {
+                AlbumArtist = Text(tag.FirstAlbumArtist),
+                Genre = Text(tag.FirstGenre),
+                Year = (int)Math.Min(tag.Year, 9999u),
+                Track = (int)Math.Min(tag.Track, 9999u),
+                Disc = (int)Math.Min(tag.Disc, 999u)
+            };
         }
         // The reader meets files from anywhere, and a bad one can fail in many ways.
         catch (Exception)
