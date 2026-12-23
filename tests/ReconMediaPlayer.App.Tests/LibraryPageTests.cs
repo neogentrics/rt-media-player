@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using ReconMediaPlayer.App.ViewModels;
 using ReconMediaPlayer.App.Views;
@@ -146,5 +147,23 @@ public sealed class LibraryPageTests : IDisposable
         Assert.Empty(window.Model.Library.Playlists);
         Assert.Single(window.Model.Queue.Items);
         Assert.True(File.Exists(path));
+    }
+
+    [AvaloniaFact]
+    public void TheThemeButtonOpensThePickerAndSettingsListsTheFolders()
+    {
+        var window = Open();
+        Press(window.FindControl<Button>("ThemeButton")!);
+        var picker = window.OpenTheme!;
+        var forest = window.Model.ThemeChoices.Single(c => c.Id == "forest");
+        picker.FindControl<ScrollViewer>("Choices")!.GetLogicalDescendants().OfType<ListBox>().First().SelectedItem = forest;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("forest", window.CurrentTheme.Id);
+
+        window.Commands.Single(c => c.Name == "Settings").Run();
+        var outputs = window.OpenSettings!.FindControl<ComboBox>("OutputBox")!;
+        Assert.Equal(0, outputs.SelectedIndex);
+        picker.Close();
+        window.OpenSettings!.Close();
     }
 }

@@ -7,6 +7,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using ReconMediaPlayer.App.ViewModels;
 using ReconMediaPlayer.App.Views;
 using ReconMediaPlayer.Core.Language;
 using ReconMediaPlayer.Core.Playback;
@@ -69,6 +70,12 @@ public sealed class AccessTests
 
         main.Commands.Single(c => c.Name == "Settings").Run();
         Look("settings", main.OpenSettings!);
+        main.ShowTheme();
+        foreach (var page in new[] { LibraryPageKind.Home, LibraryPageKind.Music, LibraryPageKind.Playlists })
+        {
+            main.ShowPage(page);
+            Look($"the {page} page", main);
+        }
         main.Commands.Single(c => c.Name == "Help Center").Run();
         main.Commands.Single(c => c.Name == "About RT Media Player").Run();
         foreach (var window in main.OwnedWindows.OfType<Window>()) Look(window.GetType().Name, window);

@@ -70,7 +70,8 @@ public partial class HelpWindow : Window
                     Page.Children.Add(new TextBlock { Text = block.Text, FontSize = 26, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
                     break;
                 case HelpKind.Heading:
-                    Page.Children.Add(new TextBlock { Text = block.Text, FontSize = 17, FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0), TextWrapping = TextWrapping.Wrap });
+                    Page.Children.Add(new Separator { Margin = new(0, 8, 0, 0), Background = new SolidColorBrush(Color.Parse("#77808080")) });
+                    Page.Children.Add(new TextBlock { Text = block.Text, FontSize = 17, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
                     break;
                 case HelpKind.Bullet:
                     Page.Children.Add(new TextBlock { Text = "•  " + block.Text, TextWrapping = TextWrapping.Wrap, Margin = new(12, 0, 0, 0) });
