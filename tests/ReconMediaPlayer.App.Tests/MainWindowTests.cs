@@ -14,6 +14,11 @@ using ReconMediaPlayer.Core.Session;
 using ReconMediaPlayer.TestMedia;
 
 [assembly: AvaloniaTestApplication(typeof(ReconMediaPlayer.App.Tests.TestApp))]
+// One application for the whole run. With one per test, Avalonia 11.3 disposes the font manager and
+// then runs the UI jobs still queued: a layout pass from an open window throws there, the test's
+// services are never dropped, and every later window fails with no system fonts.
+[assembly: Avalonia.Headless.AvaloniaTestIsolation(Avalonia.Headless.AvaloniaTestIsolationLevel.PerAssembly)]
+[assembly: Xunit.CollectionBehavior(DisableTestParallelization = true)]
 
 namespace ReconMediaPlayer.App.Tests;
 
