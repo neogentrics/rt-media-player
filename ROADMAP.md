@@ -31,7 +31,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [Next update](#next-update--010-alpha3) | Clearer buttons and the Crystal look | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v0.1.0-alpha.3) 9 December 2026, a Windows test build |
 | [v1.0](#v10--play-it) | Play it: the alpha, finished (Windows complete) | ✅ Released 22 December 2026 |
 | 1.1.0 – 1.4.0 | Typefaces, Intel Macs, Mac and Linux installers and updates, the engine built in | ✅ Released 22–23 December 2026 |
-| 1.4.1 | Fixes: muted slider, hovered row, sidebar highlight, and closing never loses a playlist | 🔨 Built |
+| 1.4.1 | Fixes: muted slider, hovered row, sidebar highlight, and closing never loses a playlist | ✅ Released |
 | [v1.5](#v15--your-library) | Your library, search, playlists, and proper Settings and Help | Next |
 | [v1.6](#v16--smart-lists-and-tags) | Smart lists and tag editing | Planned |
 | [v1.7](#v17--audiobooks) | Audiobooks: pick up where you stopped | Planned |
