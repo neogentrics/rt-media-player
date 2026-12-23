@@ -213,7 +213,7 @@
                                 <StackPanel Orientation="Horizontal"/>
                             </ItemsPanelTemplate>
                         </ListBox.ItemsPanel>
-                        <ListBoxItem Content="Play queue" AutomationProperties.Name="Play queue tab"/>
+                        <ListBoxItem Content="Queue" AutomationProperties.Name="Play queue tab"/>
                         <ListBoxItem Content="Chapters" AutomationProperties.Name="Chapters tab"/>
                     </ListBox>
                     <Grid Name="ListTitle" DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Height="44" Margin="14,0">

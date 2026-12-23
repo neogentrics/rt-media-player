@@ -1,6 +1,6 @@
 # 10. Audiobooks and long files
 
-Audiobooks, lectures and long recordings work like any other file, with a few extras. When a file has something to show, two tabs appear beside the screen: Play queue and Chapters.
+Audiobooks, lectures and long recordings work like any other file, with a few extras. When a file has something to show, two tabs appear beside the screen: Queue and Chapters.
 
 ## Where you stopped
 
