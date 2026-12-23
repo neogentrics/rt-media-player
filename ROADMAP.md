@@ -32,8 +32,8 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [v1.0](#v10--play-it) | Play it: the alpha, finished (Windows complete) | ✅ Released 22 December 2026 |
 | 1.1.0 – 1.4.0 | Typefaces, Intel Macs, Mac and Linux installers and updates, the engine built in | ✅ Released 22–23 December 2026 |
 | 1.4.1 | Fixes: muted slider, hovered row, sidebar highlight, and closing never loses a playlist | ✅ Released |
-| [v1.5](#v15--your-library) | Your library, search, playlists, and proper Settings and Help | 🔨 Built |
-| [v1.6](#v16--smart-lists-and-tags) | Smart lists and more playlist formats | 🔨 Built |
+| [v1.5](#v15--your-library) | Your library, search, playlists, and proper Settings and Help | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.5.0) 23 December 2026 |
+| [v1.6](#v16--smart-lists-and-tags) | Smart lists and more playlist formats | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.6.0) 23 December 2026 |
 | [v1.7](#v17--audiobooks) | Audiobooks: pick up where you stopped | Planned |
 | [v1.8](#v18--audio-cds) | Audio CDs | Planned |
 | [v1.9](#v19--sound) | Sound: equaliser, gapless, volume levelling | Planned |
@@ -143,6 +143,8 @@ After 1.0, as its own tested release. **Not part of 1.0.** Until then both folde
 
 ## v1.5 — Your library
 
+**Released on 23 December 2026** as 1.5.0.
+
 What Windows' own Media Player has and this app doesn't ([#78](https://github.com/neogentrics/rt-media-player/issues/78)), with a proper Settings window and Help Center ([#77](https://github.com/neogentrics/rt-media-player/issues/77)).
 
 | Feature | Size | Details |
@@ -160,6 +162,8 @@ What Windows' own Media Player has and this app doesn't ([#78](https://github.co
 **Test:** a library of 2,000 made-up files opens fast and searches instantly; a folder removed from disk is shown as missing, not lost.
 
 ## v1.6 — Smart lists and tags
+
+**Released on 23 December 2026** as 1.6.0, without tag editing or `.cue` sheets; both are still to do.
 
 | Feature | Size | Details |
 |---|:-:|---|
