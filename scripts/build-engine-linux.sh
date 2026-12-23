@@ -56,7 +56,7 @@ tar xf "vlc-$vlc_version.tar.xz"
     --disable-libva --disable-vdpau --disable-gles2 --disable-avahi --disable-dbus --disable-udev \
     --disable-sout --disable-vlm --disable-addonmanagermodules --disable-update-check \
     --disable-chromaprint --disable-chromecast --disable-bluray --disable-dvdread --disable-dvdnav \
-    --disable-vcd --disable-screen --disable-v4l2 --disable-jack --disable-samplerate \
+    --enable-vcd --disable-screen --disable-v4l2 --disable-jack --disable-samplerate \
     --disable-srt --disable-goom --disable-projectm --disable-vsxu --disable-libcddb --disable-secret \
     --disable-kwallet --disable-notify --disable-taglib > configure.log \
     || { tail -30 configure.log; exit 1; }
@@ -88,6 +88,8 @@ done
 find "$plugins/video_output" -type f ! -name 'libvmem_plugin.so' ! -name 'libvdummy_plugin.so' -delete
 rm -f "$plugins"/audio_output/libafile_plugin.so "$plugins"/audio_filter/libdolby_surround_decoder_plugin.so \
       "$plugins"/audio_filter/libheadphone_channel_mixer_plugin.so
+# The disc reader that comes with --enable-vcd is for Audio CDs (cdda); Video CDs are not played yet.
+rm -f "$plugins"/access/libvcd_plugin.so
 
 # Some of VLC's own plug-ins are GPL and say so inside, in the words the Windows test looks for.
 # None is one a player needs, so they are left out, and named in the build's output.
@@ -131,7 +133,7 @@ bad=$(grep -rlE "$marker|libavcodec license: GPL|libavutil license: GPL" "$out/l
 # What must be there for a player to be worth shipping.
 for needed in demux/libmp4_plugin demux/libmkv_plugin demux/libts_plugin demux/libogg_plugin codec/libavcodec_plugin \
               codec/libsubsdec_plugin codec/liblibass_plugin text_renderer/libfreetype_plugin audio_output/libpulse_plugin \
-              audio_output/libalsa_plugin video_output/libvmem_plugin access/libfilesystem_plugin access/libhttps_plugin; do
+              audio_output/libalsa_plugin video_output/libvmem_plugin access/libfilesystem_plugin access/libhttps_plugin access/libcdda_plugin; do
   [ -f "$plugins/$needed.so" ] || { echo "No $needed"; exit 1; }
 done
 grep -q "libavcodec license: LGPL" "$out"/lib/libavcodec.so.* || { echo "FFmpeg does not say LGPL"; exit 1; }
