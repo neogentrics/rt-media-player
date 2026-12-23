@@ -95,10 +95,10 @@ public sealed partial class LibraryViewModel : ObservableObject
     public bool IsHome => Page == LibraryPageKind.Home;
     public bool IsMusic => Page == LibraryPageKind.Music;
     public bool IsPlaylists => Page == LibraryPageKind.Playlists;
-    public bool ShowSongs => Songs.Count > 0 && !IsHome && !IsPlaylists;
+    public bool ShowSongs => Songs.Count > 0 && !IsPlaylists; // on Home, what a search found
+    public bool CanPlayListed => ShowSongs || ShowTiles;
     public bool ShowTiles => Tiles.Count > 0 && IsMusic;
     public bool ShowRecent => IsHome && Search.Length == 0 && Recent.Count > 0;
-    public bool ShowHomeResults => IsHome && Search.Length > 0 && Songs.Count > 0;
     public bool InGroup => _opened is not null;
     public bool ShowFilters => IsMusic && !InGroup && Tab == 0;
 
@@ -227,7 +227,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         foreach (var name in new[]
                  {
                      nameof(IsHome), nameof(IsMusic), nameof(IsPlaylists), nameof(ShowSongs), nameof(ShowTiles),
-                     nameof(ShowRecent), nameof(ShowHomeResults), nameof(InGroup), nameof(ShowFilters)
+                     nameof(ShowRecent), nameof(CanPlayListed), nameof(InGroup), nameof(ShowFilters)
                  })
             OnPropertyChanged(name);
         ReadCovers(tiles);

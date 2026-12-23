@@ -52,8 +52,8 @@
                       ItemsSource="{Binding SortChoices}" SelectedIndex="{Binding SortIndex}"/>
             <ComboBox AutomationProperties.Name="Genre" ToolTip.Tip="Genre" MinWidth="130" MaxDropDownHeight="300"
                       IsVisible="{Binding ShowFilters}" ItemsSource="{Binding GenreChoices}" SelectedIndex="{Binding GenreIndex}"/>
-            <Button Name="PlayAllButton" Content="Play all" AutomationProperties.Name="Play all"/>
-            <Button Name="ShuffleAllButton" Content="Shuffle and play" AutomationProperties.Name="Shuffle and play"/>
+            <Button Name="PlayAllButton" Content="Play all" AutomationProperties.Name="Play all" IsVisible="{Binding CanPlayListed}"/>
+            <Button Name="ShuffleAllButton" Content="Shuffle and play" AutomationProperties.Name="Shuffle and play" IsVisible="{Binding CanPlayListed}"/>
             <Button Name="AddFolderButton" Content="Add a library folder…" AutomationProperties.Name="Add a library folder"/>
             <Button Name="OpenFileButton" Content="Open file…" AutomationProperties.Name="Open a file to play"/>
             <TextBox Name="NameBox" Width="220" Watermark="Name of the playlist" AutomationProperties.Name="Name of the playlist"

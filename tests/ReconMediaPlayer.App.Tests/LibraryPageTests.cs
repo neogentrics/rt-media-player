@@ -90,6 +90,16 @@ public sealed class LibraryPageTests : IDisposable
         Assert.Equal(["beta"], window.Model.Library.Songs.Select(r => r.Title));
         window.Model.Library.Back();
 
+        window.ShowPage(LibraryPageKind.Home);
+        Assert.False(In<Button>(window, "PlayAllButton").IsVisible);
+        window.Model.Library.Search = "ada";
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(In<ListBox>(window, "SongList").IsVisible);
+        Assert.Equal(["beta"], window.Model.Library.Songs.Select(r => r.Title));
+        window.ShowPage(LibraryPageKind.Music);
+        window.Model.Library.Tab = 0;
+        Dispatcher.UIThread.RunJobs();
+
         Press(In<Button>(window, "PlayAllButton"));
         Assert.Equal(["alpha", "beta"], window.Model.Queue.Items.Select(i => i.Title));
         Assert.False(window.Model.HasUnsavedPlaylist);
