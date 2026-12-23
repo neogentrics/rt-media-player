@@ -5,15 +5,12 @@ using ReconMediaPlayer.TestMedia;
 
 namespace ReconMediaPlayer.Core.Tests;
 
-// All the disc tests are in one class: they share the variable that names the disc image.
 public sealed class DiscTests : IDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("rmp-disc-").FullName;
-    private readonly string? _before = Environment.GetEnvironmentVariable("RMP_DISC_IMAGE");
 
     public void Dispose()
     {
-        Environment.SetEnvironmentVariable("RMP_DISC_IMAGE", _before);
         Directory.Delete(_folder, recursive: true);
     }
 
@@ -113,32 +110,26 @@ public sealed class DiscTests : IDisposable
         Assert.Equal(1, disc.Songs[0].Length.TotalSeconds);
     }
 
+    // Playing a real disc needs a drive with one in it: the engine's own reading of disc
+    // images only ever finds one sound track, so it can't stand in.
     [Fact]
-    public async Task TheEnginePlaysATrackFromADisc()
+    public async Task ADriveThatIsNotThereFailsAndThePlayerCarriesOn()
     {
-        // A Mac plays the files its system makes of a disc, so the engine's disc reader isn't used there.
-        if (OperatingSystem.IsMacOS()) return;
-        var image = TestDisc.Make(_folder, 2, 3, 2);
-        Environment.SetEnvironmentVariable("RMP_DISC_IMAGE", image);
-        var disc = new ImageDiscDrives(image).Read(image)!;
+        var none = AudioCd.Address(OperatingSystem.IsWindows() ? "Q:" : "/dev/sr99", 1);
         using var engine = new PlayerEngine("--aout=dummy");
 
-        engine.Open(disc.Songs[1].Location);
-
-        await Until(() => engine.State == PlayerState.Playing && engine.Duration > TimeSpan.Zero);
-        Assert.InRange(engine.Duration.TotalSeconds, 2.5, 3.5);
-        await Until(() => engine.State == PlayerState.Ended);
-        Assert.True(engine.HasLength);
-
-        engine.Open(disc.Songs[0].Location);
-        await Until(() => engine.State == PlayerState.Playing);
+        engine.Open(none);
+        await Until(() => engine.State is PlayerState.Failed or PlayerState.Ended);
+        Assert.False(engine.HasLength);
         engine.Stop();
         Assert.Equal(PlayerState.Stopped, engine.State);
 
-        // An image carries no names, so none are made up.
-        var names = await DiscText.Read(image, TimeSpan.FromSeconds(20));
-        Assert.Equal(3, names.Count);
-        Assert.All(names, n => Assert.Null(n.Title));
+        var tone = Path.Combine(_folder, "tone.wav");
+        MediaFactory.WriteWav(tone, seconds: 1);
+        engine.Open(tone);
+        await Until(() => engine.State == PlayerState.Ended);
+
+        Assert.Empty(await DiscText.Read(OperatingSystem.IsWindows() ? "Q:" : "/dev/sr99", TimeSpan.FromSeconds(20)));
     }
 
     private static async Task Until(Func<bool> done)

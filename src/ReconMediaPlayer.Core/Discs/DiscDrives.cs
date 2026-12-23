@@ -23,7 +23,8 @@ public static class DiscDrives
 {
     public static IDiscDrives ForThisComputer()
     {
-        if (ImageDiscDrives.Chosen is { } image) return new ImageDiscDrives(image);
+        // For developing without a drive: a folder of made-up "volumes", read as a Mac reads its discs.
+        if (Environment.GetEnvironmentVariable("RMP_DISC_VOLUMES") is { Length: > 0 } volumes) return new MacDiscDrives(volumes);
         if (OperatingSystem.IsWindows()) return new WindowsDiscDrives();
         if (OperatingSystem.IsLinux()) return new LinuxDiscDrives();
         if (OperatingSystem.IsMacOS()) return new MacDiscDrives();
