@@ -7,6 +7,7 @@ using ReconMediaPlayer.App.Views;
 using ReconMediaPlayer.Core.Library;
 using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Session;
+using ReconMediaPlayer.TestMedia;
 
 namespace ReconMediaPlayer.App.Tests;
 
