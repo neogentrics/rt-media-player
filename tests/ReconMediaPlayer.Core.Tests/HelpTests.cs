@@ -96,4 +96,17 @@ public sealed class HelpTests
             Directory.Delete(folder, recursive: true);
         }
     }
+
+    [Fact]
+    public void LinesInAFenceAreKeptAsWritten()
+    {
+        var blocks = HelpMarkdown.Parse("Before\n```\n{ \"a\":\n\n  \"`b`\" }\n```\nAfter");
+
+        Assert.Equal(
+            [
+                new HelpBlock(HelpKind.Paragraph, "Before"),
+                new HelpBlock(HelpKind.Code, "{ \"a\":\n\n  \"`b`\" }"),
+                new HelpBlock(HelpKind.Paragraph, "After")
+            ], blocks);
+    }
 }

@@ -76,6 +76,16 @@ public partial class HelpWindow : Window
                 case HelpKind.Bullet:
                     Page.Children.Add(new TextBlock { Text = "•  " + block.Text, TextWrapping = TextWrapping.Wrap, Margin = new(12, 0, 0, 0) });
                     break;
+                case HelpKind.Code:
+                    // Selectable, so an example can be copied out.
+                    Page.Children.Add(new SelectableTextBlock
+                    {
+                        Text = block.Text,
+                        FontFamily = new FontFamily("Consolas, Menlo, monospace"),
+                        TextWrapping = TextWrapping.Wrap,
+                        Margin = new(12, 0, 0, 0)
+                    });
+                    break;
                 case HelpKind.Button:
                     var button = new Button { Content = block.Text, HorizontalAlignment = HorizontalAlignment.Left };
                     Avalonia.Automation.AutomationProperties.SetName(button, block.Text);

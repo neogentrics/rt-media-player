@@ -6,7 +6,8 @@ public enum HelpKind
     Heading,
     Paragraph,
     Bullet,
-    Button
+    Button,
+    Code
 }
 
 /// <param name="Action">For a button: what it does, by name (see <see cref="HelpMarkdown.Actions"/>).</param>
@@ -15,7 +16,7 @@ public sealed record HelpBlock(HelpKind Kind, string Text, string? Action = null
 /// <summary>
 /// The small part of Markdown the help guides use: a title, headings, paragraphs, bullets, and a
 /// button line, <c>[[button: Open Settings | settings]]</c>, that jumps to the thing it explains.
-/// Bold and code marks are dropped: the guides are read as plain text.
+/// Lines between ``` fences are kept as written. Bold and code marks elsewhere are dropped.
 /// </summary>
 public static class HelpMarkdown
 {
@@ -31,9 +32,26 @@ public static class HelpMarkdown
             if (paragraph.Count > 0) blocks.Add(new(HelpKind.Paragraph, Plain(string.Join(' ', paragraph))));
             paragraph.Clear();
         }
+        List<string>? code = null;
         foreach (var raw in text.ReplaceLineEndings("\n").Split('\n'))
         {
             var line = raw.Trim();
+            if (line.StartsWith("```"))
+            {
+                EndParagraph();
+                if (code is null) code = [];
+                else
+                {
+                    blocks.Add(new(HelpKind.Code, string.Join('\n', code)));
+                    code = null;
+                }
+                continue;
+            }
+            if (code is not null)
+            {
+                code.Add(raw);
+                continue;
+            }
             if (line.StartsWith("<!--")) continue;
             if (line.Length == 0)
             {
