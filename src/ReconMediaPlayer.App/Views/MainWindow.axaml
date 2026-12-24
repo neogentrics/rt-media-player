@@ -112,6 +112,16 @@
         <Border Name="TopBar" Grid.ColumnSpan="3" ZIndex="3">
             <Border Name="TopSheen" Padding="6,1">
                 <DockPanel>
+                <Button Name="AppsButton" DockPanel.Dock="Right" IsVisible="False" ToolTip.Tip="Recon Towers apps"
+                        AutomationProperties.Name="Recon Towers apps"
+                        Padding="8,3" Margin="6,0,0,0" CornerRadius="6" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="3">
+                        <Path Data="M0,0 H5 V5 H0 Z M7,0 H12 V5 H7 Z M0,7 H5 V12 H0 Z M7,7 H12 V12 H7 Z"
+                              Fill="{Binding $parent[Button].Foreground}" VerticalAlignment="Center"/>
+                        <Ellipse Name="AppsDot" Width="7" Height="7" VerticalAlignment="Top" StrokeThickness="1"
+                                 Stroke="{Binding $parent[Button].Foreground}"/>
+                    </StackPanel>
+                </Button>
                 <Button Name="ThemeButton" DockPanel.Dock="Right" Content="Theme" AutomationProperties.Name="Theme"
                         Padding="10,3" Margin="6,0,0,0" FontSize="12" CornerRadius="6" VerticalAlignment="Center"/>
                 <Menu Name="MainMenu" Background="Transparent">

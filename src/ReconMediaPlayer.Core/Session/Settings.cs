@@ -54,6 +54,8 @@ public sealed class Settings
     public ReconMediaPlayer.Core.Sound.EqualiserChoice? Equaliser { get; set; }
     /// <summary>"off", "track" or "album".</summary>
     public string EvenVolume { get; set; } = "off";
+    /// <summary>Whether other Recon apps may link with this one. Off until the person turns it on.</summary>
+    public bool AppLink { get; set; }
     public SavedQueue? Queue { get; set; }
     // The playlist file the queue belongs to, and the entries that needed no saving (see
     // Queue/PlaylistFile.cs). Null in settings written before 1.4.1.

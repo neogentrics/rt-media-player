@@ -50,6 +50,7 @@ public partial class MainWindow
         [
             Tick("_Hardware video decoding", Model.HardwareDecoding, () => Model.HardwareDecoding = !Model.HardwareDecoding,
                 "Hardware video decoding on or off"),
+            .. _link is null ? [] : new Control[] { Run("Recon Towers _apps…", "Recon Towers apps") },
             Run("All _commands…", "Show all commands"),
             Run("_Settings…", "Settings")
         ]);
@@ -201,7 +202,7 @@ public partial class MainWindow
         }
         var window = _settingsWindow = new SettingsWindow(Model, RestartToUpdate, ShowTheme, () => PickLibraryFolder(_settingsWindow!),
             ShowEqualiser, () => PickFolderToMeasure(_settingsWindow!), ShowVisualiser,
-            () => PickSkin(_settingsWindow!), RemoveSkin);
+            () => PickSkin(_settingsWindow!), RemoveSkin, ShowApps);
         window.Closed += (_, _) => _settingsWindow = null;
         DressWindow(window, Skin);
         window.Show(this);

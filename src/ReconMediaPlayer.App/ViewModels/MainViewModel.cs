@@ -411,6 +411,7 @@ public partial class MainViewModel : ObservableObject
         settings.VisualiserStyle = VisualStyleIndex;
         settings.CalmVisuals = _calmChosen;
         settings.RememberRecent = RememberRecent;
+        settings.AppLink = AppLinkOn;
         settings.Recent = Library.Recent.ToList();
         // Where it is this moment, which the last report of the time may be behind.
         if (!resuming && Engine.State is PlayerState.Playing or PlayerState.Paused) KeepPlace(Engine.Position);
@@ -442,6 +443,7 @@ public partial class MainViewModel : ObservableObject
         TypefaceIndex = Math.Max(0, Typefaces.All.ToList().FindIndex(t => t.Id == settings.Typeface));
 
         RememberRecent = settings.RememberRecent;
+        AppLinkOn = settings.AppLink;
         OutputDevice = settings.OutputDevice ?? "";
         SkinChoice = settings.Skin ?? "";
         RestoreSound(settings);

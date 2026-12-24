@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Linked apps** (off until you turn it on in Settings): other Recon Towers apps on this computer can link with the player, after you say yes, and ask it to play a file.
+- **Recon Towers apps**, the icon at the top right and in the Tools menu: which apps are on this computer and whether each is linked.
+
 ### Changed
 - **One window:** files opened while the player is running open in it. Several chosen together all go into the queue.
 - On a Mac the player is offered under Open With.

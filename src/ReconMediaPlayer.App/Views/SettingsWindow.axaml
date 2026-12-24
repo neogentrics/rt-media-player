@@ -131,6 +131,16 @@
                     <Button Name="FileTypesButton" Content="Choose in Windows settings…" AutomationProperties.Name="Choose file types in Windows settings"/>
                 </StackPanel>
 
+                <StackPanel Spacing="8" IsVisible="{Binding CanAppLink}">
+                    <Separator/>
+                    <TextBlock Classes="heading" Text="Linked Apps"/>
+                    <CheckBox IsChecked="{Binding AppLinkOn}" AutomationProperties.Name="Let other Recon Towers apps on this computer link with this app">
+                        <TextBlock Text="Let other Recon Towers apps on this computer link with this app" TextWrapping="Wrap"/>
+                    </CheckBox>
+                    <TextBlock Classes="note" Text="Linked apps can send each other documents. You approve each app once, and no account is needed."/>
+                    <Button Name="AppsWindowButton" Content="Recon Towers apps" AutomationProperties.Name="Recon Towers apps"/>
+                </StackPanel>
+
                 <Separator/>
                 <TextBlock Classes="heading" Text="Updates"/>
                 <TextBlock Text="{Binding VersionText}" TextWrapping="Wrap"/>
