@@ -189,7 +189,8 @@ public sealed class AccessTests
             model.RepeatIndex = 2;
             model.SubtitleSizeIndex = 2;
             model.SubtitleColourIndex = 1;
-            model.SelectedTheme = model.ThemeChoices.Single(t => t.Id == "sepia");
+            model.SelectedTheme = model.ThemeChoices.Single(t => t.Id == "parchment");
+            model.ThemeModeIndex = 1;
             var play = window.FindControl<MenuItem>("PlayMenu")!;
 
             model.LanguageIndex = 2; // Automatic, English, Español
@@ -199,14 +200,15 @@ public sealed class AccessTests
             Assert.Equal("Reproduciendo", AutomationProperties.GetName(window.FindControl<Button>("NowButton")!));
             play.RaiseEvent(new RoutedEventArgs(MenuItem.SubmenuOpenedEvent) { Source = play });
             Assert.Equal("_Reproducir", ((MenuItem)play.Items[0]!).Header);
-            Assert.Contains(model.ThemeChoices, t => t.Label.StartsWith("Automático"));
+            Assert.Equal("Claro", model.ThemeModes[1]);
             Assert.Equal("Repetir una", model.RepeatChoices[2]);
             Assert.Equal("Abre un archivo o una carpeta, o suéltalo aquí", model.Title);
             Assert.Contains(window.Commands, c => c.Shown == "Abrir archivo");
 
             // The pickers keep their places while their lists are said again.
-            Assert.Equal((1, 2, 2, 1, "sepia"),
+            Assert.Equal((1, 2, 2, 1, "parchment"),
                 (model.LayoutIndex, model.RepeatIndex, model.SubtitleSizeIndex, model.SubtitleColourIndex, model.SelectedTheme.Id));
+            Assert.Equal(1, model.ThemeModeIndex);
 
             model.LanguageIndex = 3; // Français
             Assert.Equal("_Fichier", window.FindControl<MenuItem>("FileMenu")!.Header);
@@ -219,8 +221,9 @@ public sealed class AccessTests
             Assert.Equal("_File", window.FindControl<MenuItem>("FileMenu")!.Header);
             Assert.Equal("Now playing", AutomationProperties.GetName(window.FindControl<Button>("NowButton")!));
             Assert.Equal("Repeat one", model.RepeatChoices[2]);
-            Assert.Equal((1, 2, 2, 1, "sepia"),
+            Assert.Equal((1, 2, 2, 1, "parchment"),
                 (model.LayoutIndex, model.RepeatIndex, model.SubtitleSizeIndex, model.SubtitleColourIndex, model.SelectedTheme.Id));
+            Assert.Equal(1, model.ThemeModeIndex);
         }
         finally
         {

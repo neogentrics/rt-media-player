@@ -21,16 +21,15 @@ public partial class ThemeWindow : Window
         CloseButton.Click += (_, _) => Close();
     }
 
-    // One list for each of the shared headings; "Auto" sits at the top of the first.
+    // One list for each of the shared headings, a card for each colour family.
     private void ListThemes(MainViewModel model)
     {
         var lists = new List<(ListBox List, List<ThemeChoice> Choices)>();
         var showing = false;
         foreach (var group in ReconThemes.Groups)
         {
-            var first = lists.Count == 0;
             var choices = model.ThemeChoices
-                .Where(c => ReconThemes.Find(c.Id) is { } theme ? theme.Group == group.Id : first).ToList();
+                .Where(c => ReconThemes.Families.First(f => f.Id == c.Id).Group == group.Id).ToList();
             var list = new ListBox
             {
                 ItemsSource = choices,

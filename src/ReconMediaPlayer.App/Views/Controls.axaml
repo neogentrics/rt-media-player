@@ -29,7 +29,7 @@
         <Setter Property="Height" Value="36"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="CornerRadius" Value="18"/>
-        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource RoundRimWidth}"/>
         <Setter Property="Background" Value="{DynamicResource RoundPlate}"/>
         <Setter Property="Foreground" Value="{DynamicResource RoundMark}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource RoundRim}"/>
@@ -68,8 +68,17 @@
             <Setter Property="BorderBrush" Value="{DynamicResource RoundMark}"/>
             <Setter Property="BorderThickness" Value="2"/>
         </Style>
+        <!-- Switched off: flat and faint in its ring, the mark still readable (recon-theme, issue 33). -->
         <Style Selector="^:disabled">
-            <Setter Property="Opacity" Value="0.45"/>
+            <Setter Property="Background" Value="{DynamicResource OffPlate}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OffMark}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource OffRim}"/>
+        </Style>
+        <Style Selector="^:disabled /template/ Border#Plate">
+            <Setter Property="BoxShadow" Value="none"/>
+        </Style>
+        <Style Selector="^:disabled /template/ Border#Centre">
+            <Setter Property="Background" Value="Transparent"/>
         </Style>
         <!-- Something switched on is filled with the accent. -->
         <Style Selector="^.on">
@@ -86,7 +95,7 @@
         <Setter Property="Height" Value="36"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="CornerRadius" Value="18"/>
-        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource RoundRimWidth}"/>
         <Setter Property="Background" Value="{DynamicResource RoundPlate}"/>
         <Setter Property="Foreground" Value="{DynamicResource RoundMark}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource RoundRim}"/>
@@ -190,7 +199,7 @@
     <ControlTheme x:Key="Nav" TargetType="Button">
         <Setter Property="Height" Value="36"/>
         <Setter Property="Padding" Value="12,0"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>

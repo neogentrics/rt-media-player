@@ -29,6 +29,7 @@ public partial class MainWindow
     private void SetUpTheme()
     {
         ApplyTypeface();
+        TopSheen.SizeChanged += (_, _) => TopTrim.InvalidateVisual();
         if (PlatformSettings is { } platform) platform.ColorValuesChanged += (_, _) => ApplyTheme();
         foreach (var sheen in new[] { TopSheen, ControlsSheen, QueueSheen, SideSheen }) sheen.SizeChanged += (_, _) => Facet(sheen);
         ApplyTheme();
@@ -50,27 +51,35 @@ public partial class MainWindow
     {
         var system = PlatformSettings?.GetColorValues();
         var strong = system?.ContrastPreference == ColorContrastPreference.High;
-        var chosen = ReconThemes.Find(Model.SelectedTheme.Id);
-        CurrentTheme = chosen ?? ReconThemes.Find(
-            strong ? "contrast" : system?.ThemeVariant == PlatformThemeVariant.Light ? "light" : "dark")!;
+        var family = ReconThemes.Families.FirstOrDefault(f => f.Id == Model.SelectedTheme.Id) ?? ReconThemes.Families[0];
+        var dark = Model.Mode == ThemeMode.Dark || Model.Mode == ThemeMode.Auto && system?.ThemeVariant != PlatformThemeVariant.Light;
+        // Left as it came (Recon on Auto), a computer that asks for more contrast gets High Contrast.
+        if (strong && Model.Mode == ThemeMode.Auto && family == ReconThemes.Families[0])
+            family = ReconThemes.Families.First(f => f.Id == "contrast");
+        CurrentTheme = ReconThemes.Find(family.For(dark))!;
         // Someone who asked their computer for more contrast gets no finish.
         var look = strong ? Look.Solid : (Look)Model.LookIndex;
         var skin = _skin = Skin.For(CurrentTheme, look);
         var depth = _depth = Depth.For(CurrentTheme, skin, look);
 
         DressWindow(this, skin);
-        DressShared(SharedButtons.For(CurrentTheme.Id, Model.ColourSafe));
+        var corners = skin.Corners;
+        var ownBars = Finishes.OwnBars(look) && !CurrentTheme.Flat;
+        DressShared(SharedButtons.For(CurrentTheme.Id, Model.ColourSafe, ownBars ? skin.PanelDark : null), corners.Button);
         var flat = depth.Flat;
-        var dark = skin.PanelDark;
+        dark = skin.PanelDark;
 
         TopBar.Background = Brush(depth.Menu);
         Controls.Background = Brush(depth.Bar);
         QueuePanel.Background = SideBar.Background = Brush(depth.Side);
         var crystal = depth.Finish;
-        TopSheen.Background = ControlsSheen.Background = QueueSheen.Background = SideSheen.Background = Grain(depth.Grain);
+        TopGrain.Background = ControlsGrain.Background = QueueGrain.Background = SideGrain.Background = Grain(depth.Grain);
+        TopSheen.Background = ControlsSheen.Background = QueueSheen.Background = SideSheen.Background = null;
         TopSheen.Tag = ControlsSheen.Tag = crystal?.BarFacets;
         QueueSheen.Tag = SideSheen.Tag = crystal?.SideFacets;
         foreach (var sheen in new[] { TopSheen, ControlsSheen, QueueSheen, SideSheen }) Facet(sheen);
+        foreach (var part in new[] { TopBar, TopGrain, TopSheen, Controls, ControlsGrain, ControlsSheen, QueuePanel, QueueGrain, QueueSheen, SideBar, SideGrain, SideSheen })
+            part.CornerRadius = new CornerRadius(corners.Bar);
         TopBar.BoxShadow = Shadows(flat, dark ? "inset 0 1 0 0 #47FFFFFF, 0 3 8 0 #73000000" : "inset 0 1 0 0 #CCFFFFFF, 0 2 6 0 #33000000");
         Controls.BoxShadow = Shadows(flat, dark
             ? "inset 0 1 0 0 #80FFFFFF, inset 0 -2 3 0 #80000000, 0 -4 14 0 #8C000000"
@@ -93,12 +102,28 @@ public partial class MainWindow
         {
             TopSheen.Tag = ControlsSheen.Tag = barLook.Wash;
             QueueSheen.Tag = SideSheen.Tag = sideLook.Wash;
-            TopSheen.Background = ControlsSheen.Background = Pattern(barLook);
-            QueueSheen.Background = SideSheen.Background = Pattern(sideLook);
+            TopGrain.Background = ControlsGrain.Background = Pattern(barLook);
+            QueueGrain.Background = SideGrain.Background = Pattern(sideLook);
             foreach (var sheen in new[] { TopSheen, ControlsSheen, QueueSheen, SideSheen }) Facet(sheen);
             TopBar.BoxShadow = Controls.BoxShadow = BoxShadows.Parse(barLook.BarShadow);
             QueuePanel.BoxShadow = SideBar.BoxShadow = BoxShadows.Parse(sideLook.SideShadow);
         }
+
+        // Screws in the steel, the light in the tubes and the monitor's case.
+        var moving = !Model.CalmVisuals;
+        var lamp = depth.Layer?.Lamp is { } light ? Colour(light) : Colors.Transparent;
+        var (bars, around) = (depth.Flat ? Look.Solid : look) switch
+        {
+            Look.Metallic => (TrimKind.Screws, TrimKind.None),
+            Look.Neon => (TrimKind.Light, TrimKind.None),
+            Look.Retro => (TrimKind.None, TrimKind.Case),
+            _ => (TrimKind.None, TrimKind.None)
+        };
+        TopTrim.Show(bars, lamp, moving);
+        ControlsTrim.Show(bars, lamp, moving);
+        QueueTrim.Show(TrimKind.None, lamp, moving);
+        SideTrim.Show(TrimKind.None, lamp, moving);
+        CaseTrim.Show(around, lamp, moving);
 
         // Pop-ups opened from a bar need a solid background of the bar's kind.
         var solid = Brush(skin.Bar.Base.At(0).Over(skin.Page).Over(skin.Page));
@@ -119,6 +144,9 @@ public partial class MainWindow
             var knob = flat ? Brush(depth.Mark) : Radial(new Rgba(255, 255, 255), new Rgba(222, 216, 232), new Rgba(168, 159, 184), 0.35, 0.3);
             panel.Resources["SliderThumbBackground"] = panel.Resources["SliderThumbBackgroundPointerOver"] =
                 panel.Resources["SliderThumbBackgroundPressed"] = knob;
+            // Dark glass buttons are told from their bar by a ring of light.
+            if (skin.GlassButtons) panel.Resources["ButtonBorderThemeThickness"] = new Thickness(2);
+            else panel.Resources.Remove("ButtonBorderThemeThickness");
         }
 
         // The shapes' own colours, looked up by the styles in Controls.axaml.
@@ -130,6 +158,11 @@ public partial class MainWindow
         Resources["RoundCentreRadius"] = new CornerRadius(crystal is null ? 18 : 18 - Crystal.RimWidth);
         Resources["RoundRim"] = crystal is null ? Brush(depth.Rim) : Brush(crystal.Colours.Bars.Edge);
         Resources["RoundMark"] = Brush(depth.Mark);
+        Resources["RoundRimWidth"] = new Thickness(depth.GlassButtons ? 2 : 1);
+        Resources["OffPlate"] = Brush(skin.BarText.WithAlpha(.07));
+        Resources["OffMark"] = Brush(skin.BarText.WithAlpha(.65));
+        Resources["OffRim"] = Brush(skin.BarText.WithAlpha(.3));
+        if (depth.GlassButtons) Resources["RoundRim"] = Brush(depth.Rim);
         Resources["RoundShadow"] = crystal is null
             ? Shadows(flat, "inset 0 1 1 0 #A6FFFFFF, inset 0 -2 3 0 #73000000, 0 3 6 0 #A6000000")
             : BoxShadows.Parse($"0 0 10 0 {Hex(crystal.Colours.Bars.Glow)}, 0 3 6 0 #73000000");
@@ -188,6 +221,19 @@ public partial class MainWindow
             Palette.BorderBrush = Brush(page.Edge);
             Palette.Background = Brush(page.Tint.WithAlpha(page.Tint.A * 0.4).Over(skin.Page));
         }
+        if (look == Look.Metallic && depth.Layer is not null)
+        {
+            // Pop-ups keep the page's colour under diagonal bands of light and shade.
+            var (hi, lo) = skin.PageDark ? (.07, .10) : (.55, .08);
+            Palette.Background = Brush(new Fill(135,
+            [
+                new Stop(Rgba.White.WithAlpha(hi).Over(skin.Page), 0), new Stop(skin.Page, .3),
+                new Stop(Rgba.Black.WithAlpha(lo).Over(skin.Page), .6), new Stop(Rgba.White.WithAlpha(hi * .6).Over(skin.Page), .8),
+                new Stop(Rgba.Black.WithAlpha(lo).Over(skin.Page), 1)
+            ]));
+        }
+        foreach (var card in new[] { Palette, TutorialCard, AddressPanel, UpdateCard })
+            card.CornerRadius = new CornerRadius(corners.Box);
         TutorialCard.Background = AddressPanel.Background = Palette.Background;
         TutorialCard.BorderBrush = Palette.BorderBrush;
         TutorialCard.BoxShadow = Palette.BoxShadow;
@@ -238,6 +284,8 @@ public partial class MainWindow
         window.RequestedThemeVariant = Variant(skin.PageDark);
         window.Background = skin.Desk is { } desk ? Brush(desk) : Brush(skin.Page);
         window.Foreground = Brush(skin.Text);
+        window.Resources["ControlCornerRadius"] = new CornerRadius(skin.Corners.Button);
+        window.Resources["OverlayCornerRadius"] = new CornerRadius(skin.Corners.Box);
         Dress(window.Resources, skin.Text, skin.Accent, skin.OnAccent, skin.Selection, skin.Border,
             Brush(skin.Page), Brush(skin.Selection), Brush(skin.Selection));
     }
@@ -302,7 +350,7 @@ public partial class MainWindow
 
     private static Fill Down(Rgba top, Rgba bottom) => new(180, [new Stop(top, 0), new Stop(bottom, 1)]);
 
-    // Retro CRT's scanlines and Carbon's weave, at the sizes recon-theme draws them.
+    // Steel's grain, the scanlines, the weave, felt and foil, at the sizes recon-theme draws them.
     private static IBrush? Pattern(LookLayer layer)
     {
         LinearGradientBrush Lines(Rgba colour, double x, double y, double from, double to) => new()
@@ -316,25 +364,71 @@ public partial class MainWindow
                 new(Colour(colour.WithAlpha(from <= 0 ? 0 : colour.A)), from <= 0 ? to : from), new(Colour(colour.WithAlpha(from <= 0 ? 0 : colour.A)), 1)
             }
         };
-        if (layer.Texture == Texture.Scanlines) return Lines(layer.TextureA, 0, -3, 2.0 / 3, 1);
-        if (layer.Texture != Texture.Weave) return null;
-        var tile = 4 * Math.Sqrt(2);
-        var along = 4 / Math.Sqrt(2);
-        RectangleGeometry Square() => new(new Rect(0, 0, tile, tile));
-        return new DrawingBrush
+        static DrawingBrush Tiled(Drawing drawing, double tile, double source) => new()
         {
             TileMode = TileMode.Tile,
+            SourceRect = new RelativeRect(0, 0, source, source, RelativeUnit.Absolute),
             DestinationRect = new RelativeRect(0, 0, tile, tile, RelativeUnit.Absolute),
-            Drawing = new DrawingGroup
-            {
-                Children =
-                {
-                    new GeometryDrawing { Geometry = Square(), Brush = Lines(layer.TextureB, -along, -along, 0, .5) },
-                    new GeometryDrawing { Geometry = Square(), Brush = Lines(layer.TextureA, along, -along, 0, .5) }
-                }
-            }
+            Drawing = drawing
         };
+        switch (layer.Texture)
+        {
+            case Texture.Scanlines:
+                return Lines(layer.TextureA, 0, -3, 2.0 / 3, 1);
+            case Texture.Steel:
+                return new LinearGradientBrush
+                {
+                    StartPoint = new RelativePoint(0, 0, RelativeUnit.Absolute),
+                    EndPoint = new RelativePoint(0, 3, RelativeUnit.Absolute),
+                    SpreadMethod = GradientSpreadMethod.Repeat,
+                    GradientStops =
+                    {
+                        new(Colour(layer.TextureA), 0), new(Colour(layer.TextureA), .33),
+                        new(Colour(layer.TextureA.WithAlpha(0)), .34), new(Colour(layer.TextureB.WithAlpha(0)), .66),
+                        new(Colour(layer.TextureB), .67), new(Colour(layer.TextureB), 1)
+                    }
+                };
+            case Texture.Weave:
+                var side = 4 * Math.Sqrt(2);
+                var along = 4 / Math.Sqrt(2);
+                RectangleGeometry Square() => new(new Rect(0, 0, side, side));
+                return Tiled(new DrawingGroup
+                {
+                    Children =
+                    {
+                        new GeometryDrawing { Geometry = Square(), Brush = Lines(layer.TextureB, -along, -along, 0, .5) },
+                        new GeometryDrawing { Geometry = Square(), Brush = Lines(layer.TextureA, along, -along, 0, .5) }
+                    }
+                }, side, side);
+            case Texture.Felt:
+                // Two grids of dots, 5 and 7 apart, which come round together every 35.
+                var dots = new GeometryGroup { FillRule = FillRule.NonZero };
+                for (var x = 0; x < 7; x++)
+                for (var y = 0; y < 7; y++) dots.Children.Add(new EllipseGeometry(new Rect(x * 5 + 1.6, y * 5 + 1.6, 1.8, 1.8)));
+                for (var x = 0; x < 5; x++)
+                for (var y = 0; y < 5; y++) dots.Children.Add(new EllipseGeometry(new Rect(x * 7 + 4.6, y * 7 + 5.6, 1.8, 1.8)));
+                return Tiled(new GeometryDrawing { Geometry = dots, Brush = Brush(layer.TextureA) }, 35, 35);
+            case Texture.Foil:
+                var foil = new DrawingGroup();
+                var crease = new Pen(Brush(layer.TextureA), 1.2);
+                foreach (var (shape, lightness) in Creases.Value)
+                {
+                    // The darker a facet of foil.svg, the more it shades; the palest not at all.
+                    var shade = Math.Min(layer.TextureB.A, (100 - lightness) / 100 * .8);
+                    foil.Children.Add(new GeometryDrawing { Geometry = shape, Pen = crease, Brush = Brush(Rgba.Black.WithAlpha(shade)) });
+                }
+                return Tiled(foil, 300, 420);
+            default:
+                return null;
+        }
     }
+
+    /// <summary>The facets of recon-theme's foil.svg: each one's outline, and how light it is there.</summary>
+    private static readonly Lazy<IReadOnlyList<(Geometry Shape, double Lightness)>> Creases = new(() =>
+        System.Text.RegularExpressions.Regex
+            .Matches(ReconThemes.Text("foil.svg"), "<path fill=\"hsl\\(\\d+ \\d+% (\\d+)%\\)\" d=\"([^\"]+)\"")
+            .Select(m => (Geometry.Parse(m.Groups[2].Value), double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)))
+            .ToList());
 
     // Fine upright lines, like brushed metal.
     private static IBrush? Grain(double strength)
@@ -388,7 +482,10 @@ public partial class MainWindow
             foreach (var key in keys) resources[key] = brush;
         }
 
-        Set(button, "ButtonBackground", "ToggleButtonBackground", "ComboBoxBackground", "ButtonBackgroundDisabled",
+        Set(Brush(text.WithAlpha(.07)), "ButtonBackgroundDisabled", "ToggleButtonBackgroundDisabled", "ComboBoxBackgroundDisabled");
+        Set(Brush(text.WithAlpha(.7)), "ButtonForegroundDisabled", "ToggleButtonForegroundDisabled", "ComboBoxForegroundDisabled");
+        Set(Brush(text.WithAlpha(.3)), "ButtonBorderBrushDisabled", "ToggleButtonBorderBrushDisabled", "ComboBoxBorderBrushDisabled");
+        Set(button, "ButtonBackground", "ToggleButtonBackground", "ComboBoxBackground",
             "TextControlBackground", "TextControlBackgroundFocused");
         Set(hover, "ButtonBackgroundPointerOver", "ButtonBackgroundPressed", "ToggleButtonBackgroundPointerOver",
             "ToggleButtonBackgroundPressed", "ComboBoxBackgroundPointerOver", "ComboBoxBackgroundPressed",

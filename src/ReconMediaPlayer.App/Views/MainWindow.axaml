@@ -110,11 +110,13 @@
     <Grid Name="Root" RowDefinitions="Auto,*,0,Auto" ColumnDefinitions="Auto,*,Auto">
 
         <Border Name="TopBar" Grid.ColumnSpan="3" ZIndex="3">
+            <Border Name="TopGrain">
+            <Panel>
             <Border Name="TopSheen" Padding="6,1">
                 <DockPanel>
                 <Button Name="AppsButton" DockPanel.Dock="Right" IsVisible="False" ToolTip.Tip="Recon Towers apps"
                         AutomationProperties.Name="Recon Towers apps"
-                        Padding="8,3" Margin="6,0,0,0" CornerRadius="6" VerticalAlignment="Center">
+                        Padding="8,3" Margin="6,0,0,0" CornerRadius="{DynamicResource ControlCornerRadius}" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="3">
                         <Path Data="M0,0 H5 V5 H0 Z M7,0 H12 V5 H7 Z M0,7 H5 V12 H0 Z M7,7 H12 V12 H7 Z"
                               Fill="{Binding $parent[Button].Foreground}" VerticalAlignment="Center"/>
@@ -123,7 +125,7 @@
                     </StackPanel>
                 </Button>
                 <Button Name="PreferencesButton" DockPanel.Dock="Right" AutomationProperties.Name="Preferences" ToolTip.Tip="Preferences (Ctrl+,)"
-                        Padding="9,3" Margin="6,0,0,0" FontSize="12" CornerRadius="6" VerticalAlignment="Center">
+                        Padding="9,3" Margin="6,0,0,0" FontSize="12" CornerRadius="{DynamicResource ControlCornerRadius}" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="5">
                         <Path Width="14" Height="14" Stretch="Uniform" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center"
                               Stroke="{Binding $parent[Button].Foreground}"
@@ -132,7 +134,7 @@
                     </StackPanel>
                 </Button>
                 <Button Name="ThemeButton" DockPanel.Dock="Right" AutomationProperties.Name="Theme"
-                        Padding="10,3" Margin="6,0,0,0" FontSize="12" CornerRadius="6" VerticalAlignment="Center">
+                        Padding="10,3" Margin="6,0,0,0" FontSize="12" CornerRadius="{DynamicResource ControlCornerRadius}" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="5">
                         <Path Width="13" Height="13" Stretch="Uniform" StrokeThickness="1.6" StrokeJoin="Round" VerticalAlignment="Center"
                               Stroke="{Binding $parent[Button].Foreground}" Data="M20,14.5 A8.5,8.5 0 0 1 9.5,4 A8.5,8.5 0 1 0 20,14.5 Z"/>
@@ -156,10 +158,15 @@
                 </Menu>
                 </DockPanel>
             </Border>
+            <views:LookTrim Name="TopTrim"/>
+            </Panel>
+            </Border>
         </Border>
 
         <!-- The Library layout's places to go. -->
         <Border Name="SideBar" Grid.Row="1" Grid.RowSpan="2" Width="190" ZIndex="1" IsVisible="False">
+            <Border Name="SideGrain">
+            <Panel>
             <Border Name="SideSheen" Padding="8,10">
                 <StackPanel Spacing="2">
                     <Button Name="HomeButton" Theme="{StaticResource Nav}" Content="Home" AutomationProperties.Name="Home"/>
@@ -174,6 +181,9 @@
                     <Button Name="NowButton" Theme="{StaticResource Nav}" Content="Now playing" AutomationProperties.Name="Now playing"/>
                     <Button Name="PlaylistViewButton" Theme="{StaticResource Nav}" Content="Play queue" AutomationProperties.Name="Play queue view"/>
                 </StackPanel>
+            </Border>
+            <views:LookTrim Name="SideTrim"/>
+            </Panel>
             </Border>
         </Border>
 
@@ -254,6 +264,8 @@
         </Border>
 
         <Border Name="QueuePanel" Grid.Row="1" Grid.Column="2" Width="290" ZIndex="1">
+            <Border Name="QueueGrain">
+            <Panel>
             <Border Name="QueueSheen">
                 <DockPanel>
                     <ListBox Name="PanelTabs" DockPanel.Dock="Top" AutomationProperties.Name="Beside the player" Background="Transparent"
@@ -291,6 +303,9 @@
                     </Panel>
                 </DockPanel>
             </Border>
+            <views:LookTrim Name="QueueTrim"/>
+            </Panel>
+            </Border>
         </Border>
 
         <!-- Home, the library and the playlists: shown in place of the screen and the queue. -->
@@ -299,6 +314,8 @@
 
         <!-- In full screen this moves on top of the picture. -->
         <Border Name="Controls" Grid.Row="3" Grid.ColumnSpan="3" ZIndex="2">
+            <Border Name="ControlsGrain">
+            <Panel>
             <Border Name="ControlsSheen" Padding="18,8,18,10">
                 <Grid Name="ControlsGrid" ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto" RowSpacing="4">
                     <StackPanel Name="MiniInfo" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" IsVisible="False">
@@ -427,6 +444,9 @@
                         </StackPanel>
                 </Grid>
             </Border>
+            <views:LookTrim Name="ControlsTrim"/>
+            </Panel>
+            </Border>
         </Border>
 
         <!-- The suite's update notice: solid, bottom centre, above the content. -->
@@ -456,6 +476,9 @@
                 </WrapPanel>
             </StackPanel>
         </Border>
+
+        <!-- Retro CRT's case: over everything, and nothing can be clicked on it. -->
+        <views:LookTrim Name="CaseTrim" Grid.RowSpan="4" Grid.ColumnSpan="3" ZIndex="10"/>
 
         <Border Name="Palette" Grid.RowSpan="4" Grid.ColumnSpan="3" ZIndex="6" IsVisible="False" Width="440" MaxHeight="380"
                 HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,36,12,12" Padding="8" CornerRadius="8"

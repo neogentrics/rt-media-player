@@ -41,6 +41,7 @@ public partial class MainViewModel
     {
         var (layout, repeat, size, colour, look, typeface) = (LayoutIndex, RepeatIndex, SubtitleSizeIndex, SubtitleColourIndex, LookIndex, TypefaceIndex);
         var sleep = SleepIndex;
+        var themeMode = ThemeModeIndex;
 
         var wasNothing = Words.Languages.Any(l => Words.In(l.Code, NothingKey) == Title);
 
@@ -54,7 +55,7 @@ public partial class MainViewModel
         RenameSound();
         RenameVisuals();
         SleepChoices = Said("No timer", "15 minutes", "30 minutes", "60 minutes", "End of chapter");
-        ThemeChoices[0].Label = Words.T("Auto (follow the system)");
+        ThemeModes = Said("Auto", "Light", "Dark");
         TypefaceChoices = TypefaceNames();
 
         // The pickers have just been told that nothing is chosen, and said so to the model: put the places back.
@@ -65,6 +66,7 @@ public partial class MainViewModel
         LookIndex = look;
         TypefaceIndex = typeface;
         SleepIndex = sleep;
+        ThemeModeIndex = themeMode;
         OnPropertyChanged(nameof(LanguageChoices));
         OnPropertyChanged(nameof(LanguageIndex));
         OnPropertyChanged(nameof(RepeatName));

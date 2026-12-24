@@ -9,6 +9,14 @@ public sealed class Palette(IReadOnlyDictionary<string, string> tokens)
 {
     public bool Dark => tokens.GetValueOrDefault("color-scheme") == "dark";
 
+    /// <summary>These tokens laid over the palette's own.</summary>
+    public Palette With(params (string Name, string Value)[] over)
+    {
+        var all = tokens.ToDictionary(t => t.Key, t => t.Value);
+        foreach (var (name, value) in over) all[name] = value;
+        return new Palette(all);
+    }
+
     /// <summary>The first of these tokens that is a colour.</summary>
     public Rgba Colour(params string[] names)
     {
@@ -91,7 +99,18 @@ public sealed record Theme(
     IReadOnlyList<string> Aliases,
     Palette Page,
     Palette Panel,
-    string Group = "");
+    string Group = "",
+    string Family = "",
+    string Tone = "");
+
+/// <summary>A colour family: one name, with a light and a dark theme (recon-theme v0.12.0).</summary>
+public sealed record ThemeFamily(string Id, string Label, string Group, string Light, string Dark)
+{
+    public string For(bool dark) => dark ? Dark : Light;
+}
+
+/// <summary>Light, Dark or whatever the computer is set to: a choice of its own, apart from the colours.</summary>
+public enum ThemeMode { Auto, Light, Dark }
 
 /// <summary>A heading in the theme list.</summary>
 public sealed record ThemeGroup(string Id, string Label);
@@ -105,6 +124,35 @@ public static partial class ReconThemes
     private static readonly Lazy<IReadOnlyList<Theme>> Loaded = new(() => Read(Text("theme.css"), Text("themes.json")));
 
     public static IReadOnlyList<Theme> All => Loaded.Value;
+
+    /// <summary>The colour families a person picks from, in order.</summary>
+    public static IReadOnlyList<ThemeFamily> Families { get; } = JsonDocument.Parse(Text("themes.json")).RootElement.GetProperty("families")
+        .EnumerateArray().Select(f => new ThemeFamily(f.GetProperty("id").GetString()!, f.GetProperty("label").GetString()!,
+            f.GetProperty("group").GetString()!, f.GetProperty("light").GetString()!, f.GetProperty("dark").GetString()!)).ToList();
+
+    public static ThemeFamily FamilyOf(Theme theme) => Families.First(f => f.Id == theme.Family);
+
+    /// <summary>
+    /// What a saved theme and mode stand for now. A setting from before there was a mode keeps the
+    /// light or dark it had; "auto", which was a theme of its own then, is Recon on Auto.
+    /// </summary>
+    public static (ThemeFamily Family, ThemeMode Mode) Saved(string? theme, string? mode)
+    {
+        var found = Find(theme);
+        var family = found is null ? Families[0] : FamilyOf(found);
+        if (Enum.TryParse<ThemeMode>(mode, ignoreCase: true, out var chosen) && Enum.IsDefined(chosen)) return (family, chosen);
+        return (family, found is null ? ThemeMode.Auto : found.Tone == "light" ? ThemeMode.Light : ThemeMode.Dark);
+    }
+
+    // The themes v0.12.0 took out, by the names people knew them by.
+    private static readonly Dictionary<string, string> Removed = new()
+    {
+        ["dusk"] = "Dusk", ["obsidian"] = "Obsidian", ["azure"] = "Azure", ["evergreen"] = "Evergreen",
+        ["evergreen-soft"] = "Evergreen Soft", ["scarlet"] = "Scarlet", ["solar"] = "Solar", ["aero"] = "Aero", ["aero-sky"] = "Aero Sky"
+    };
+
+    /// <summary>The old name of a saved theme that was taken out, to say so once; null for any other.</summary>
+    public static string? RemovedName(string? saved) => saved is null ? null : Removed.GetValueOrDefault(saved);
 
     /// <summary>The headings the themes are listed under, in order.</summary>
     public static IReadOnlyList<ThemeGroup> Groups { get; } = JsonDocument.Parse(Text("themes.json")).RootElement.GetProperty("groups")
@@ -161,7 +209,9 @@ public static partial class ReconThemes
                 entry.GetProperty("aliases").EnumerateArray().Select(a => a.GetString()!).ToList(),
                 new Palette(tokens),
                 new Palette(Merge(tokens, panel.GetValueOrDefault(id))),
-                entry.GetProperty("group").GetString()!);
+                entry.GetProperty("group").GetString()!,
+                entry.GetProperty("family").GetString()!,
+                entry.GetProperty("tone").GetString()!);
         }).ToList();
     }
 

@@ -1,3 +1,4 @@
+using ReconMediaPlayer.Core.Theming;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -103,7 +104,10 @@ public partial class MainWindow
             new("Show all commands", "Ctrl+K", ShowPalette, Key.K, ctrl),
             new("Preferences", "Ctrl+,", ShowSettings, Key.OemComma, ctrl),
             new("Recon Towers apps", "", ShowApps),
-            .. Model.ThemeChoices.Select(t => new PlayerCommand($"Theme: {(t.Id == "auto" ? "Auto (follow the system)" : t.Label)}", "", () => Model.SelectedTheme = t)),
+            .. Model.ThemeChoices.Select(t => new PlayerCommand($"Theme: {t.Label}", "", () => Model.SelectedTheme = t)),
+            new PlayerCommand("Theme: Auto (follow the system)", "", () => Model.ThemeModeIndex = (int)ThemeMode.Auto),
+            new PlayerCommand("Theme: Light", "", () => Model.ThemeModeIndex = (int)ThemeMode.Light),
+            new PlayerCommand("Theme: Dark", "", () => Model.ThemeModeIndex = (int)ThemeMode.Dark),
             .. Model.LayoutChoices.Select((name, i) => new PlayerCommand($"Layout: {Enum.GetNames<PlayerLayout>()[i]}", "", () => Model.LayoutIndex = i)),
             .. Model.LookChoices.Select((name, i) => new PlayerCommand($"Look: {name}", "", () => Model.LookIndex = i)),
             .. Model.TypefaceChoices.Select((name, i) => new PlayerCommand($"Typeface: {name}", "", () => Model.TypefaceIndex = i)),

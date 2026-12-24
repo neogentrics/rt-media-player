@@ -163,8 +163,9 @@ public partial class MainWindow
         else Place(QueuePanel, 1, 2, 2, 1);
         QueuePanel.Width = layout == PlayerLayout.Classic ? 290 : double.NaN;
         QueuePanel.Margin = compact ? new Thickness(10) : default;
-        QueuePanel.CornerRadius = new CornerRadius(compact ? 10 : 0);
-        QueueSheen.CornerRadius = QueuePanel.CornerRadius;
+        var round = _skin?.Corners.Bar ?? 0; // the look's corners
+        QueuePanel.CornerRadius = new CornerRadius(compact ? Math.Max(10, round) : round);
+        QueueGrain.CornerRadius = QueueSheen.CornerRadius = QueuePanel.CornerRadius;
         QueuePanel.Padding = compact ? new Thickness(0, 6) : default;
         var chapters = Model.ShowChapters;
         // The tabs name the two, so the heading doesn't say it again.

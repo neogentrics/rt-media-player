@@ -38,6 +38,7 @@ public partial class MainWindow
             Choices("L_ayout", Model.LayoutChoices, Model.LayoutIndex, i => Model.LayoutIndex = i),
             Choices("_Theme", Model.ThemeChoices.Select(t => t.Label), Model.ThemeChoices.ToList().IndexOf(Model.SelectedTheme),
                 i => Model.SelectedTheme = Model.ThemeChoices[i]),
+            Choices("Light or _dark", Model.ThemeModes, Model.ThemeModeIndex, i => Model.ThemeModeIndex = i),
             Choices("_Look", Model.ShownLooks, Model.ShownLookIndex, i => Model.ShownLookIndex = i),
             .. Model.CanBeBlue ? new Control[] { Tick("_Blue version", Model.BlueVersion, () => Model.BlueVersion = !Model.BlueVersion) } : [],
             Choices("Typefa_ce", Model.TypefaceChoices, Model.TypefaceIndex, i => Model.TypefaceIndex = i),

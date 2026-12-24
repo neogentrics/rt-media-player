@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-24
+
+### In short
+
+- New colour choices: light, dark or automatic, then a colour family. The looks are redrawn to match the other Recon Towers apps.
+
+### Changed
+- **Theme:** light or dark is now its own choice, and each of the 14 colour families has a light and a dark version. A theme that was taken out is replaced by the nearest one, and you are told once.
+- **Looks:** Metallic, Holographic, Neon Glow, Retro CRT, Carbon Fibre and Matte are drawn again, and corners go with the look. Now shared with the other Recon Towers apps (recon-theme 0.12.0).
+- **Buttons** that are switched off are flat and faint, with the mark still readable.
+
 ## [1.14.0] - 2026-12-24
 
 ### In short

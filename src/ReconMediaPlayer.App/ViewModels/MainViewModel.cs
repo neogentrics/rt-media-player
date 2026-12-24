@@ -11,26 +11,41 @@ using ReconMediaPlayer.Core.Theming;
 
 namespace ReconMediaPlayer.App.ViewModels;
 
-/// <param name="Id">What is saved: a theme's id, or "auto".</param>
+/// <param name="Id">A colour family's id. Each has a light and a dark theme.</param>
 public sealed partial class ThemeChoice(string id, string label) : ObservableObject
 {
     public string Id { get; } = id;
 
-    /// <summary>The theme's page and accent colours, for its card in the Theme window.</summary>
-    public IBrush Page { get; } = Swatch(id, accent: false);
-    public IBrush Accent { get; } = Swatch(id, accent: true);
+    public string Label { get; } = label;
 
-    // Auto shows the dark and the light theme it chooses between.
-    private static IBrush Swatch(string id, bool accent)
+    /// <summary>The page and accent colours it shows now, for its card in the Theme window.</summary>
+    [ObservableProperty] private IBrush _page = Brushes.Transparent;
+    [ObservableProperty] private IBrush _accent = Brushes.Transparent;
+
+    /// <summary>On Auto a card shows both versions: the light one on the left, the dark one on the right.</summary>
+    public void Paint(ThemeMode mode)
     {
-        var theme = ReconThemes.Find(id) ?? ReconThemes.Find(accent ? "light" : "dark")!;
-        var skin = Skin.For(theme, Look.Solid);
-        var colour = accent && ReconThemes.Find(id) is not null ? skin.Accent : skin.Page;
-        return new SolidColorBrush(Color.FromArgb(255, colour.R, colour.G, colour.B));
+        var family = ReconThemes.Families.First(f => f.Id == Id);
+        var light = Skin.For(ReconThemes.Find(family.Light)!, Look.Solid);
+        var dark = Skin.For(ReconThemes.Find(family.Dark)!, Look.Solid);
+        static Color Of(Rgba c) => Color.FromArgb(255, c.R, c.G, c.B);
+        Page = mode switch
+        {
+            ThemeMode.Light => new SolidColorBrush(Of(light.Page)),
+            ThemeMode.Dark => new SolidColorBrush(Of(dark.Page)),
+            _ => new LinearGradientBrush
+            {
+                StartPoint = new Avalonia.RelativePoint(0, 0, Avalonia.RelativeUnit.Relative),
+                EndPoint = new Avalonia.RelativePoint(1, 0, Avalonia.RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new GradientStop(Of(light.Page), 0), new GradientStop(Of(light.Page), .5),
+                    new GradientStop(Of(dark.Page), .5), new GradientStop(Of(dark.Page), 1)
+                }
+            }
+        };
+        Accent = new SolidColorBrush(Of(mode == ThemeMode.Light ? light.Accent : dark.Accent));
     }
-
-    /// <summary>What the picker shows. Only Auto's is words: the others are the themes' own names.</summary>
-    [ObservableProperty] private string _label = label;
 }
 
 public enum SaveResult
@@ -99,11 +114,8 @@ public partial class MainViewModel : ObservableObject
         Engine = engine;
         Library = new LibraryViewModel(data);
         Books = new ReconMediaPlayer.Core.Library.Books(data);
-        ThemeChoices =
-        [
-            new ThemeChoice("auto", Words.T("Auto (follow the system)")),
-            .. ReconThemes.All.Select(t => new ThemeChoice(t.Id, t.Label))
-        ];
+        ThemeChoices = ReconThemes.Families.Select(f => new ThemeChoice(f.Id, f.Label)).ToList();
+        foreach (var choice in ThemeChoices) choice.Paint(ThemeMode.Auto);
         _selectedTheme = ThemeChoices[0];
         _volume = engine.Volume;
         WatchPlaylist();
@@ -223,6 +235,19 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private int _subtitleSizeIndex = 1;
     [ObservableProperty] private int _subtitleColourIndex;
     [ObservableProperty] private ThemeChoice _selectedTheme;
+
+    /// <summary>Auto, Light, Dark, in the order of <see cref="ThemeMode"/>.</summary>
+    [ObservableProperty] private IReadOnlyList<string> _themeModes = Said("Auto", "Light", "Dark");
+
+    [ObservableProperty] private int _themeModeIndex;
+
+    public ThemeMode Mode => (ThemeMode)Math.Max(0, ThemeModeIndex);
+
+    partial void OnThemeModeIndexChanged(int value)
+    {
+        if (value < 0) return;
+        foreach (var choice in ThemeChoices) choice.Paint((ThemeMode)value);
+    }
     [ObservableProperty] private int _lookIndex;
 
     /// <summary>
@@ -443,7 +468,9 @@ public partial class MainViewModel : ObservableObject
         settings.SubtitleSize = SubtitleSizeIndex;
         settings.SubtitleColour = SubtitleColourIndex;
         settings.CheckUpdates = CheckUpdates;
-        settings.Theme = SelectedTheme?.Id ?? "auto";
+        var family = ReconThemes.Families.FirstOrDefault(f => f.Id == SelectedTheme?.Id) ?? ReconThemes.Families[0];
+        settings.Theme = family.For(Mode != ThemeMode.Light);
+        settings.ThemeMode = Mode.ToString().ToLowerInvariant();
         settings.Look = ((Look)Math.Max(0, LookIndex)).ToString();
         settings.Typeface = Typeface.Id;
         settings.Layout = ((PlayerLayout)Math.Max(0, LayoutIndex)).ToString();
@@ -490,8 +517,9 @@ public partial class MainViewModel : ObservableObject
         SubtitleColourIndex = Math.Clamp(settings.SubtitleColour, 0, SubtitleColours.Count - 1);
         Shuffle = settings.Shuffle;
         CheckUpdates = settings.CheckUpdates;
-        var id = ReconThemes.Find(settings.Theme)?.Id;
-        SelectedTheme = ThemeChoices.FirstOrDefault(c => c.Id == id) ?? ThemeChoices[0];
+        var (colours, mode) = ReconThemes.Saved(settings.Theme, settings.ThemeMode);
+        SelectedTheme = ThemeChoices.First(c => c.Id == colours.Id);
+        ThemeModeIndex = (int)mode;
         LookIndex = Enum.TryParse<Look>(settings.Look, out var look) && Enum.IsDefined(look) ? (int)look : 0;
         TypefaceIndex = Math.Max(0, Typefaces.All.ToList().FindIndex(t => t.Id == settings.Typeface));
 
@@ -507,6 +535,10 @@ public partial class MainViewModel : ObservableObject
         Library.Recent = RememberRecent
             ? (settings.Recent ?? []).Where(e => !string.IsNullOrEmpty(e?.Path) && e.Title is not null).Take(ReconMediaPlayer.Core.Library.Recent.Most).ToList()
             : [];
+
+        // A theme that was taken out is said once: what is saved from now on is the one that replaced it.
+        if (ReconThemes.RemovedName(settings.Theme) is { } gone)
+            Message = Words.F("{0} is now {1}. You can change it under Theme.", gone, SelectedTheme.Label);
 
         if (!queue || settings.Queue is not { Items: not null } saved) return;
         saved.RestoreTo(Queue);
