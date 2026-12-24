@@ -43,6 +43,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [v1.13](#v113--video-discs) | DVDs, Blu-ray and video discs | Planned, 🛡️ |
 | [v1.14](#v114--copying-cds) | Copying Audio CDs to files | Planned, 🛡️ |
 | [v1.15](#v115--tracker-and-game-music) | Tracker and game music | Planned |
+| [v1.16](#v116--watched-folders-and-album-information) | Watched folders and album information ([#95](https://github.com/neogentrics/rt-media-player/issues/95)) | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
 | [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |
 
@@ -292,6 +293,17 @@ Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and ar
 C64 `.sid` files wait on a player of our own (see Later).
 
 **Test:** a short made-up module of each kind plays to the end and the length matches.
+
+## v1.16 — Watched folders and album information
+
+Asked for in [#95](https://github.com/neogentrics/rt-media-player/issues/95).
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 Watched folders | M | New music in the chosen folders appears in the library without doing anything, while the player runs. |
+| 🙋 Album information | L | Looks each album up online and keeps the cover and names on this computer: beside the music, or in a data folder chosen at first start. Off until turned on. The music files are not rewritten. Which service to use is still to be chosen. |
+
+**Test:** copy a made-up file into a watched folder and see it listed; turn the lookup on against a stand-in service and see what it saved, and that nothing is sent while it is off.
 
 ## Later — only if needed
 
