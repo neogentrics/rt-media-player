@@ -1,6 +1,6 @@
 {
   "now": {
-    "title": "Version 1.11.0 is out",
+    "title": "Version 1.12.0 is out",
     "note": "Windows, Mac and Linux all play with nothing else to install, and all three have downloads that keep themselves current or say when to.",
     "items": [
       {
@@ -9,7 +9,7 @@
       },
       {
         "title": "Next",
-        "text": "1.12: working with the other Recon Towers apps."
+        "text": "Video discs (1.13). Gapless playback and crossfade, once decided."
       },
       {
         "title": "Later",

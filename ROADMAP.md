@@ -39,7 +39,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [v1.9](#v19--sound) | Sound: equaliser, gapless, volume levelling | ✅ Equaliser and even volume [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.11.0) 24 December 2026, in 1.11.0; gapless and crossfade still to come |
 | [v1.10](#v110--skins) | Skins and the mini-player | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.11.0) 24 December 2026, in 1.11.0 |
 | [v1.11](#v111--visualisers) | Visualisers | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.11.0) 24 December 2026, in 1.11.0 |
-| [v1.12](#v112--the-suite) | Working with the other apps | Planned |
+| [v1.12](#v112--the-suite) | Working with the other apps | Released 24 Dec (1.12.0); "link all" waits for recon-core |
 | [v1.13](#v113--video-discs) | DVDs, Blu-ray and video discs | Planned, 🛡️ |
 | [v1.14](#v114--copying-cds) | Copying Audio CDs to files | Planned, 🛡️ |
 | [v1.15](#v115--tracker-and-game-music) | Tracker and game music | Planned |

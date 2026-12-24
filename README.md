@@ -64,7 +64,7 @@ On Windows, Mac and Linux, with the shared Recon Towers themes and looks.
 
 ### What's next
 
-1.11.0 added audio CDs (not yet tried with a real disc on any system), an equaliser, even volume, skins, a mini-player and a visualiser. Working with the other Recon Towers apps is next; gapless playback and crossfade come after. Everything is in the [roadmap](ROADMAP.md).
+1.11.0 added audio CDs (not yet tried with a real disc on any system), an equaliser, even volume, skins, a mini-player and a visualiser. 1.12.0 added one window for opened files, linking with the other Recon Towers apps and transcripts for recordings. Gapless playback and crossfade come after. Everything is in the [roadmap](ROADMAP.md).
 
 | | |
 |---|---|

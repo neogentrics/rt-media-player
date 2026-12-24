@@ -26,6 +26,7 @@ RT Media Player plays your music and videos. Pick a guide on the left, or search
 - Skins and the mini-player: guide 13
 - Make your own skin: guide 14
 - Visualiser: guide 15
+- Linked apps: guide 16
 
 ## Common questions
 

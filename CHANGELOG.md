@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.12.0]
+
+### In short
+- **One window.** Files opened while the player is running open in it.
+- **Linked apps.** Other Recon Towers apps can link with the player, after you say yes. Off until you turn it on.
+- **Recon Towers apps.** The new icon at the top right shows what is on this computer.
+- **Transcripts.** A `.srt` or `.vtt` file next to a recording shows its words as it plays.
+
 ### Added
 - **Linked apps** (off until you turn it on in Settings): other Recon Towers apps on this computer can link with the player, after you say yes, and ask it to play a file.
 - **Transcripts:** a `.srt` or `.vtt` file beside a sound file shows its lines as it plays. **V** hides them.
