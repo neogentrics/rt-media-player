@@ -134,6 +134,7 @@ public partial class MainWindow
         Resources["PickedText"] = Brush(depth.PickedText);
         Resources["PickedShadow"] = Shadows(flat, "inset 0 1 0 0 #66FFFFFF, 0 2 5 0 #80000000");
         Resources["OrbMark"] = Brush(depth.OrbMark);
+        Resources["HoverRing"] = Brush(depth.OrbMiddle);
         Resources["OrbFill"] = crystal is not null ? Conic(crystal.PlayRim, Crystal.PlayFrom)
             : flat ? Brush(depth.OrbMiddle) : Radial(depth.OrbLight, depth.OrbMiddle, depth.OrbDark, 0.5, 0.78);
         Resources["OrbCentre"] = crystal is null ? Brushes.Transparent : Brush(crystal.PlayCentre);
@@ -146,6 +147,13 @@ public partial class MainWindow
             : flat
                 ? Shadows(false, $"0 0 0 2 {Hex(depth.Ring)}")
                 : Shadows(false, $"0 6 22 0 {Hex(depth.OrbMiddle.WithAlpha(0.75))}, 0 0 0 7 #FF241F2E, 0 0 0 6 {Hex(depth.Ring)}, 0 0 0 3 #FF15111C, inset 0 -3 6 0 #73000000");
+
+        // The play button's other face, worn while playing. In Crystal the rim stays the round
+        // buttons' and only the centre differs.
+        var other = depth.PlayingIsPicked;
+        Resources["OrbPlayingFill"] = crystal is null && other ? Resources["PickedFill"] : Resources["RoundPlate"];
+        Resources["OrbPlayingCentre"] = crystal is null ? Brushes.Transparent : Brush(other ? depth.Picked : depth.Plate);
+        Resources["OrbPlayingMark"] = Brush(other ? depth.PickedText : depth.Mark);
 
         ButtonDock.Background = Brush(depth.Dock);
         ButtonDock.BoxShadow = Shadows(flat, dark ? "inset 0 3 8 0 #CC000000, 0 1 0 0 #4DFFFFFF" : "inset 0 3 7 0 #4D000000, 0 1 0 0 #FFFFFFFF");
@@ -229,7 +237,7 @@ public partial class MainWindow
         Recess.BoxShadow = Shadows(d.Flat, "inset 0 6 22 0 #D9000000, inset 0 0 0 1 #FF000000");
         Recess.BorderThickness = new Thickness(d.Flat ? 1 : 0);
         Recess.BorderBrush = Brushes.White;
-        TitleText.Foreground = Brush(d.ScreenText);
+        TitleText.Foreground = SpokenText.Foreground = Brush(d.ScreenText);
         NowLabel.Foreground = BigTime.Foreground = Brush(d.ScreenAccent);
         DetailsText.Foreground = BigLength.Foreground = Brush(d.ScreenSoft);
     }

@@ -39,10 +39,12 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [v1.9](#v19--sound) | Sound: equaliser, gapless, volume levelling | ✅ Equaliser and even volume [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.11.0) 24 December 2026, in 1.11.0; gapless and crossfade still to come |
 | [v1.10](#v110--skins) | Skins and the mini-player | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.11.0) 24 December 2026, in 1.11.0 |
 | [v1.11](#v111--visualisers) | Visualisers | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.11.0) 24 December 2026, in 1.11.0 |
-| [v1.12](#v112--the-suite) | Working with the other apps | Planned |
-| [v1.13](#v113--video-discs) | DVDs, Blu-ray and video discs | Planned, 🛡️ |
+| [v1.12](#v112--the-suite) | Working with the other apps | Released 24 Dec (1.12.0); "link all" waits for recon-core |
+| [v1.13](#v113--video-discs) | DVDs, Blu-ray and video discs, and drives in the sidebar ([#103](https://github.com/neogentrics/rt-media-player/issues/103), [#104](https://github.com/neogentrics/rt-media-player/issues/104)) | Planned, 🛡️ |
 | [v1.14](#v114--copying-cds) | Copying Audio CDs to files | Planned, 🛡️ |
 | [v1.15](#v115--tracker-and-game-music) | Tracker and game music | Planned |
+| [v1.16](#v116--watched-folders-and-album-information) | Watched folders and album information ([#95](https://github.com/neogentrics/rt-media-player/issues/95), [#99](https://github.com/neogentrics/rt-media-player/issues/99), [#100](https://github.com/neogentrics/rt-media-player/issues/100)) | Planned |
+| [v1.17](#v117--more-visualisers) | More visualisers ([#98](https://github.com/neogentrics/rt-media-player/issues/98)) | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
 | [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |
 
@@ -262,6 +264,8 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 | 🙋 Blu-ray folders, images and discs | L | An unprotected Blu-ray (a `BDMV` folder, an `.iso`, or the disc in the drive): the main movie, chapters, audio and subtitle tracks. Blu-ray menus written in Java are not played and aren't promised. A Blu-ray that is only a data disc of ordinary files already plays from v1.0, with no disc code. |
 | Shop-bought discs say why | S | Opening a copy-protected DVD or Blu-ray shows a plain message that says it is protected and isn't supported, never a blank screen. |
 | Video CD | S | VCD and SVCD. |
+| 🙋 One entry per disc drive | M | In place of the single *Audio CD* entry: "CD drive", "DVD drive" or "Blu-ray drive" for each one the computer has, named after the disc when that is known, and nothing when there is no drive. Windows, Mac and Linux. ([#103](https://github.com/neogentrics/rt-media-player/issues/103)) |
+| 🙋 USB drives | M | A plugged-in drive appears in the sidebar while it is there, and its music and videos play from it. Copying onto the drive was not asked for and isn't planned. ([#104](https://github.com/neogentrics/rt-media-player/issues/104)) |
 
 🙋 **Plan, 9 December (owner's decision on GPL): DVD menus written by us.** The DVD menu libraries are GPL, and the owner chose to stay proprietary, so the plan is our own menu code, written clean-room from the public DVD-Video format description and never from GPL code. A plan only: nothing is built, and the first try of v1.13 stays the video files without menus. Opening copy-protected discs stays out, for legal reasons as well as licence ones.
 
@@ -292,6 +296,30 @@ Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and ar
 C64 `.sid` files wait on a player of our own (see Later).
 
 **Test:** a short made-up module of each kind plays to the end and the length matches.
+
+## v1.16 — Watched folders and album information
+
+Asked for in [#95](https://github.com/neogentrics/rt-media-player/issues/95), [#99](https://github.com/neogentrics/rt-media-player/issues/99) and [#100](https://github.com/neogentrics/rt-media-player/issues/100).
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 Watched folders | M | New music and videos in the chosen folders appear in the library without doing anything, while the player runs. Videos are only listed and played: nothing is looked up for them. |
+| 🙋 A Library page | M | A *Library* entry beside Home that shows everything together. Music, Videos and the other entries stay. |
+| 🙋 Right-click in the library | S | Import files, or add a folder to watch, from the empty library or among the songs. |
+| 🙋 Album information | L | Looks each album up online and keeps the cover and names on this computer: beside the music, or in a data folder chosen at first start. Suggested: off until turned on. The music files are not rewritten. Which service to use is still to be chosen, and its terms checked first. |
+| 🙋 Disc information | M | An inserted CD is looked up by itself, so its names are there before it is copied. An inserted DVD or Blu-ray is looked up as a film or a TV show (the owner was thinking aloud here). Which database is still to be chosen. |
+
+**Test:** copy a made-up file into a watched folder and see it listed; turn the lookup on against a stand-in service and see what it saved, and that nothing is sent while it is off.
+
+## v1.17 — More visualisers
+
+Asked for in [#98](https://github.com/neogentrics/rt-media-player/issues/98).
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 More styles | M | More to pick from than Bars, Scope and Flow, each with a moving preview. All drawn by the player itself. |
+
+**Test:** every style draws from a made-up sound, moves in the preview and stays still in calm mode.
 
 ## Later — only if needed
 

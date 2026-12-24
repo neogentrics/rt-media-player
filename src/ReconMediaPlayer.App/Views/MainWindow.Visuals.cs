@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Media;
+using ReconMediaPlayer.App.ViewModels;
 
 namespace ReconMediaPlayer.App.Views;
 
@@ -9,6 +10,34 @@ public partial class MainWindow
     private VisualFeed _visuals = null!;
 
     public VisualiserWindow? OpenVisualiser => _visualiserWindow;
+
+    /// <summary>The visualiser behind the title, while it is there.</summary>
+    public VisualiserView? StageView => StageVisual.Child as VisualiserView;
+
+    private void FollowStageVisual()
+    {
+        Model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(MainViewModel.SoundToDraw) or nameof(MainViewModel.HasPicture)
+                or nameof(MainViewModel.CalmVisuals) or nameof(MainViewModel.VisualsOnStage))
+                ShowStageVisual();
+        };
+        PropertyChanged += (_, e) =>
+        {
+            if (e.Property == WindowStateProperty || e.Property == IsVisibleProperty) ShowStageVisual();
+        };
+    }
+
+    // There only while it moves: taking it away also stops the second reading of the file.
+    private void ShowStageVisual()
+    {
+        var on = Model is { VisualsOnStage: true, SoundToDraw: true, CalmVisuals: false, HasPicture: false }
+            && IsVisible && WindowState != WindowState.Minimized;
+        if (!on) StageVisual.Child = null;
+        else if (StageVisual.Child is null)
+            StageVisual.Child = new VisualiserView(_visuals, () => (VisualStyle)Model.VisualStyleIndex, () => Model.CalmVisuals,
+                () => Behind);
+    }
 
     public void ShowVisualiser()
     {
@@ -22,6 +51,9 @@ public partial class MainWindow
         DressWindow(window, Skin);
         window.Show((Window?)_skinWindow ?? this);
     }
+
+    // Behind the title, so thin enough that the words stay easy to read.
+    private IBrush Behind => new SolidColorBrush((VisualColour as ISolidColorBrush)?.Color ?? Colors.Gray, 0.38);
 
     // The theme's accent, on the dark stage.
     private IBrush VisualColour => Brush(Skin.Accent);

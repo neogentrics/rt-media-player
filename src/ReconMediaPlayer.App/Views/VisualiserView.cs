@@ -23,7 +23,7 @@ public sealed class VisualiserView : Control
     private readonly Func<IBrush> _colour;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(33) };
     private sbyte[] _wave = VisualFrame.Silence.Wave;
-    private double _turn;
+    private double _turn, _previewed;
     private bool _still;
 
     public VisualiserView(VisualFeed feed, Func<VisualStyle> style, Func<bool> calm, Func<IBrush> colour)
@@ -36,6 +36,9 @@ public sealed class VisualiserView : Control
 
     /// <summary>The height of each bar as drawn, 0 to 255.</summary>
     public byte[] Shown { get; } = new byte[Spectrum.Bands];
+
+    /// <summary>True while a made-up sound is to be drawn, to show the style with no music.</summary>
+    public Func<bool> Preview { get; init; } = () => false;
 
     /// <summary>One step of the movement.</summary>
     public void Tick()
@@ -51,7 +54,7 @@ public sealed class VisualiserView : Control
         else
         {
             _still = false;
-            var frame = _feed.Now();
+            var frame = Preview() ? VisualFrame.Preview(_previewed += 0.033) : _feed.Now();
             for (var i = 0; i < Shown.Length; i++) Shown[i] = (byte)Math.Max(frame.Levels[i], Shown[i] - Fall);
             _wave = frame.Wave;
             _turn += 0.004 + Shown.Average(b => (double)b) / 255 * 0.02;

@@ -1,5 +1,6 @@
 using ReconMediaPlayer.Core.Language;
 using ReconMediaPlayer.Core.Suite;
+using ReconMediaPlayer.Core.Suite.Link;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -56,6 +57,12 @@ public partial class App : Application
                 ?? LooseUpdater.ForThisCopy(installed.Version, Environment.GetEnvironmentVariable("APPIMAGE")) ?? (IUpdater)installed;
             if (unsupported is not null) updater = new NoUpdates(updater.Version, Words.T(unsupported));
             var window = new MainWindow(engine, store, restoreQueue: args.Length == 0, updater: updater);
+            // Only the one player listens for linked apps: a second one has no place of its own to.
+            if (Program.Running is not null)
+            {
+                var data = SessionStore.DefaultFolder();
+                window.UseAppLink(InstalledFile.AppLinkFolder(), data, KeySafe.ForThisComputer(data));
+            }
             // Once only: the window is shown again each time a skin is left.
             var started = false;
             window.Opened += (_, _) =>

@@ -262,4 +262,21 @@ public class ThemeTests
 
     private static List<Rgba> Colours(Fill fill) =>
         new[] { 0.0, .25, .5, .75, 1.0 }.Select(fill.At).Concat(fill.Stops.Select(s => s.Colour)).Distinct().ToList();
+
+    /// <summary>The play button must not look the same playing as paused.</summary>
+    [Fact]
+    public void PlayingAndPausedLookDifferentInEveryTheme()
+    {
+        var failures = new List<string>();
+        foreach (var theme in ReconThemes.All)
+        foreach (var look in Enum.GetValues<Look>())
+        {
+            var skin = Skin.For(theme, look);
+            var depth = Depth.For(theme, skin, look);
+            var playing = depth.PlayingIsPicked ? depth.Picked : depth.Plate;
+            var apart = Depth.Apart(depth.PausedFace, playing.At(0.5));
+            if (apart < 60) failures.Add($"{theme.Id} {look}: {apart}");
+        }
+        Assert.True(failures.Count == 0, $"{failures.Count} look alike:\n" + string.Join("\n", failures));
+    }
 }

@@ -338,7 +338,17 @@ public partial class MainViewModel : ObservableObject
             Message = Words.T("Play a video first, then add its subtitles.");
             return;
         }
-        foreach (var path in paths) Engine.AddSubtitleFile(path);
+        foreach (var path in paths)
+        {
+            // A sound file has no picture for the engine to draw on: the player shows the lines.
+            if (Engine.Path is { } playing && MediaFiles.IsSound(playing) && Transcript.Reads(path))
+            {
+                if (Transcript.Load(path) is not { } words) continue;
+                (_transcript, _transcriptFor, _transcriptHidden) = (words, _shown, false);
+                Speak();
+            }
+            else Engine.AddSubtitleFile(path);
+        }
     }
 
     /// <summary>Reads the tracks of what is playing, when the person asks to see them.</summary>
@@ -375,6 +385,7 @@ public partial class MainViewModel : ObservableObject
 
     private void ApplySubtitleStyle()
     {
+        OnPropertyChanged(nameof(SpokenSize));
         if (SubtitleSizeIndex < 0 || SubtitleColourIndex < 0) return;
         Engine.SubtitleStyle = new SubtitleStyle(Scales[SubtitleSizeIndex], Colours[SubtitleColourIndex]);
     }
@@ -410,7 +421,9 @@ public partial class MainViewModel : ObservableObject
         KeepSound(settings);
         settings.VisualiserStyle = VisualStyleIndex;
         settings.CalmVisuals = _calmChosen;
+        settings.VisualsOnStage = VisualsOnStage;
         settings.RememberRecent = RememberRecent;
+        settings.AppLink = AppLinkOn;
         settings.Recent = Library.Recent.ToList();
         // Where it is this moment, which the last report of the time may be behind.
         if (!resuming && Engine.State is PlayerState.Playing or PlayerState.Paused) KeepPlace(Engine.Position);
@@ -442,9 +455,11 @@ public partial class MainViewModel : ObservableObject
         TypefaceIndex = Math.Max(0, Typefaces.All.ToList().FindIndex(t => t.Id == settings.Typeface));
 
         RememberRecent = settings.RememberRecent;
+        AppLinkOn = settings.AppLink;
         OutputDevice = settings.OutputDevice ?? "";
         SkinChoice = settings.Skin ?? "";
         RestoreSound(settings);
+        VisualsOnStage = settings.VisualsOnStage;
         RestoreVisuals(settings.VisualiserStyle, settings.CalmVisuals,
             OperatingSystem.IsWindows() && !Views.WindowShape.Animations());
         Library.Recent = RememberRecent
@@ -635,6 +650,7 @@ public partial class MainViewModel : ObservableObject
         {
             ApplySound(item);
             Engine.Open(item.Path, _droppedSubtitles, start);
+            ReadTranscript(item, _droppedSubtitles);
             _droppedSubtitles = [];
             ReadTags(item, played: true);
             return;
@@ -651,7 +667,11 @@ public partial class MainViewModel : ObservableObject
 
     private void Show(QueueItem? item)
     {
-        if (item != _shown) LeaveBook();
+        if (item != _shown)
+        {
+            LeaveBook();
+            ForgetTranscript();
+        }
         _shown = item;
         Title = item?.Title ?? Nothing;
         Details = "";
@@ -705,6 +725,8 @@ public partial class MainViewModel : ObservableObject
     private void OnStateChanged()
     {
         IsPlaying = Engine.State == PlayerState.Playing;
+        SoundToDraw = Engine.State is PlayerState.Playing or PlayerState.Paused && Engine.Path is { } now
+            && MediaFiles.IsSound(now) && !WebAddress.Is(now) && !IsDiscTrack(now);
         // The sleep timer turns the sound down: playing again, or pausing after it, brings it back.
         if (Engine.State is PlayerState.Paused or PlayerState.Playing && SleepIndex == 0) Engine.Fade = 1;
         switch (Engine.State)
@@ -735,6 +757,7 @@ public partial class MainViewModel : ObservableObject
         if (Engine.Position > TimeSpan.Zero) _failures = 0;
         SetTime(Engine.Position, Engine.Duration);
         FollowBook();
+        Speak();
     }
 
     private void SetTime(TimeSpan position, TimeSpan duration)

@@ -5,6 +5,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.12.0]
+
+### In short
+- **One window.** Files opened while the player is running open in it.
+- **Linked apps.** Other Recon Towers apps can link with the player, after you say yes. Off until you turn it on.
+- **Recon Towers apps.** The new icon at the top right shows what is on this computer.
+- **Transcripts.** A `.srt` or `.vtt` file next to a recording shows its words as it plays.
+- **Visualiser in the main window.** It moves behind the title while music plays. View menu turns it off.
+- **Play controls.** A Stop button in every layout, a different colour while playing, and buttons that answer the pointer.
+
+### Added
+- **Linked apps** (off until you turn it on in Settings): other Recon Towers apps on this computer can link with the player, after you say yes, and ask it to play a file.
+- **Transcripts:** a `.srt` or `.vtt` file beside a sound file shows its lines as it plays. **V** hides them.
+- **The visualiser plays in the main window** behind the title while a sound file plays, with a choice of style in the View menu and in Settings.
+- **Recon Towers apps**, the icon at the top right and in the Tools menu: which apps are on this computer and whether each is linked.
+
 ### Changed
 - **One window:** files opened while the player is running open in it. Several chosen together all go into the queue.
 - On a Mac the player is offered under Open With.

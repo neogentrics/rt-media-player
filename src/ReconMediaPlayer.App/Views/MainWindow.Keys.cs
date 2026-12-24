@@ -61,6 +61,7 @@ public partial class MainWindow
             new("Mute or unmute", "M", () => Model.Muted = !Model.Muted, Key.M),
             new("Open the equaliser", "", ShowEqualiser),
             new("Open the visualiser", "", ShowVisualiser),
+            new("Visualiser in the window", "", () => Model.VisualsOnStage = !Model.VisualsOnStage),
             new("Add a skin", "", () => _ = PickSkin(this)),
             new("Mini-player", "Ctrl+M", ToggleMiniPlayer, Key.M, ctrl),
             new("Plain window", "Esc in a skin", LeaveSkin),
@@ -101,6 +102,7 @@ public partial class MainWindow
             new("About RT Media Player", "", ShowAbout),
             new("Show all commands", "Ctrl+K", ShowPalette, Key.K, ctrl),
             new("Settings", "Ctrl+,", ShowSettings, Key.OemComma, ctrl),
+            new("Recon Towers apps", "", ShowApps),
             .. Model.ThemeChoices.Select(t => new PlayerCommand($"Theme: {(t.Id == "auto" ? "Auto (follow the system)" : t.Label)}", "", () => Model.SelectedTheme = t)),
             .. Model.LayoutChoices.Select((name, i) => new PlayerCommand($"Layout: {Enum.GetNames<PlayerLayout>()[i]}", "", () => Model.LayoutIndex = i)),
             .. Model.LookChoices.Select((name, i) => new PlayerCommand($"Look: {name}", "", () => Model.LookIndex = i)),
@@ -187,6 +189,11 @@ public partial class MainWindow
 
     private void ToggleSubtitles()
     {
+        if (Model.HasTranscript)
+        {
+            Flash(Words.T(Model.ToggleTranscript() ? "Subtitles on" : "Subtitles off"));
+            return;
+        }
         Model.RefreshTracks();
         if (Model.SubtitleTracks.Count == 0)
         {

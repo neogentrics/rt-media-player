@@ -46,6 +46,20 @@ public sealed record Depth(
 
     private static readonly Rgba Black = new(0, 0, 0);
 
+    /// <summary>
+    /// The play button while playing wears the round buttons' face. Where that is too near its
+    /// paused colour (orange buttons under an orange accent), it wears the picked one.
+    /// </summary>
+    public bool PlayingIsPicked => Apart(Plate.At(0.5), PausedFace) is var plate && plate < 90
+        && Apart(Picked.At(0.5), PausedFace) > plate;
+
+    /// <summary>The middle of the play button while paused.</summary>
+    public Rgba PausedFace => Finish?.PlayCentre ?? OrbMiddle;
+
+    /// <summary>How far apart two colours look, roughly: from 0 to 765.</summary>
+    public static int Apart(Rgba one, Rgba other) =>
+        Math.Abs(one.R - other.R) + Math.Abs(one.G - other.G) + Math.Abs(one.B - other.B);
+
     // Words sit between these heights of a bar; its very top and bottom edges are only light.
     private static readonly double[] WhereWordsSit = [0.2, 0.35, 0.49, 0.5, 0.65, 0.8];
 

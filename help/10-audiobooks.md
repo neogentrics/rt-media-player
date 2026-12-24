@@ -27,3 +27,7 @@ Choose 15, 30 or 60 minutes, or End of chapter. The sound fades away and playbac
 J goes back 15 seconds and L goes ahead 30. The speed goes from half to three times normal, and voices keep their pitch.
 
 [[button: Show all commands | commands]]
+
+## Transcripts
+
+A `.srt` or `.vtt` file with the recording's name, next to it, shows its words as it plays. **V** hides them and brings them back. To use another file, choose **File**, **Load subtitle file**. The size follows the subtitle size in **Settings**.

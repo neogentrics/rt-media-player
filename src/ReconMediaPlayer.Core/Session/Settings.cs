@@ -49,11 +49,15 @@ public sealed class Settings
     public int VisualiserStyle { get; set; }
     /// <summary>No movement in the visualiser. Null: as the system's animation setting says.</summary>
     public bool? CalmVisuals { get; set; }
+    /// <summary>The visualiser behind the title in the main window while a sound file plays.</summary>
+    public bool VisualsOnStage { get; set; } = true;
     public bool EqualiserOn { get; set; }
     /// <summary>The equaliser for every file that has none of its own.</summary>
     public ReconMediaPlayer.Core.Sound.EqualiserChoice? Equaliser { get; set; }
     /// <summary>"off", "track" or "album".</summary>
     public string EvenVolume { get; set; } = "off";
+    /// <summary>Whether other Recon apps may link with this one. Off until the person turns it on.</summary>
+    public bool AppLink { get; set; }
     public SavedQueue? Queue { get; set; }
     // The playlist file the queue belongs to, and the entries that needed no saving (see
     // Queue/PlaylistFile.cs). Null in settings written before 1.4.1.

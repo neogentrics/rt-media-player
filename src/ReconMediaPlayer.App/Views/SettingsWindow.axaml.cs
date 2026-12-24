@@ -11,11 +11,12 @@ public partial class SettingsWindow : Window
 
     public SettingsWindow(MainViewModel model, Action restartToUpdate, Action showTheme, Func<Task> addFolder,
         Action showEqualiser, Func<Task> measureFolder, Action showVisualiser,
-        Func<Task> addSkin, Action removeSkin) : this()
+        Func<Task> addSkin, Action removeSkin, Action showApps) : this()
     {
         Localizer.Follow(this);
         DataContext = model;
         ThemeButton.Click += (_, _) => showTheme();
+        AppsWindowButton.Click += (_, _) => showApps();
         AddFolderButton.Click += async (_, _) => await addFolder();
         RemoveFolderButton.Click += (_, _) =>
         {

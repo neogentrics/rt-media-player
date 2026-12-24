@@ -40,6 +40,9 @@ public partial class MainWindow
                 i => Model.SelectedTheme = Model.ThemeChoices[i]),
             Choices("_Look", Model.LookChoices, Model.LookIndex, i => Model.LookIndex = i),
             Choices("Typefa_ce", Model.TypefaceChoices, Model.TypefaceIndex, i => Model.TypefaceIndex = i),
+            Tick("Visualiser in the _window", Model.VisualsOnStage, () => Model.VisualsOnStage = !Model.VisualsOnStage,
+                "Visualiser in the window"),
+            Choices("Visualiser st_yle", Model.VisualStyles, Model.VisualStyleIndex, i => Model.VisualStyleIndex = i),
             Run("Visuali_ser…", "Open the visualiser"),
             new Separator(),
             Choices("S_kin", Model.SkinNames, Model.SkinIndex, i => Model.SkinIndex = i),
@@ -50,6 +53,7 @@ public partial class MainWindow
         [
             Tick("_Hardware video decoding", Model.HardwareDecoding, () => Model.HardwareDecoding = !Model.HardwareDecoding,
                 "Hardware video decoding on or off"),
+            .. _link is null ? [] : new Control[] { Run("Recon Towers _apps…", "Recon Towers apps") },
             Run("All _commands…", "Show all commands"),
             Run("_Settings…", "Settings")
         ]);
@@ -201,7 +205,7 @@ public partial class MainWindow
         }
         var window = _settingsWindow = new SettingsWindow(Model, RestartToUpdate, ShowTheme, () => PickLibraryFolder(_settingsWindow!),
             ShowEqualiser, () => PickFolderToMeasure(_settingsWindow!), ShowVisualiser,
-            () => PickSkin(_settingsWindow!), RemoveSkin);
+            () => PickSkin(_settingsWindow!), RemoveSkin, ShowApps);
         window.Closed += (_, _) => _settingsWindow = null;
         DressWindow(window, Skin);
         window.Show(this);

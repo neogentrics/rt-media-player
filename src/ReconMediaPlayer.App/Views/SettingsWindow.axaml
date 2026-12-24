@@ -89,6 +89,14 @@
                             IsVisible="{Binding IsMeasuring}"/>
                 </WrapPanel>
                 <TextBlock Classes="note" Text="{Binding Message}" AutomationProperties.LiveSetting="Polite" IsVisible="{Binding IsMeasuring}"/>
+                <CheckBox IsChecked="{Binding VisualsOnStage}" AutomationProperties.Name="Visualiser in the window while music plays">
+                    <TextBlock Text="Visualiser in the window while music plays" TextWrapping="Wrap"/>
+                </CheckBox>
+                <Grid ColumnDefinitions="110,*">
+                    <TextBlock Classes="label" Text="Style"/>
+                    <ComboBox Grid.Column="1" AutomationProperties.Name="Visualiser style"
+                              ItemsSource="{Binding VisualStyles}" SelectedIndex="{Binding VisualStyleIndex}"/>
+                </Grid>
                 <WrapPanel ItemSpacing="14" LineSpacing="8">
                     <Button Name="VisualiserButton" Content="Visualiser…" AutomationProperties.Name="Open the visualiser"/>
                     <CheckBox Content="Calm mode" IsChecked="{Binding CalmVisuals}" AutomationProperties.Name="Calm mode: nothing moves"/>
@@ -129,6 +137,16 @@
                     <TextBlock Classes="heading" Text="File types"/>
                     <TextBlock Classes="note" Text="Windows keeps the choice of which app opens each kind of file."/>
                     <Button Name="FileTypesButton" Content="Choose in Windows settings…" AutomationProperties.Name="Choose file types in Windows settings"/>
+                </StackPanel>
+
+                <StackPanel Spacing="8" IsVisible="{Binding CanAppLink}">
+                    <Separator/>
+                    <TextBlock Classes="heading" Text="Linked Apps"/>
+                    <CheckBox IsChecked="{Binding AppLinkOn}" AutomationProperties.Name="Let other Recon Towers apps on this computer link with this app">
+                        <TextBlock Text="Let other Recon Towers apps on this computer link with this app" TextWrapping="Wrap"/>
+                    </CheckBox>
+                    <TextBlock Classes="note" Text="Linked apps can send each other documents. You approve each app once, and no account is needed."/>
+                    <Button Name="AppsWindowButton" Content="Recon Towers apps" AutomationProperties.Name="Recon Towers apps"/>
                 </StackPanel>
 
                 <Separator/>

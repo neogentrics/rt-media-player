@@ -39,6 +39,7 @@ public partial class MainWindow : Window
         _visuals = new VisualFeed(engine);
         Model = new MainViewModel(engine, store?.Folder) { Updater = updater };
         DataContext = Model;
+        FollowStageVisual();
 
         Video.Attach(engine);
         Video.FrameShown += () => Model.HasPicture = true;
