@@ -21,12 +21,21 @@ public sealed class VideoView : Control
     public void Attach(PlayerEngine engine)
     {
         _engine = engine;
-        engine.Video.FrameReady += () =>
-        {
-            // If the window is busy, skip frames rather than queue them up.
-            if (Interlocked.Exchange(ref _pending, 1) == 0)
-                Dispatcher.UIThread.Post(CopyFrame, DispatcherPriority.Render);
-        };
+        engine.Video.FrameReady += OnFrame;
+    }
+
+    /// <summary>For a view that goes away before the engine does.</summary>
+    public void Detach()
+    {
+        if (_engine is not null) _engine.Video.FrameReady -= OnFrame;
+        _engine = null;
+    }
+
+    private void OnFrame()
+    {
+        // If the window is busy, skip frames rather than queue them up.
+        if (Interlocked.Exchange(ref _pending, 1) == 0)
+            Dispatcher.UIThread.Post(CopyFrame, DispatcherPriority.Render);
     }
 
     public void Clear()

@@ -193,6 +193,7 @@ public partial class MainWindow
         if (_settingsWindow is not null) DressWindow(_settingsWindow, skin);
         if (_themeWindow is not null) DressWindow(_themeWindow, skin);
         if (_equaliserWindow is not null) DressWindow(_equaliserWindow, skin);
+        if (_visualiserWindow is not null) DressWindow(_visualiserWindow, skin);
     }
 
     // The page's colours, for a window itself and what opens straight from it.

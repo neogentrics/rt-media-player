@@ -35,6 +35,8 @@
     <AvaloniaResource Include="Assets/fonts/**" />
     <!-- For the Linux menu entry, which is written before the window toolkit starts. -->
     <EmbeddedResource Include="../../build/icon.png" LogicalName="icon.png" />
+    <!-- The skins that come with the player; drawn by scripts/make-stock-skins.py. -->
+    <EmbeddedResource Include="Skins/*.reconskin" LogicalName="skins/%(Filename).reconskin" />
     <!-- The What's new window reads it. -->
     <EmbeddedResource Include="../../CHANGELOG.md" LogicalName="CHANGELOG.md" />
   </ItemGroup>

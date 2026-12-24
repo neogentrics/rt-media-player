@@ -43,6 +43,12 @@ public sealed class Settings
     public double CompactHeight { get; set; }
     /// <summary>The newest version whose What's new has been dealt with; empty before 1.8.0.</summary>
     public string SeenVersion { get; set; } = "";
+    /// <summary>Empty for the plain window, or a skin's id (see Skins/SkinShelf.cs).</summary>
+    public string Skin { get; set; } = "";
+    /// <summary>0 bars, 1 scope, 2 flow.</summary>
+    public int VisualiserStyle { get; set; }
+    /// <summary>No movement in the visualiser. Null: as the system's animation setting says.</summary>
+    public bool? CalmVisuals { get; set; }
     public bool EqualiserOn { get; set; }
     /// <summary>The equaliser for every file that has none of its own.</summary>
     public ReconMediaPlayer.Core.Sound.EqualiserChoice? Equaliser { get; set; }

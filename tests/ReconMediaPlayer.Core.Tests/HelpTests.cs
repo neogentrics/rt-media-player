@@ -49,6 +49,25 @@ public sealed class HelpTests
     }
 
     [Fact]
+    public void TheSkinInTheGuideLoads()
+    {
+        var code = HelpGuides.Load(RepoHelp()).Single(g => g.Id == "14-make-a-skin")
+            .Blocks.Where(b => b.Kind == HelpKind.Code).ToList();
+        using var file = new MemoryStream();
+        using (var zip = new System.IO.Compression.ZipArchive(file, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach (var (name, block) in new[] { ("manifest.json", code[0]), ("layout.json", code[1]) })
+            {
+                using var writer = new StreamWriter(zip.CreateEntry(name).Open());
+                writer.Write(block.Text);
+            }
+        }
+        file.Position = 0;
+
+        Assert.Equal("Pebble", ReconMediaPlayer.Core.Skins.ReconSkin.Load(file).Name);
+    }
+
+    [Fact]
     public void GuidesAreFoundByWordsInAnyPart()
     {
         var guides = HelpGuides.Load(RepoHelp());
@@ -95,5 +114,18 @@ public sealed class HelpTests
         {
             Directory.Delete(folder, recursive: true);
         }
+    }
+
+    [Fact]
+    public void LinesInAFenceAreKeptAsWritten()
+    {
+        var blocks = HelpMarkdown.Parse("Before\n```\n{ \"a\":\n\n  \"`b`\" }\n```\nAfter");
+
+        Assert.Equal(
+            [
+                new HelpBlock(HelpKind.Paragraph, "Before"),
+                new HelpBlock(HelpKind.Code, "{ \"a\":\n\n  \"`b`\" }"),
+                new HelpBlock(HelpKind.Paragraph, "After")
+            ], blocks);
     }
 }

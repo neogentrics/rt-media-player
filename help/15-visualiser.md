@@ -1,0 +1,14 @@
+# Visualiser
+
+The sound, drawn. Open it from the **View** menu, or **Settings**, *Visualiser…*.
+
+- **Bars** shows how loud each part of the range is, low notes on the left.
+- **Scope** shows the shape of the sound.
+- **Flow** is rings that move with it.
+- Make the window any size.
+
+**Calm mode** stops all movement. It starts on if Windows is set to show no animation effects.
+
+It works with files. It can't yet draw from audio CDs or web addresses. It shows the file's own sound, so the equaliser and volume don't change it.
+
+The Classic skin has a small one in its display.

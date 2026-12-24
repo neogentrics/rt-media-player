@@ -10,7 +10,8 @@ public partial class SettingsWindow : Window
     public SettingsWindow() => InitializeComponent();
 
     public SettingsWindow(MainViewModel model, Action restartToUpdate, Action showTheme, Func<Task> addFolder,
-        Action showEqualiser, Func<Task> measureFolder) : this()
+        Action showEqualiser, Func<Task> measureFolder, Action showVisualiser,
+        Func<Task> addSkin, Action removeSkin) : this()
     {
         Localizer.Follow(this);
         DataContext = model;
@@ -24,6 +25,9 @@ public partial class SettingsWindow : Window
         FileTypes.IsVisible = OperatingSystem.IsWindows();
         FileTypesButton.Click += (_, _) => OpenDefaultApps();
         ShowOutputs(model);
+        VisualiserButton.Click += (_, _) => showVisualiser();
+        AddSkinButton.Click += async (_, _) => await addSkin();
+        RemoveSkinButton.Click += (_, _) => removeSkin();
         EqualiserButton.Click += (_, _) => showEqualiser();
         MeasureButton.Click += async (_, _) => await measureFolder();
         StopMeasureButton.Click += (_, _) => model.StopMeasuring();

@@ -18,7 +18,7 @@ public partial class MainWindow
         var window = _equaliserWindow = new EqualiserWindow(Model);
         window.Closed += (_, _) => _equaliserWindow = null;
         DressWindow(window, Skin);
-        window.Show(this);
+        window.Show((Window?)_skinWindow ?? this);
     }
 
     private async Task PickFolderToMeasure(Window owner)

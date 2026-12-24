@@ -1,0 +1,36 @@
+using Avalonia.Controls;
+using Avalonia.Media;
+using ReconMediaPlayer.App.ViewModels;
+using ReconMediaPlayer.Core.Language;
+
+namespace ReconMediaPlayer.App.Views;
+
+/// <summary>The sound, drawn.</summary>
+public partial class VisualiserWindow : Window
+{
+    public VisualiserWindow() => InitializeComponent();
+
+    public VisualiserWindow(MainViewModel model, VisualFeed feed, Func<IBrush> colour) : this()
+    {
+        Localizer.Follow(this);
+        DataContext = model;
+        View = new VisualiserView(feed, () => (VisualStyle)model.VisualStyleIndex, () => model.CalmVisuals, colour);
+        Stage.Child = View;
+        void Tell()
+        {
+            Note.Text = model.CalmVisuals ? Words.T("Calm mode is on: nothing moves.")
+                : !feed.Available ? Words.T("The visualiser works with files, not with discs or web addresses.")
+                : "";
+            Note.IsVisible = Note.Text.Length > 0;
+        }
+        void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName is nameof(MainViewModel.CalmVisuals) or nameof(MainViewModel.Title) or nameof(MainViewModel.LanguageSetting)) Tell();
+        }
+        model.PropertyChanged += Changed;
+        Closed += (_, _) => model.PropertyChanged -= Changed;
+        Tell();
+    }
+
+    public VisualiserView View { get; private set; } = null!;
+}

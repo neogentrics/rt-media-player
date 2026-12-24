@@ -1,0 +1,19 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ReconMediaPlayer.App.ViewModels"
+        x:Class="ReconMediaPlayer.App.Views.VisualiserWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Visualiser - RT Media Player"
+        Icon="/icon.ico"
+        Width="680" Height="360" MinWidth="360" MinHeight="220"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="14,12,14,14">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="14" Margin="0,0,0,10">
+            <ComboBox Width="140" AutomationProperties.Name="Visualiser style"
+                      ItemsSource="{Binding VisualStyles}" SelectedIndex="{Binding VisualStyleIndex}"/>
+            <CheckBox Content="Calm mode" IsChecked="{Binding CalmVisuals}" AutomationProperties.Name="Calm mode: nothing moves"/>
+        </StackPanel>
+        <TextBlock Name="Note" DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap" IsVisible="False"/>
+        <Border Name="Stage" Background="#10131C" CornerRadius="8" Padding="10"/>
+    </DockPanel>
+</Window>

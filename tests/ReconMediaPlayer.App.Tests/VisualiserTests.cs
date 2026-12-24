@@ -1,0 +1,79 @@
+using System.Diagnostics;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using ReconMediaPlayer.App.ViewModels;
+using ReconMediaPlayer.App.Views;
+using ReconMediaPlayer.Core.Playback;
+using ReconMediaPlayer.Core.Session;
+
+namespace ReconMediaPlayer.App.Tests;
+
+public sealed class VisualiserTests : IDisposable
+{
+    private readonly string _folder = Directory.CreateTempSubdirectory("rmp-drawn-").FullName;
+
+    public void Dispose() => Directory.Delete(_folder, recursive: true);
+
+    private SessionStore Store => new(Path.Combine(_folder, "data"));
+
+    private string Tone()
+    {
+        var path = Path.Combine(_folder, "Made-up tone.wav");
+        using var file = new BinaryWriter(File.Create(path));
+        const int bytes = 48000 * 30 * 2;
+        file.Write("RIFF"u8); file.Write(36 + bytes); file.Write("WAVEfmt "u8); file.Write(16); file.Write((short)1);
+        file.Write((short)1); file.Write(48000); file.Write(96000); file.Write((short)2); file.Write((short)16);
+        file.Write("data"u8); file.Write(bytes);
+        for (var i = 0; i < 48000 * 30; i++) file.Write((short)Math.Round(Math.Sin(2 * Math.PI * 1000 * i / 48000.0) * 16000));
+        return path;
+    }
+
+    private static async Task Until(VisualiserView view, Func<bool> done)
+    {
+        var waited = Stopwatch.StartNew();
+        while (!done() && waited.Elapsed < TimeSpan.FromSeconds(20))
+        {
+            await Task.Delay(50);
+            Dispatcher.UIThread.RunJobs();
+            view.Tick();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task TheBarsFollowTheSoundAndCalmModeStopsThem()
+    {
+        Store.Save(new Settings { TutorialSkipped = true, SeenVersion = "9.0.0", CalmVisuals = false });
+        var window = new MainWindow(new PlayerEngine("--aout=dummy"), Store);
+        window.PickPlaylistPath = () => Task.FromResult<string?>(null);
+        window.OfferSaveAs = _ => Task.FromResult(false);
+        window.Show();
+        var model = (MainViewModel)window.DataContext!;
+        model.Open([Tone()]);
+        window.ShowVisualiser();
+        Dispatcher.UIThread.RunJobs();
+        var view = window.OpenVisualiser!.View;
+
+        await Until(view, () => view.Shown.Any(b => b > 200));
+        Assert.Contains(view.Shown, b => b > 200);
+
+        model.CalmVisuals = true;
+        view.Tick();
+        for (var i = 0; i < 10; i++)
+        {
+            await Task.Delay(20);
+            view.Tick();
+        }
+        Assert.All(view.Shown, b => Assert.Equal(0, b));
+
+        model.CalmVisuals = false;
+        await Until(view, () => view.Shown.Any(b => b > 200));
+        Assert.Contains(view.Shown, b => b > 200);
+
+        model.VisualStyleIndex = 2;
+        window.OpenVisualiser!.Close();
+        window.Close();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(2, Store.Load().VisualiserStyle);
+        Assert.False(Store.Load().CalmVisuals);
+    }
+}

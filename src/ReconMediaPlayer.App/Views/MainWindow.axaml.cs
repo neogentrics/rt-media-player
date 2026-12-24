@@ -36,6 +36,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         Localizer.Follow(this);
         _engine = engine;
+        _visuals = new VisualFeed(engine);
         Model = new MainViewModel(engine, store?.Folder) { Updater = updater };
         DataContext = Model;
 
@@ -81,6 +82,7 @@ public partial class MainWindow : Window
         SetUpMenus(); // after the commands they show
         SetUpHelp();
         SetUpSaving(); // after the tutorial's practice sound is taken out, before the run is kept
+        SetUpSkins(store?.Folder); // before the saved choice comes back
         _store = store;
         var fresh = store is { Exists: false };
         _settings = store?.Load() ?? new Settings();
@@ -97,10 +99,16 @@ public partial class MainWindow : Window
         SetUpTheme(); // after the saved choice is back
         SetUpUpdates();
         SetUpWhatsNew(fresh);
+        Opened += (_, _) =>
+        {
+            if (!_skinsReady) Dispatcher.UIThread.Post(ShowSkinAtStart);
+        };
         // Looks for new and changed files once the window is up.
         Opened += async (_, _) => await Model.Library.Scan();
         Closed += (_, _) =>
         {
+            CloseSkinWindow();
+            _visuals.Dispose();
             Model.Library.Close();
             Model.Close();
             _keep.Stop();
@@ -177,6 +185,7 @@ public partial class MainWindow : Window
             PaintStage();
         }
         LayoutFollows(e.PropertyName);
+        SkinFollows(e.PropertyName);
         if (e.PropertyName == nameof(MainViewModel.ShowAddress))
             Dispatcher.UIThread.Post(() => { if (Model.ShowAddress) AddressBox.Focus(); else Stage.Focus(); });
         if (e.PropertyName == nameof(MainViewModel.ShowUpdateCard)) PlaceUpdateCard();

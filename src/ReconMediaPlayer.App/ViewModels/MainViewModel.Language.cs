@@ -52,6 +52,7 @@ public partial class MainViewModel
         EvenVolumeChoices = Said("Leave as recorded", "Each track", "Each album");
         EvenVolumeIndex = evenVolume;
         RenameSound();
+        RenameVisuals();
         SleepChoices = Said("No timer", "15 minutes", "30 minutes", "60 minutes", "End of chapter");
         ThemeChoices[0].Label = Words.T("Auto (follow the system)");
         TypefaceChoices = TypefaceNames();
