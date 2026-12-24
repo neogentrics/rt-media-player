@@ -136,7 +136,7 @@ public sealed class SingleInstance : IDisposable
                 }
                 await pipe.WriteAsync("y"u8.ToArray(), limit.Token);
                 // Until the other end has read it and gone.
-                await pipe.ReadAsync(new byte[1], limit.Token);
+                await pipe.ReadAtLeastAsync(new byte[1], 1, throwOnEndOfStream: false, limit.Token);
             }
             catch (OperationCanceledException)
             {
