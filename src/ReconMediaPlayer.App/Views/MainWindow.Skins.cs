@@ -119,7 +119,7 @@ public partial class MainWindow
         window.Show();
         Hide();
 
-        static Color Solid(Core.Themes.Rgba colour, double share = 1)
+        Color Solid(Core.Theming.Rgba colour, double share = 1)
         {
             var brush = (ISolidColorBrush)Brush(colour);
             return new Color((byte)(255 * share), brush.Color.R, brush.Color.G, brush.Color.B);
