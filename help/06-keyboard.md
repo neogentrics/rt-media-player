@@ -24,5 +24,5 @@ Press Ctrl+K and type a few letters to find any command by name. The keys:
 ## The rest
 
 - Ctrl+M: the mini-player. Esc, in a skin: the plain window.
-- Ctrl+K: all commands. Ctrl+, : Settings. F1: this Help Center.
+- Ctrl+K: all commands. Ctrl+, : Preferences. F1: this Help Center.
 [[button: Show all commands | commands]]

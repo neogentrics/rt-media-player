@@ -36,8 +36,8 @@ public partial class AboutWindow : Window
         CloseButton.Click += (_, _) => Close();
     }
 
-    public IReadOnlyList<string> LinkNames => Links.Children.OfType<StackPanel>()
-        .Select(p => AutomationProperties.GetName(p.Children.OfType<Button>().Single()) ?? "").ToList();
+    public IReadOnlyList<string> LinkNames => Links.Children.OfType<Button>()
+        .Select(b => AutomationProperties.GetName(b) ?? "").ToList();
 
     private void Link(string name, string explanation, string address) => Link(name, explanation, () => Open(address));
 
@@ -45,15 +45,22 @@ public partial class AboutWindow : Window
     {
         name = Words.T(name);
         explanation = Words.T(explanation);
-        var button = new Button { Content = name, MinWidth = 250, HorizontalContentAlignment = HorizontalAlignment.Left };
+        var row = Links.RowDefinitions.Count;
+        Links.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        // The column is as wide as the longest name, and every button fills it.
+        var button = new Button
+        {
+            Content = new TextBlock { Text = name, TextWrapping = TextWrapping.Wrap, MaxWidth = 240 },
+            HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Center
+        };
         AutomationProperties.SetName(button, name);
         button.Click += (_, _) => press();
-        Links.Children.Add(new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 10,
-            Children = { button, new TextBlock { Text = explanation, VerticalAlignment = VerticalAlignment.Center, FontSize = 12, Opacity = 0.85 } }
-        });
+        var words = new TextBlock { Text = explanation, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, FontSize = 12 };
+        Grid.SetRow(button, row);
+        Grid.SetRow(words, row);
+        Grid.SetColumn(words, 1);
+        Links.Children.Add(button);
+        Links.Children.Add(words);
     }
 
     private async void Open(string address)

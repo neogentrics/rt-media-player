@@ -2,8 +2,8 @@
 
 ## How it updates
 
-On Windows an installed copy looks for a newer version by itself and says so in a card at the bottom: Restart to update, or Later. Later puts the card away until the next start and leaves a small dot on the Help menu. Help, Check for Updates looks right now. Settings has the switch for looking by itself.
-[[button: Open Settings | settings]]
+On Windows an installed copy looks for a newer version by itself and says so in a card at the bottom: Restart to update, or Later. Later puts the card away until the next start and leaves a small dot on the Help menu. Help, Check for Updates looks right now. Preferences has the switch for looking by itself.
+[[button: Open Preferences | settings]]
 
 ## What changed
 

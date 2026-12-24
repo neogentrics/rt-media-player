@@ -2,7 +2,7 @@
 
 ## Equaliser
 
-Open it from the **Play** menu, or **Settings**, *Equaliser…*.
+Open it from the **Play** menu, or **Preferences**, *Equaliser…*.
 
 - Move a slider and you hear it at once. **Preset** gives ready-made settings, and **Flat** puts every slider back to zero.
 - **Equaliser on** switches the whole thing off and on without losing your sliders.
@@ -12,7 +12,7 @@ Pushing many bands far up can distort loud music. Turn **Preamp** down if it doe
 
 ## Even volume
 
-In **Settings**, under Sound, choose **Even volume**.
+In **Preferences**, under Sound, choose **Even volume**.
 
 - **Each track** brings every file to about the same loudness.
 - **Each album** moves a whole album together, so its quiet songs stay quiet next to its loud ones.

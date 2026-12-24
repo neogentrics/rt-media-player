@@ -33,7 +33,6 @@ _Theme	_Tema	_Thème	_Design
 _Look	_Aspecto	_Style	_Stil
 _Hardware video decoding	Decodificación de vídeo por _hardware	Décodage vidéo _matériel	_Hardware-Videodekodierung
 All _commands…	Todos los _comandos…	Toutes les _commandes…	Alle _Befehle…
-_Settings…	_Ajustes…	_Paramètres…	_Einstellungen…
 _Help Center	Centro de _ayuda	Centre d_aide	_Hilfezentrum
 _Tutorial	_Tutorial	_Tutoriel	_Einführung
 Check for _Updates…	Buscar _actualizaciones…	Rechercher des _mises à jour…	Nach _Updates suchen…
@@ -89,7 +88,6 @@ Help Center	Centro de ayuda	Centre d'aide	Hilfezentrum
 Tutorial	Tutorial	Tutoriel	Einführung
 About RT Media Player	Acerca de RT Media Player	À propos de RT Media Player	Über RT Media Player
 Show all commands	Mostrar todos los comandos	Afficher toutes les commandes	Alle Befehle anzeigen
-Settings	Ajustes	Paramètres	Einstellungen
 Theme	Tema	Thème	Design
 Layout	Diseño	Disposition	Layout
 Look	Aspecto	Style	Stil
@@ -178,7 +176,7 @@ Open several files at once, or use File, Add files to the playlist, to make a pl
 Videos and subtitles	Vídeos y subtítulos	Vidéos et sous-titres	Videos und Untertitel
 Playing a video? Press V to turn subtitles on or off, and use File, Load subtitle file for one that isn't found by itself. B changes the sound track.	¿Reproduces un vídeo? Pulsa V para activar o desactivar los subtítulos, y usa Archivo, Cargar subtítulos si no se encuentran solos. B cambia la pista de sonido.	Vous lisez une vidéo ? Appuyez sur V pour activer ou désactiver les sous-titres, et utilisez Fichier, Charger des sous-titres si aucun n'est trouvé seul. B change la piste audio.	Läuft ein Video? Mit V schaltest du Untertitel ein oder aus; mit Datei, Untertitel laden fügst du eine Datei hinzu, die nicht von selbst gefunden wird. B wechselt die Tonspur.
 Make it yours	Hazlo tuyo	Personnalisez-le	Mach es zu deinem
-The View menu changes the layout, the theme and the look. Settings (Ctrl+,) holds the rest, such as the size and colour of subtitles.	El menú Ver cambia el diseño, el tema y el aspecto. Los Ajustes (Ctrl+,) contienen el resto, como el tamaño y el color de los subtítulos.	Le menu Affichage change la disposition, le thème et le style. Les Paramètres (Ctrl+,) contiennent le reste, comme la taille et la couleur des sous-titres.	Das Menü Ansicht ändert Layout, Design und Stil. Die Einstellungen (Strg+,) enthalten den Rest, etwa Größe und Farbe der Untertitel.
+The View menu changes the layout, the theme and the look. Preferences (Ctrl+,) holds the rest, such as the size and colour of subtitles.	El menú Ver cambia el diseño, el tema y el aspecto. Los Preferencias (Ctrl+,) contienen el resto, como el tamaño y el color de los subtítulos.	Le menu Affichage change la disposition, le thème et le style. Les Préférences (Ctrl+,) contiennent le reste, comme la taille et la couleur des sous-titres.	Das Menü Ansicht ändert Layout, Design und Stil. Die Einstellungen (Strg+,) enthalten den Rest, etwa Größe und Farbe der Untertitel.
 Find anything	Encuentra lo que sea	Trouvez tout	Alles finden
 Ctrl+K lists every command by name, so you never need to remember where something is. Help, Help Center (F1) has guides, and Help, Tutorial plays this tour again.	Ctrl+K muestra todos los comandos por su nombre, así que no hace falta recordar dónde está cada cosa. Ayuda, Centro de ayuda (F1) tiene guías, y Ayuda, Tutorial repite este recorrido.	Ctrl+K liste toutes les commandes par leur nom, inutile de se rappeler où se trouve chaque chose. Aide, Centre d'aide (F1) propose des guides, et Aide, Tutoriel rejoue cette visite.	Strg+K listet jeden Befehl mit Namen auf, du musst dir also nicht merken, wo etwas ist. Hilfe, Hilfezentrum (F1) hat Anleitungen, und Hilfe, Einführung zeigt diesen Rundgang erneut.
 Website	Sitio web	Site web	Website
@@ -201,7 +199,6 @@ Cancel	Cancelar	Annuler	Abbrechen
 Check by itself	Buscar automáticamente	Rechercher automatiquement	Selbstständig suchen
 Check for updates by itself	Buscar actualizaciones automáticamente	Rechercher automatiquement les mises à jour	Selbstständig nach Updates suchen
 Close About	Cerrar Acerca de	Fermer À propos	Über schließen
-Close settings	Cerrar los ajustes	Fermer les paramètres	Einstellungen schließen
 Close without playing	Cerrar sin reproducir	Fermer sans lire	Schließen ohne abzuspielen
 Close	Cerrar	Fermer	Schließen
 Colour	Color	Couleur	Farbe
@@ -246,7 +243,6 @@ Repeat	Repetir	Répéter	Wiederholen
 Save playlist	Guardar la lista	Enregistrer la liste	Liste speichern
 Save…	Guardar…	Enregistrer…	Speichern…
 Search the guides	Buscar en las guías	Rechercher dans les guides	Anleitungen durchsuchen
-Settings - RT Media Player	Ajustes - RT Media Player	Paramètres - RT Media Player	Einstellungen - RT Media Player
 Show the playlist (Q)	Mostrar la lista (Q)	Afficher la liste (Q)	Wiedergabeliste anzeigen (Q)
 Show the playlist	Mostrar la lista	Afficher la liste	Wiedergabeliste anzeigen
 Shuffle (H)	Aleatorio (H)	Lecture aléatoire (H)	Zufall (H)
@@ -577,3 +573,24 @@ Visualiser st_yle	Estil_o del visualizador	St_yle du visualiseur	_Stil der Visua
 Visualiser in the window while music plays	Visualizador en la ventana mientras suena la música	Visualiseur dans la fenêtre pendant la musique	Visualisierung im Fenster, während Musik läuft
 Style	Estilo	Style	Stil
 A preview. Play a sound file to see it move with the music.	Vista previa. Reproduce un archivo de sonido para verlo moverse con la música.	Aperçu. Lisez un fichier audio pour le voir bouger avec la musique.	Eine Vorschau. Spielen Sie eine Tondatei ab, um die Bewegung zur Musik zu sehen.
+Preferences	Preferencias	Préférences	Einstellungen
+_Preferences…	_Preferencias…	_Préférences…	_Einstellungen…
+Preferences (Ctrl+,)	Preferencias (Ctrl+,)	Préférences (Ctrl+,)	Einstellungen (Ctrl+,)
+Preferences - RT Media Player	Preferencias - RT Media Player	Préférences - RT Media Player	Einstellungen - RT Media Player
+Close preferences	Cerrar preferencias	Fermer les préférences	Einstellungen schließen
+General	General	Général	Allgemein
+Sections	Secciones	Sections	Bereiche
+Accessibility	Accesibilidad	Accessibilité	Barrierefreiheit
+Calm mode stops the visualiser and other movement. High Contrast and typefaces that are easier to read are under Theme.	El modo tranquilo detiene el visualizador y otros movimientos. Alto contraste y los tipos de letra más fáciles de leer están en Tema.	Le mode calme arrête le visualiseur et les autres mouvements. Le contraste élevé et les polices plus lisibles sont dans Thème.	Der ruhige Modus hält die Visualisierung und andere Bewegungen an. Hoher Kontrast und leichter lesbare Schriften sind unter Design.
+Close the message	Cerrar el mensaje	Fermer le message	Meldung schließen
+Help and feedback	Ayuda y comentarios	Aide et commentaires	Hilfe und Rückmeldung
+This copy	Esta copia	Cette copie	Diese Kopie
+Licences	Licencias	Licences	Lizenzen
+Blue version	Versión azul	Version bleue	Blaue Variante
+_Blue version	Versión a_zul	Version _bleue	_Blaue Variante
+Blue with orange buttons. Easier to tell apart for some colour-blind readers.	Azul con botones naranjas. Más fácil de distinguir para algunas personas daltónicas.	Bleu avec des boutons orange. Plus facile à distinguer pour certaines personnes daltoniennes.	Blau mit orangefarbenen Tasten. Für manche Farbenblinde leichter zu unterscheiden.
+The shared ten	Los diez comunes	Les dix communs	Die gemeinsamen zehn
+More dark themes	Más temas oscuros	Autres thèmes sombres	Weitere dunkle Designs
+More colours	Más colores	Autres couleurs	Weitere Farben
+More light themes	Más temas claros	Autres thèmes clairs	Weitere helle Designs
+Blue and orange, and colour-blind friendly	Azul y naranja, aptos para daltónicos	Bleu et orange, adaptés au daltonisme	Blau und Orange, farbenblindfreundlich

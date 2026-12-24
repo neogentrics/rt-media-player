@@ -170,7 +170,7 @@ public sealed class LibraryPageTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         Assert.Equal("forest", window.CurrentTheme.Id);
 
-        window.Commands.Single(c => c.Name == "Settings").Run();
+        window.Commands.Single(c => c.Name == "Preferences").Run();
         var outputs = window.OpenSettings!.FindControl<ComboBox>("OutputBox")!;
         Assert.Equal(0, outputs.SelectedIndex);
         picker.Close();

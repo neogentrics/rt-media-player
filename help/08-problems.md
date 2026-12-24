@@ -18,8 +18,8 @@ The same sound inside a video does.
 
 ## A video stutters, or shows no picture
 
-Large videos can stutter, because the player decodes video without the graphics card until you turn the switch on (Settings, Video). If it then misbehaves, turn it off again.
-[[button: Open Settings | settings]]
+Large videos can stutter, because the player decodes video without the graphics card until you turn the switch on (Preferences, Video). If it then misbehaves, turn it off again.
+[[button: Open Preferences | settings]]
 
 ## A web address won't play
 

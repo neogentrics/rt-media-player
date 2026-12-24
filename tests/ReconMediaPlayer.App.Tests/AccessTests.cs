@@ -68,7 +68,7 @@ public sealed class AccessTests
         main.Model.ShowUpdateCard = true;
         Look("main window with the address box and the update card", main);
 
-        main.Commands.Single(c => c.Name == "Settings").Run();
+        main.Commands.Single(c => c.Name == "Preferences").Run();
         Look("settings", main.OpenSettings!);
         main.ShowTheme();
         foreach (var page in new[] { LibraryPageKind.Home, LibraryPageKind.Music, LibraryPageKind.Playlists })
@@ -235,7 +235,7 @@ public sealed class AccessTests
         var window = Open();
         try
         {
-            window.Commands.Single(c => c.Name == "Settings").Run();
+            window.Commands.Single(c => c.Name == "Preferences").Run();
             var settings = window.OpenSettings!;
             var picker = settings.GetVisualDescendants().OfType<ComboBox>().Single(c => AutomationProperties.GetName(c) == "Language");
             Assert.Equal(5, picker.ItemCount);

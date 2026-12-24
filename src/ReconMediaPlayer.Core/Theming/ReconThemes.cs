@@ -90,7 +90,11 @@ public sealed record Theme(
     bool Flat,
     IReadOnlyList<string> Aliases,
     Palette Page,
-    Palette Panel);
+    Palette Panel,
+    string Group = "");
+
+/// <summary>A heading in the theme list.</summary>
+public sealed record ThemeGroup(string Id, string Label);
 
 /// <summary>
 /// The shared Recon themes, read from the pinned copy of recon-theme's own files in
@@ -101,6 +105,10 @@ public static partial class ReconThemes
     private static readonly Lazy<IReadOnlyList<Theme>> Loaded = new(() => Read(Text("theme.css"), Text("themes.json")));
 
     public static IReadOnlyList<Theme> All => Loaded.Value;
+
+    /// <summary>The headings the themes are listed under, in order.</summary>
+    public static IReadOnlyList<ThemeGroup> Groups { get; } = JsonDocument.Parse(Text("themes.json")).RootElement.GetProperty("groups")
+        .EnumerateArray().Select(g => new ThemeGroup(g.GetProperty("id").GetString()!, g.GetProperty("label").GetString()!)).ToList();
 
     /// <summary>The theme saved under this name, or null for Auto and anything unknown.</summary>
     public static Theme? Find(string? id) =>
@@ -152,7 +160,8 @@ public static partial class ReconThemes
                 entry.GetProperty("flat").GetBoolean(),
                 entry.GetProperty("aliases").EnumerateArray().Select(a => a.GetString()!).ToList(),
                 new Palette(tokens),
-                new Palette(Merge(tokens, panel.GetValueOrDefault(id))));
+                new Palette(Merge(tokens, panel.GetValueOrDefault(id))),
+                entry.GetProperty("group").GetString()!);
         }).ToList();
     }
 

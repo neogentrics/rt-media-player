@@ -26,7 +26,7 @@ A skin is a zip file with the name ending `.reconskin`. It holds `manifest.json`
 ] }
 ```
 
-Zip the two files (not the folder around them), change `.zip` to `.reconskin`, and add it in **Settings**.
+Zip the two files (not the folder around them), change `.zip` to `.reconskin`, and add it in **Preferences**.
 
 ## The manifest
 

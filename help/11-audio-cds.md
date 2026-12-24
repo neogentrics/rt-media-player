@@ -16,7 +16,7 @@ Names come from the disc itself, when it carries them. Many discs don't, and the
 
 ## Discs seen before
 
-The page keeps a list of the discs you have put in, with the names seen on them. Choose one to read its tracks; to play it, put it in. **Forget them** empties the list. Turning off *Remember what I played* in Settings empties it too, and keeps no more.
+The page keeps a list of the discs you have put in, with the names seen on them. Choose one to read its tracks; to play it, put it in. **Forget them** empties the list. Turning off *Remember what I played* in Preferences empties it too, and keeps no more.
 
 ## When a disc doesn't play
 

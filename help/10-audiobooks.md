@@ -4,7 +4,7 @@ Audiobooks, lectures and long recordings work like any other file, with a few ex
 
 ## Where you stopped
 
-A file of ten minutes or more, and any .m4b, remembers its place, even after you close the app. Open it again and it carries on. Start from the beginning is on the Chapters tab. Turning off "Remember what was played" in Settings forgets the places; your bookmarks stay.
+A file of ten minutes or more, and any .m4b, remembers its place, even after you close the app. Open it again and it carries on. Start from the beginning is on the Chapters tab. Turning off "Remember what was played" in Preferences forgets the places; your bookmarks stay.
 
 ## Chapters
 
@@ -30,4 +30,4 @@ J goes back 15 seconds and L goes ahead 30. The speed goes from half to three ti
 
 ## Transcripts
 
-A `.srt` or `.vtt` file with the recording's name, next to it, shows its words as it plays. **V** hides them and brings them back. To use another file, choose **File**, **Load subtitle file**. The size follows the subtitle size in **Settings**.
+A `.srt` or `.vtt` file with the recording's name, next to it, shows its words as it plays. **V** hides them and brings them back. To use another file, choose **File**, **Load subtitle file**. The size follows the subtitle size in **Preferences**.

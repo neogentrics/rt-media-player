@@ -328,7 +328,7 @@ public sealed class MainWindowTests : IDisposable
     {
         var window = Open();
 
-        Click(Items(window, "ToolsMenu").Single(i => (string)i.Header! == "_Settings…"));
+        Click(Items(window, "ToolsMenu").Single(i => (string)i.Header! == "_Preferences…"));
         var settings = window.OpenSettings!;
         Press(window, PhysicalKey.Comma, RawInputModifiers.Control);
         Assert.Same(settings, window.OpenSettings);

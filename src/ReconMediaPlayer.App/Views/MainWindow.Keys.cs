@@ -101,7 +101,7 @@ public partial class MainWindow
             new("Tutorial", "", StartTutorial),
             new("About RT Media Player", "", ShowAbout),
             new("Show all commands", "Ctrl+K", ShowPalette, Key.K, ctrl),
-            new("Settings", "Ctrl+,", ShowSettings, Key.OemComma, ctrl),
+            new("Preferences", "Ctrl+,", ShowSettings, Key.OemComma, ctrl),
             new("Recon Towers apps", "", ShowApps),
             .. Model.ThemeChoices.Select(t => new PlayerCommand($"Theme: {(t.Id == "auto" ? "Auto (follow the system)" : t.Label)}", "", () => Model.SelectedTheme = t)),
             .. Model.LayoutChoices.Select((name, i) => new PlayerCommand($"Layout: {Enum.GetNames<PlayerLayout>()[i]}", "", () => Model.LayoutIndex = i)),

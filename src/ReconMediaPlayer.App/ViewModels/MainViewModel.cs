@@ -135,6 +135,43 @@ public partial class MainViewModel : ObservableObject
 
     public IReadOnlyList<string> LookChoices { get; } = Enum.GetValues<Look>().Select(look => look.Label()).ToList();
 
+    // Sapphire is offered as Crystal's blue version, not as a look of its own.
+    private static readonly Look[] Listed = Enum.GetValues<Look>().Where(look => look != Look.Sapphire).ToArray();
+    private bool _blue;
+
+    public IReadOnlyList<string> ShownLooks { get; } = Listed.Select(look => look.Label()).ToList();
+
+    public int ShownLookIndex
+    {
+        get => Array.IndexOf(Listed, LookIndex == (int)Look.Sapphire ? Look.Crystal : (Look)LookIndex);
+        set
+        {
+            if (value < 0 || value >= Listed.Length) return;
+            LookIndex = (int)(Listed[value] == Look.Crystal && _blue ? Look.Sapphire : Listed[value]);
+        }
+    }
+
+    public bool CanBeBlue => (Look)LookIndex is Look.Crystal or Look.Sapphire;
+
+    public bool BlueVersion
+    {
+        get => LookIndex == (int)Look.Sapphire;
+        set
+        {
+            if (!CanBeBlue) return;
+            _blue = value;
+            LookIndex = (int)(value ? Look.Sapphire : Look.Crystal);
+        }
+    }
+
+    partial void OnLookIndexChanged(int value)
+    {
+        if ((Look)value is Look.Crystal or Look.Sapphire) _blue = value == (int)Look.Sapphire;
+        OnPropertyChanged(nameof(ShownLookIndex));
+        OnPropertyChanged(nameof(CanBeBlue));
+        OnPropertyChanged(nameof(BlueVersion));
+    }
+
     [ObservableProperty] private IReadOnlyList<string> _layoutChoices = Enum.GetNames<PlayerLayout>().Select(Words.T).ToList();
 
     [ObservableProperty] private int _layoutIndex;

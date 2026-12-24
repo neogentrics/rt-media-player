@@ -3,9 +3,9 @@
         xmlns:vm="using:ReconMediaPlayer.App.ViewModels"
         x:Class="ReconMediaPlayer.App.Views.SettingsWindow"
         x:DataType="vm:MainViewModel"
-        Title="Settings - RT Media Player"
+        Title="Preferences - RT Media Player"
         Icon="/icon.ico"
-        Width="480" Height="640" MinWidth="380" MinHeight="360"
+        Width="860" Height="600" MinWidth="460" MinHeight="360"
         WindowStartupLocation="CenterOwner">
 
     <Window.Styles>
@@ -24,21 +24,37 @@
         <Style Selector="ComboBox">
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
         </Style>
+        <!-- Kept to a width that reads, however wide the window is. -->
+        <Style Selector="StackPanel.section">
+            <Setter Property="MaxWidth" Value="560"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Margin" Value="20,4,16,12"/>
+        </Style>
+        <Style Selector="TabItem">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="MinHeight" Value="34"/>
+        </Style>
         <Style Selector="Separator">
             <Setter Property="Margin" Value="0,8"/>
         </Style>
     </Window.Styles>
 
-    <DockPanel Margin="20,12,20,16">
-        <Button Name="CloseButton" DockPanel.Dock="Bottom" Content="Close" AutomationProperties.Name="Close settings"
-                HorizontalAlignment="Right" Margin="0,10,0,0" IsCancel="True"/>
-        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Spacing="8" Margin="0,0,12,0">
+    <DockPanel Margin="12,12,12,16">
+        <Button Name="CloseButton" DockPanel.Dock="Bottom" Content="Done" AutomationProperties.Name="Close preferences"
+                HorizontalAlignment="Right" Margin="0,10,4,0" IsCancel="True"/>
+        <TabControl Name="Sections" TabStripPlacement="Left" AutomationProperties.Name="Sections">
+            <TabItem Header="General">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Classes="section" Spacing="8">
                 <TextBlock Classes="heading" Text="Language"/>
                 <ComboBox AutomationProperties.Name="Language" ItemsSource="{Binding LanguageChoices}" SelectedIndex="{Binding LanguageIndex}"/>
                 <TextBlock Classes="note" Text="The guides in the Help Center are in English."/>
-
-                <Separator/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Appearance">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Classes="section" Spacing="8">
                 <TextBlock Classes="heading" Text="Appearance"/>
                 <Grid ColumnDefinitions="110,*">
                     <TextBlock Classes="label" Text="Layout"/>
@@ -57,8 +73,25 @@
                             IsVisible="{Binding CanRemoveSkin}"/>
                 </WrapPanel>
                 <TextBlock Classes="note" Text="Esc brings the plain window back from a skin. A skin is pictures and a layout: it can't run anything."/>
-
                 <Separator/>
+                <CheckBox IsChecked="{Binding VisualsOnStage}" AutomationProperties.Name="Visualiser in the window while music plays">
+                    <TextBlock Text="Visualiser in the window while music plays" TextWrapping="Wrap"/>
+                </CheckBox>
+                <Grid ColumnDefinitions="110,*">
+                    <TextBlock Classes="label" Text="Style"/>
+                    <ComboBox Grid.Column="1" AutomationProperties.Name="Visualiser style"
+                              ItemsSource="{Binding VisualStyles}" SelectedIndex="{Binding VisualStyleIndex}"/>
+                </Grid>
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                    <Button Name="VisualiserButton" Content="Visualiser…" AutomationProperties.Name="Open the visualiser"/>
+                    
+                </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Playback">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Classes="section" Spacing="8">
                 <TextBlock Classes="heading" Text="Playback"/>
                 <CheckBox Content="Shuffle" IsChecked="{Binding Shuffle}" AutomationProperties.Name="Shuffle"/>
                 <Grid ColumnDefinitions="110,*">
@@ -68,8 +101,12 @@
                 </Grid>
                 <CheckBox Content="Remember what was played, and show it on Home" IsChecked="{Binding RememberRecent}"
                           AutomationProperties.Name="Remember what was played"/>
-
-                <Separator/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Sound">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Classes="section" Spacing="8">
                 <TextBlock Classes="heading" Text="Sound"/>
                 <Grid ColumnDefinitions="110,*">
                     <TextBlock Classes="label" Text="Play through"/>
@@ -89,20 +126,12 @@
                             IsVisible="{Binding IsMeasuring}"/>
                 </WrapPanel>
                 <TextBlock Classes="note" Text="{Binding Message}" AutomationProperties.LiveSetting="Polite" IsVisible="{Binding IsMeasuring}"/>
-                <CheckBox IsChecked="{Binding VisualsOnStage}" AutomationProperties.Name="Visualiser in the window while music plays">
-                    <TextBlock Text="Visualiser in the window while music plays" TextWrapping="Wrap"/>
-                </CheckBox>
-                <Grid ColumnDefinitions="110,*">
-                    <TextBlock Classes="label" Text="Style"/>
-                    <ComboBox Grid.Column="1" AutomationProperties.Name="Visualiser style"
-                              ItemsSource="{Binding VisualStyles}" SelectedIndex="{Binding VisualStyleIndex}"/>
-                </Grid>
-                <WrapPanel ItemSpacing="14" LineSpacing="8">
-                    <Button Name="VisualiserButton" Content="Visualiser…" AutomationProperties.Name="Open the visualiser"/>
-                    <CheckBox Content="Calm mode" IsChecked="{Binding CalmVisuals}" AutomationProperties.Name="Calm mode: nothing moves"/>
-                </WrapPanel>
-
-                <Separator/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Subtitles">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Classes="section" Spacing="8">
                 <TextBlock Classes="heading" Text="Subtitles"/>
                 <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,8,Auto">
                     <TextBlock Classes="label" Text="Size"/>
@@ -113,14 +142,22 @@
                               ItemsSource="{Binding SubtitleColours}" SelectedIndex="{Binding SubtitleColourIndex}"/>
                 </Grid>
                 <TextBlock Classes="note" Text="Styled .ass subtitles keep their own look."/>
-
-                <Separator/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Video">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Classes="section" Spacing="8">
                 <TextBlock Classes="heading" Text="Video"/>
                 <CheckBox Content="Use the graphics card to decode video" IsChecked="{Binding HardwareDecoding}"
                           AutomationProperties.Name="Use the graphics card to decode video"/>
                 <TextBlock Classes="note" Text="Takes less of the processor on large videos. Turn it off if a video stutters, shows no picture or no subtitles."/>
-
-                <Separator/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Library folders">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Classes="section" Spacing="8">
                 <TextBlock Classes="heading" Text="Library folders"/>
                 <ListBox Name="FolderList" ItemsSource="{Binding Library.Folders}" MaxHeight="120" AutomationProperties.Name="Library folders"/>
                 <WrapPanel ItemSpacing="8" LineSpacing="8">
@@ -131,34 +168,55 @@
                 <TextBlock Classes="note" Text="{Binding Library.Status}" AutomationProperties.LiveSetting="Polite"
                            IsVisible="{Binding Library.Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 <TextBlock Classes="note" Text="Removing a folder takes it out of the library. Its files are not touched."/>
-
-                <StackPanel Name="FileTypes" Spacing="8">
-                    <Separator/>
-                    <TextBlock Classes="heading" Text="File types"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="File types" Name="FileTypes">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Classes="section" Spacing="8">
+                <TextBlock Classes="heading" Text="File types"/>
                     <TextBlock Classes="note" Text="Windows keeps the choice of which app opens each kind of file."/>
                     <Button Name="FileTypesButton" Content="Choose in Windows settings…" AutomationProperties.Name="Choose file types in Windows settings"/>
-                </StackPanel>
-
-                <StackPanel Spacing="8" IsVisible="{Binding CanAppLink}">
-                    <Separator/>
-                    <TextBlock Classes="heading" Text="Linked Apps"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Accessibility">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Classes="section" Spacing="8">
+                <TextBlock Classes="heading" Text="Accessibility"/>
+                <CheckBox Content="Calm mode" IsChecked="{Binding CalmVisuals}" AutomationProperties.Name="Calm mode: nothing moves"/>
+                <TextBlock Classes="note" Text="Calm mode stops the visualiser and other movement. High Contrast and typefaces that are easier to read are under Theme."/>
+                <Button Name="AccessThemeButton" Content="Theme" AutomationProperties.Name="Theme"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Linked Apps" IsVisible="{Binding CanAppLink}">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Classes="section" Spacing="8">
+                <TextBlock Classes="heading" Text="Linked Apps"/>
                     <CheckBox IsChecked="{Binding AppLinkOn}" AutomationProperties.Name="Let other Recon Towers apps on this computer link with this app">
                         <TextBlock Text="Let other Recon Towers apps on this computer link with this app" TextWrapping="Wrap"/>
                     </CheckBox>
                     <TextBlock Classes="note" Text="Linked apps can send each other documents. You approve each app once, and no account is needed."/>
                     <Button Name="AppsWindowButton" Content="Recon Towers apps" AutomationProperties.Name="Recon Towers apps"/>
-                </StackPanel>
-
-                <Separator/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Updates">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Classes="section" Spacing="8">
                 <TextBlock Classes="heading" Text="Updates"/>
                 <TextBlock Text="{Binding VersionText}" TextWrapping="Wrap"/>
                 <CheckBox Content="Check by itself" AutomationProperties.Name="Check for updates by itself" IsChecked="{Binding CheckUpdates}"/>
+                <TextBlock Name="UpdateAnswer" TextWrapping="Wrap" IsVisible="False" AutomationProperties.LiveSetting="Polite"/>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Name="CheckNowButton" Content="Check for updates" AutomationProperties.Name="Check for updates"/>
                     <Button Name="RestartNowButton" Content="{Binding RestartText}" AutomationProperties.Name="{Binding UpdateAction}"
                             IsVisible="{Binding ReadyVersion, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                 </StackPanel>
-            </StackPanel>
-        </ScrollViewer>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
     </DockPanel>
 </Window>

@@ -119,6 +119,8 @@ public partial class MainWindow
         var layout = full ? PlayerLayout.Classic : CurrentLayout;
         var library = layout == PlayerLayout.Library;
         var compact = layout == PlayerLayout.Compact;
+        // A narrow window keeps the gear alone; its tip still names it.
+        PreferencesWord.IsVisible = !compact;
         var picture = Model.HasPicture;
         var listOnly = library && _listOnly;
         var page = library && Model.Library.Page != LibraryPageKind.None;

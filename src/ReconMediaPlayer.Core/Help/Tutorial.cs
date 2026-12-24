@@ -23,7 +23,7 @@ public static class Tutorial
         new("Videos and subtitles",
             "Playing a video? Press V to turn subtitles on or off, and use File, Load subtitle file for one that isn't found by itself. B changes the sound track."),
         new("Make it yours",
-            "The View menu changes the layout, the theme and the look. Settings (Ctrl+,) holds the rest, such as the size and colour of subtitles."),
+            "The View menu changes the layout, the theme and the look. Preferences (Ctrl+,) holds the rest, such as the size and colour of subtitles."),
         new("Find anything",
             "Ctrl+K lists every command by name, so you never need to remember where something is. Help, Help Center (F1) has guides, and Help, Tutorial plays this tour again.")
     ];
