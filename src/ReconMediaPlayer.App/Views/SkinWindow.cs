@@ -74,6 +74,8 @@ public sealed class SkinWindow : Window
         close.Click += (_, _) => does("close");
         _canvas.ContextMenu = new ContextMenu { ItemsSource = new[] { plain, close } };
         Opened += (_, _) => CutToShape();
+        // Moved to a screen with another scale.
+        ScalingChanged += (_, _) => Dispatcher.UIThread.Post(CutToShape);
         Closed += (_, _) =>
         {
             foreach (var undo in _undo) undo();
@@ -340,8 +342,8 @@ public sealed class SkinWindow : Window
         Put(box, part.X, part.Y, part.Width, part.Height);
     }
 
-    // Title and details on one line, moving along only when it doesn't fit, and not for someone
-    // whose computer asks for less movement.
+    // Title and details on one line, moving along only when it doesn't fit, and on Windows not
+    // when animation effects are turned off.
     private void Tick(TextBlock text, Border box, double room)
     {
         var at = 0.0;
@@ -364,7 +366,14 @@ public sealed class SkinWindow : Window
             var fits = wide <= room;
             text.Width = fits ? room : wide;
             box.Child = fits ? text : new Canvas { Children = { Detached(text) } };
-            move.IsEnabled = !fits;
+            move.IsEnabled = !fits && (!OperatingSystem.IsWindows() || WindowShape.Animations());
+            if (!fits && !move.IsEnabled)
+            {
+                // Still: cut short with dots, and whole in the tip.
+                box.Child = Detached(text);
+                text.Width = room;
+                text.TextTrimming = TextTrimming.CharacterEllipsis;
+            }
         }, nameof(MainViewModel.Title), nameof(MainViewModel.Details));
         _undo.Add(move.Stop);
 

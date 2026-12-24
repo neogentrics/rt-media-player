@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.10.0]
+
+### In short
+- **Skins.** Give the player another window: Modern, a silver Classic deck, or one you add.
+- **Mini-player.** A small strip that stays on top. Ctrl+M.
+
+### Added
+- **Skins:** `.reconskin` files, which are pictures and a layout and never code. Modern and Classic come with the player. Esc brings the plain window back.
+- **Mini-player:** a small always-on-top window with the title, the place and the main buttons.
+- A guide to making your own skin, in the Help Center.
+
 ## [1.9.0]
 
 ### In short

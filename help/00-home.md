@@ -23,6 +23,8 @@ RT Media Player plays your music and videos. Pick a guide on the left, or search
 - Audiobooks and long files: guide 10
 - Audio CDs: guide 11
 - Equaliser and even volume: guide 12
+- Skins and the mini-player: guide 13
+- Make your own skin: guide 14
 
 ## Common questions
 

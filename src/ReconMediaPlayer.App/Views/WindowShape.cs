@@ -24,6 +24,14 @@ internal static class WindowShape
         if (SetWindowRgn(window, region, true) == 0) DeleteObject(region);
     }
 
+    /// <summary>False when the person has turned animation effects off.</summary>
+    public static bool Animations() => !SystemParametersInfo(ClientAreaAnimation, 0, out var on, 0) || on != 0;
+
+    private const int ClientAreaAnimation = 0x1042;
+
+    [DllImport("user32.dll")]
+    private static extern bool SystemParametersInfo(int action, int parameter, out int value, int update);
+
     [DllImport("gdi32.dll")]
     private static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
 

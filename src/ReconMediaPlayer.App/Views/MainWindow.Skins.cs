@@ -98,6 +98,11 @@ public partial class MainWindow
         DressWindow(window, Skin);
         window.Background = Brushes.Transparent;
         window.KeyDown += OnSkinKey;
+        // Files dropped on a skin play, as on the plain window.
+        DragDrop.SetAllowDrop(window, true);
+        window.AddHandler(DragDrop.DropEvent, OnDrop);
+        window.AddHandler(DragDrop.DragOverEvent, (_, e) =>
+            e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None);
         window.Closing += (_, e) =>
         {
             // The system closing everything is not held up: the plain window asks its own questions.
