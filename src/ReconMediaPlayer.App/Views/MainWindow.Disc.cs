@@ -41,7 +41,7 @@ public partial class MainWindow
 
         discs.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is nameof(DiscViewModel.Entries)) ListDriveButtons();
+            if (e.PropertyName is nameof(DiscViewModel.DriveEntries)) ListDriveButtons();
             if (e.PropertyName is nameof(DiscViewModel.Heading)) MarkDriveButtons();
             if (e.PropertyName == nameof(DiscViewModel.Looking) && discs.Looking is null) seen.SelectedItem = null;
         };
@@ -59,7 +59,7 @@ public partial class MainWindow
     private void ListDriveButtons()
     {
         DriveButtons.Children.Clear();
-        foreach (var entry in Model.Discs.Entries)
+        foreach (var entry in Model.Discs.DriveEntries)
         {
             var button = new Button
             {

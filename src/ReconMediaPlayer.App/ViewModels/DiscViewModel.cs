@@ -64,16 +64,16 @@ public sealed partial class DiscViewModel : ObservableObject
     [ObservableProperty] private SeenDisc? _looking; // a disc seen before, being looked at
 
     /// <summary>One for each drive the computer has.</summary>
-    [ObservableProperty] private IReadOnlyList<DriveEntry> _entries = [];
+    [ObservableProperty] private IReadOnlyList<DriveEntry> _driveEntries = [];
 
     /// <summary>The drive asked for, or the one a disc was last put in. Null: whichever has a disc.</summary>
     public string? Chosen { get; private set; }
 
     /// <summary>The drive the page is about.</summary>
-    public string? Current => Chosen ?? Disc?.Drive ?? Entries.FirstOrDefault()?.Drive;
+    public string? Current => Chosen ?? Disc?.Drive ?? DriveEntries.FirstOrDefault()?.Drive;
 
     /// <summary>What the page is headed: the drive's entry, or plainly "Audio CD" where there is no drive.</summary>
-    public string Heading => Entries.FirstOrDefault(e => e.Drive == Current)?.Name ?? Words.T("Audio CD");
+    public string Heading => DriveEntries.FirstOrDefault(e => e.Drive == Current)?.Name ?? Words.T("Audio CD");
 
     public bool HasDisc => Disc is not null;
 
@@ -172,8 +172,8 @@ public sealed partial class DiscViewModel : ObservableObject
             // Two alike are told apart by the system's name for each.
             : plain.Count(o => o.Kind == u.Kind) > 1 ? $"{u.Word} ({(Path.GetFileName(u.Drive) is { Length: > 0 } own ? own : u.Drive)})"
             : u.Word)).ToList();
-        if (entries.SequenceEqual(Entries)) return;
-        Entries = entries;
+        if (entries.SequenceEqual(DriveEntries)) return;
+        DriveEntries = entries;
         OnPropertyChanged(nameof(Heading));
     }
 
