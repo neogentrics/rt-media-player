@@ -16,7 +16,8 @@ public enum LibraryPageKind
     Music,
     Videos,
     Playlists,
-    Discs
+    Discs,
+    Drive
 }
 
 /// <summary>A row of songs or videos.</summary>
@@ -263,6 +264,14 @@ public sealed partial class LibraryViewModel : ObservableObject
 
             case LibraryPageKind.Discs:
                 heading = Discs.Heading;
+                break;
+
+            case LibraryPageKind.Drive:
+                heading = Drive?.Name ?? "";
+                songs = Rows(LibraryViews.Search(_driveFiles, Search));
+                if (songs.Count == 0)
+                    empty = Words.T(_readingDrive ? "Reading the drive…"
+                        : Search.Length > 0 ? "Nothing found." : "No music or videos on this drive.");
                 break;
         }
 
