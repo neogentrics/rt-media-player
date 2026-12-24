@@ -79,11 +79,15 @@ public sealed class PlayerEngine : IDisposable
             : ["--avcodec-hw=none"];
         // We choose the subtitle files ourselves. Their size and colour are only read when the
         // engine starts, so changing them means building it again.
+        // On Linux the engine would pick its crudest resampler, and a song that starts a little late
+        // then loses half a second of sound. Where this one isn't there, the engine picks its own.
+        string[] sound = OperatingSystem.IsLinux() ? ["--audio-resampler=speex_resampler"] : [];
         _vlc = new LibVLC([
             "--quiet", "--no-video-title-show", "--no-metadata-network-access", "--no-sub-autodetect-file",
             FormattableString.Invariant($"--freetype-color={_style.Colour}"),
             FormattableString.Invariant($"--sub-text-scale={_style.Scale}"),
             .. software,
+            .. sound,
             .. _extraOptions]);
         var player = _player = new MediaPlayer(_vlc);
         _player.SetVideoFormatCallbacks(SetFormat, CleanUpFormat);
