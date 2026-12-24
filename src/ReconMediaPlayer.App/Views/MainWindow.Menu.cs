@@ -194,6 +194,7 @@ public partial class MainWindow
         var window = _themeWindow = new ThemeWindow(Model);
         window.Closed += (_, _) => _themeWindow = null;
         DressWindow(window, Skin);
+        TakeKeys(window);
         PopupFit.Follow(window, this);
         window.Show(this);
     }
@@ -210,6 +211,7 @@ public partial class MainWindow
             () => PickSkin(_settingsWindow!), RemoveSkin, ShowApps);
         window.Closed += (_, _) => _settingsWindow = null;
         DressWindow(window, Skin);
+        TakeKeys(window);
         PopupFit.Follow(window, this);
         window.Show(this);
     }

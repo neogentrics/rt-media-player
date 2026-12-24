@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using Avalonia.Platform;
@@ -205,6 +206,22 @@ public partial class MainWindow
     }
 
     // The page's colours, for a window itself and what opens straight from it.
+    /// <summary>
+    /// A new pop-up takes the keyboard at once, so Esc closes it without a click first: otherwise the
+    /// keys stay with whatever was last pressed in the player behind it.
+    /// </summary>
+    private static void TakeKeys(Window window)
+    {
+        window.Focusable = true;
+        window.Opened += (_, _) => window.Focus();
+        window.AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key != Key.Escape || e.Handled) return;
+            e.Handled = true;
+            window.Close();
+        });
+    }
+
     private static void DressWindow(Window window, Skin skin)
     {
         window.RequestedThemeVariant = Variant(skin.PageDark);

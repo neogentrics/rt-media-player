@@ -40,6 +40,7 @@ public partial class MainWindow
         var window = _whatsNewWindow = new WhatsNewWindow(entries, AppInfo.Version, Brush(Skin.Accent), Brush(Skin.OnAccent));
         window.Closed += (_, _) => _whatsNewWindow = null;
         DressWindow(window, Skin);
+        TakeKeys(window);
         window.Show(this);
     }
 

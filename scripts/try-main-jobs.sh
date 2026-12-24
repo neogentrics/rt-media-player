@@ -122,18 +122,33 @@ check "Opening two songs plays the first" sounds 660
 click 631 623
 check "Next plays the second" sounds 990
 click 469 623
-check "Previous goes back to the first" sounds 660
+check "Previous starts the song again when it is under way" sounds 990
+click 469 623; click 469 623
+check "Previous twice goes back to the first" sounds 660
 click 427 623; click 673 623; shot 11-shuffle-repeat
 click 427 623; click 673 623; click 673 623
-click 893 16; sleep 1; shot 12-theme; xdotool key Escape; sleep 1
-click 994 16; sleep 1; shot 13-preferences; xdotool key Escape; sleep 1
-xdotool key F1; sleep 2; shot 14-help; xdotool key Escape; sleep 1
+# Which window has the keyboard.
+front() { local n; n=$(xdotool getactivewindow getwindowname 2>/dev/null); echo "the window in front is $n" > "$work/last"; [[ "$n" == "$1"* ]]; }
+back() { local id; id=$(xdotool getactivewindow 2>/dev/null); front "" ; [ "$id" = "$win" ]; }
+size() { local n; n=$(xdotool getwindowgeometry "$win" | sed -n 's/.*Geometry: \([0-9]*\)x.*/\1/p'); echo "the player is $n wide" > "$work/last"; [ "${n:-0}" -gt "$1" ]; }
+click 893 16; sleep 1; shot 12-theme
+check "The Theme button opens Theme" front "Theme"
+xdotool key Escape; sleep 1.5
+check "Esc closes Theme" back
+click 994 16; sleep 1; shot 13-preferences
+check "The gear opens Preferences" front "Preferences"
+xdotool key Escape; sleep 1.5
+check "Esc closes Preferences" back
+xdotool key F1; sleep 2; shot 14-help
+check "F1 opens Help" front "Help Center"
+xdotool key Escape; sleep 1.5
+check "Esc closes Help" back
 check "Sound goes on after Theme, Preferences and Help" sounds
 wmctrl -i -r "$win" -b add,maximized_vert,maximized_horz; sleep 2; shot 15-maximised
-check "The window maximises" wider 1300
+check "The window maximises" size 1300
 xdotool key ctrl+comma; sleep 2; shot 16-preferences-maximised
 check "Preferences grows with the maximised player" wider 1100
-xdotool key Escape; sleep 1
+xdotool key Escape; sleep 1.5
 check "Alt+F4 closes the player again" quit
 
 # --- and again, with nothing named
