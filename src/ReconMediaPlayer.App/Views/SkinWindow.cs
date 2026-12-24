@@ -170,7 +170,7 @@ public sealed class SkinWindow : Window
                     art.Source = _model.Cover ?? Logo;
                     art.Margin = new Thickness(_model.Cover is null ? part.Height * 0.2 : 0);
                 }, nameof(MainViewModel.Cover));
-                Put(art, part.X, part.Y, part.Width, part.Height);
+                Put(new Panel { Children = { art } }, part.X, part.Y, part.Width, part.Height);
                 var view = Screen = new VideoView();
                 view.Attach(engine);
                 _undo.Add(view.Detach);
