@@ -176,13 +176,13 @@
             <Setter Property="BorderBrush" Value="{DynamicResource OrbMark}"/>
             <Setter Property="BorderThickness" Value="2"/>
         </Style>
-        <!-- While playing it wears the round buttons' colours, so the two states differ at a glance. -->
+        <!-- While playing it wears another face, so the two states differ at a glance. -->
         <Style Selector="^.playing">
-            <Setter Property="Background" Value="{DynamicResource RoundPlate}"/>
-            <Setter Property="Foreground" Value="{DynamicResource RoundMark}"/>
+            <Setter Property="Background" Value="{DynamicResource OrbPlayingFill}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OrbPlayingMark}"/>
         </Style>
         <Style Selector="^.playing /template/ Border#Centre">
-            <Setter Property="Background" Value="{DynamicResource RoundCentre}"/>
+            <Setter Property="Background" Value="{DynamicResource OrbPlayingCentre}"/>
         </Style>
     </ControlTheme>
 

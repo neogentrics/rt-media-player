@@ -263,7 +263,7 @@ public class ThemeTests
     private static List<Rgba> Colours(Fill fill) =>
         new[] { 0.0, .25, .5, .75, 1.0 }.Select(fill.At).Concat(fill.Stops.Select(s => s.Colour)).Distinct().ToList();
 
-    /// <summary>The orb wears the button face while playing, so that must not look like the face it has paused.</summary>
+    /// <summary>The play button must not look the same playing as paused.</summary>
     [Fact]
     public void PlayingAndPausedLookDifferentInEveryTheme()
     {
@@ -273,9 +273,8 @@ public class ThemeTests
         {
             var skin = Skin.For(theme, look);
             var depth = Depth.For(theme, skin, look);
-            var paused = depth.Finish is null ? depth.OrbMiddle : depth.Finish.PlayCentre;
-            var playing = depth.Plate.At(0.5).Over(skin.Page);
-            var apart = Math.Abs(paused.R - playing.R) + Math.Abs(paused.G - playing.G) + Math.Abs(paused.B - playing.B);
+            var playing = depth.PlayingIsPicked ? depth.Picked : depth.Plate;
+            var apart = Depth.Apart(depth.PausedFace, playing.At(0.5));
             if (apart < 60) failures.Add($"{theme.Id} {look}: {apart}");
         }
         Assert.True(failures.Count == 0, $"{failures.Count} look alike:\n" + string.Join("\n", failures));

@@ -148,6 +148,13 @@ public partial class MainWindow
                 ? Shadows(false, $"0 0 0 2 {Hex(depth.Ring)}")
                 : Shadows(false, $"0 6 22 0 {Hex(depth.OrbMiddle.WithAlpha(0.75))}, 0 0 0 7 #FF241F2E, 0 0 0 6 {Hex(depth.Ring)}, 0 0 0 3 #FF15111C, inset 0 -3 6 0 #73000000");
 
+        // The play button's other face, worn while playing. In Crystal the rim stays the round
+        // buttons' and only the centre differs.
+        var chosen = depth.PlayingIsPicked;
+        Resources["OrbPlayingFill"] = crystal is null && chosen ? Resources["PickedFill"] : Resources["RoundPlate"];
+        Resources["OrbPlayingCentre"] = crystal is null ? Brushes.Transparent : Brush(chosen ? depth.Picked : depth.Plate);
+        Resources["OrbPlayingMark"] = Brush(chosen ? depth.PickedText : depth.Mark);
+
         ButtonDock.Background = Brush(depth.Dock);
         ButtonDock.BoxShadow = Shadows(flat, dark ? "inset 0 3 8 0 #CC000000, 0 1 0 0 #4DFFFFFF" : "inset 0 3 7 0 #4D000000, 0 1 0 0 #FFFFFFFF");
 
