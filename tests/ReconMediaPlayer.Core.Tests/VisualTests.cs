@@ -51,7 +51,7 @@ public sealed class VisualTests : IDisposable
     [Fact]
     public async Task AFileIsReadAheadAndFoundByWhereThePlayerIs()
     {
-        var file = Tones((1000, 3), (250, 3));
+        var file = Tones((1000, 3), (4000, 3));
         using var reader = new VisualReader();
 
         var track = reader.Read(file);
@@ -62,7 +62,7 @@ public sealed class VisualTests : IDisposable
         // Thirty moments a second. A busy computer may lose the very end.
         Assert.InRange(track.End, 5.5, 6.2);
         AssertOnly(track.At(1.5)!, 1000);
-        AssertOnly(track.At(4.5)!, 250);
+        AssertOnly(track.At(4.5)!, 4000);
         Assert.Null(track.At(60));
         Assert.Contains(track.At(1.5)!.Wave, w => w > 40);
     }
@@ -70,7 +70,7 @@ public sealed class VisualTests : IDisposable
     [Fact]
     public async Task ReadingCanStartPartWayIn()
     {
-        var file = Tones((1000, 3), (250, 3));
+        var file = Tones((1000, 3), (4000, 3));
         using var reader = new VisualReader();
 
         var track = reader.Read(file, 3.5);
@@ -78,6 +78,6 @@ public sealed class VisualTests : IDisposable
         while (!track.Finished && waited.Elapsed < TimeSpan.FromSeconds(30)) await Task.Delay(50);
 
         Assert.Null(track.At(1.5));
-        AssertOnly(track.At(4.5)!, 250);
+        AssertOnly(track.At(4.5)!, 4000);
     }
 }

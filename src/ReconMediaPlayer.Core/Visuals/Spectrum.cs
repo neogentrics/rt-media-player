@@ -1,6 +1,9 @@
 namespace ReconMediaPlayer.Core.Visuals;
 
-/// <summary>How loud the sound is in each third of an octave, from 40 Hz to 16 kHz.</summary>
+/// <summary>
+/// How loud the sound is in each third of an octave, from 40 Hz to 16 kHz. Below a few hundred
+/// hertz the bands are so narrow that a note also lights its neighbours a little.
+/// </summary>
 public static class Spectrum
 {
     public const int Rate = 48000, Window = 4096, Bands = 27;
