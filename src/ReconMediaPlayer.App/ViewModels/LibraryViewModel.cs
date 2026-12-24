@@ -71,6 +71,10 @@ public sealed partial class LibraryViewModel : ObservableObject
             : Path.Combine(data, "playlists"));
         foreach (var folder in _library.Folders) Folders.Add(folder);
         Discs = new DiscViewModel(data);
+        Discs.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(DiscViewModel.Heading) && IsDiscs) Heading = Discs.Heading;
+        };
         Refresh();
     }
 
@@ -258,7 +262,7 @@ public sealed partial class LibraryViewModel : ObservableObject
                 break;
 
             case LibraryPageKind.Discs:
-                heading = Words.T("Audio CD");
+                heading = Discs.Heading;
                 break;
         }
 

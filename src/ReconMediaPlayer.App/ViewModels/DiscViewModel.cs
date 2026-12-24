@@ -15,6 +15,9 @@ public sealed record DiscFileRow(string Name, string Path);
 /// <summary>A disc seen before.</summary>
 public sealed record SeenRow(SeenDisc Disc, string Title, string Detail);
 
+/// <summary>A drive's entry in the sidebar.</summary>
+public sealed record DriveEntry(string Drive, DriveKind Kind, string Name);
+
 /// <summary>The disc in the drive, and the discs seen lately. Drives are never asked on the window's thread.</summary>
 public sealed partial class DiscViewModel : ObservableObject
 {
@@ -23,6 +26,9 @@ public sealed partial class DiscViewModel : ObservableObject
     private string? _at = "";
     private Task _check = Task.CompletedTask;
     private bool _looked;
+    private IReadOnlyList<(string Drive, DriveKind Kind, string? Mark)> _units = [];
+    // The name of the disc last read in each drive, while that disc is still in it.
+    private readonly Dictionary<string, (string Mark, string Name)> _named = [];
 
     public DiscViewModel(string? data)
     {
@@ -57,6 +63,18 @@ public sealed partial class DiscViewModel : ObservableObject
     [ObservableProperty] private bool _hasDrive;
     [ObservableProperty] private SeenDisc? _looking; // a disc seen before, being looked at
 
+    /// <summary>One for each drive the computer has.</summary>
+    [ObservableProperty] private IReadOnlyList<DriveEntry> _entries = [];
+
+    /// <summary>The drive asked for, or the one a disc was last put in. Null: whichever has a disc.</summary>
+    public string? Chosen { get; private set; }
+
+    /// <summary>The drive the page is about.</summary>
+    public string? Current => Chosen ?? Disc?.Drive ?? Entries.FirstOrDefault()?.Drive;
+
+    /// <summary>What the page is headed: the drive's entry, or plainly "Audio CD" where there is no drive.</summary>
+    public string Heading => Entries.FirstOrDefault(e => e.Drive == Current)?.Name ?? Words.T("Audio CD");
+
     public bool HasDisc => Disc is not null;
 
     /// <summary>The disc in the drive is the one on the page.</summary>
@@ -75,18 +93,24 @@ public sealed partial class DiscViewModel : ObservableObject
     private async Task LookAtDrives()
     {
         var drives = Drives;
-        var (there, any) = await Task.Run(() =>
-        {
-            var all = drives.Drives();
-            var found = all.Select(d => (Drive: d, Mark: drives.Signature(d))).Where(f => f.Mark is not null).ToList();
-            return (found, all.Count > 0);
-        });
+        var known = _units;
+        var units = await Task.Run(() => drives.Drives().Select(d => (Drive: d,
+            // What a drive is doesn't change, so it is asked once.
+            Kind: known.Where(u => u.Drive == d).Select(u => (DriveKind?)u.Kind).FirstOrDefault() ?? drives.Kind(d),
+            Mark: drives.Signature(d))).ToList());
+        var any = units.Count > 0;
+        // A disc put in while the app is open is the one to show.
+        if (_looked && units.LastOrDefault(u => u.Mark is not null && !known.Contains(u)) is { Drive: { } fresh }) Chosen = fresh;
+        if (units.All(u => u.Drive != Chosen)) Chosen = null;
+        _units = units;
+        var there = units.Where(u => u.Mark is not null && (Chosen is null || u.Drive == Chosen)).ToList();
+        ListDrives();
         if (HasDrive != any)
         {
             HasDrive = any;
             OnPropertyChanged(nameof(Available));
         }
-        var at = string.Join('|', there.Select(f => f.Drive + " " + f.Mark));
+        var at = Chosen + ":" + string.Join('|', there.Select(f => f.Drive + " " + f.Mark));
         // A disc already in the drive when the app opens is not news.
         var first = !_looked;
         _looked = true;
@@ -112,9 +136,45 @@ public sealed partial class DiscViewModel : ObservableObject
         var names = await ReadNames(disc.Drive, NameWait);
         if (Disc != disc) return;
         _names = names;
+        if (there.Where(f => f.Drive == disc.Drive).Select(f => f.Mark).FirstOrDefault() is { } mark &&
+            disc.Songs.Count > 0 && NameOf(disc, disc.Songs[0]).Album is { Length: > 0 } album)
+        {
+            _named[disc.Drive] = (mark, album);
+            ListDrives();
+        }
         Keep(disc);
         Show();
         Changed?.Invoke();
+    }
+
+    /// <summary>Turns the page to a drive, and reads what is in it.</summary>
+    public async Task Choose(string drive)
+    {
+        Chosen = drive;
+        Looking = null;
+        // A look that is already going on was begun for another drive.
+        await _check;
+        _at = null;
+        await Check();
+        Show();
+    }
+
+    private void ListDrives()
+    {
+        var plain = _units.Select(u => (u.Drive, u.Kind, u.Mark, Word: Words.T(u.Kind switch
+        {
+            DriveKind.BluRay => "Blu-ray drive",
+            DriveKind.Dvd => "DVD drive",
+            _ => "CD drive"
+        }))).ToList();
+        var entries = plain.Select(u => new DriveEntry(u.Drive, u.Kind,
+            _named.TryGetValue(u.Drive, out var disc) && disc.Mark == u.Mark ? disc.Name
+            // Two alike are told apart by the system's name for each.
+            : plain.Count(o => o.Kind == u.Kind) > 1 ? $"{u.Word} ({Path.GetFileName(u.Drive) is { Length: > 0 } own ? own : u.Drive})"
+            : u.Word)).ToList();
+        if (entries.SequenceEqual(Entries)) return;
+        Entries = entries;
+        OnPropertyChanged(nameof(Heading));
     }
 
     public async Task<bool> Eject()
@@ -231,13 +291,15 @@ public sealed partial class DiscViewModel : ObservableObject
         }
         foreach (var name in new[]
                  {
-                     nameof(HasDisc), nameof(CanPlay), nameof(HasFiles), nameof(HasSeen), nameof(ShowBack), nameof(Available)
+                     nameof(HasDisc), nameof(CanPlay), nameof(HasFiles), nameof(HasSeen), nameof(ShowBack), nameof(Available),
+                     nameof(Heading)
                  })
             OnPropertyChanged(name);
     }
 
     public void Retranslate()
     {
+        ListDrives();
         ListSeen();
         Show();
     }

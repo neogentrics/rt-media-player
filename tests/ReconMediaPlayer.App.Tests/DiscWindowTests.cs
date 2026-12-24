@@ -1,3 +1,4 @@
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -85,7 +86,8 @@ public sealed class DiscWindowTests : IDisposable
         var discs = model.Discs;
 
         await Until(() => discs.Rows.Count == 3 && discs.Rows[0].Title == "Paper Boats");
-        Assert.True(window.FindControl<Button>("DiscsButton")!.IsVisible);
+        // The one drive's entry takes the disc's name.
+        await Until(() => Entries(window) is ["Made Up Songs"]);
         Assert.Equal("Made Up Songs", discs.Title);
         Assert.Equal(["Paper Boats", "Tin Lanterns", "Track 3"], discs.Rows.Select(r => r.Title));
 
@@ -145,7 +147,7 @@ public sealed class DiscWindowTests : IDisposable
         var discs = model.Discs;
         await discs.Check();
         Assert.False(discs.HasDisc);
-        Assert.False(window.FindControl<Button>("DiscsButton")!.IsVisible);
+        Assert.Empty(Entries(window));
 
         TestDisc.Make(Volumes, "Audio CD", 2, 2, 2);
         await Until(() => discs.HasDisc || Poll());
@@ -153,6 +155,49 @@ public sealed class DiscWindowTests : IDisposable
         await Until(() => model.Library.Page == LibraryPageKind.Discs);
         Assert.Equal("extra.wav", Assert.Single(discs.Files).Name);
         Assert.True(discs.HasFiles);
+        Close(window);
+
+        bool Poll()
+        {
+            _ = discs.Check();
+            return false;
+        }
+    }
+
+    private static List<string?> Entries(MainWindow window) =>
+        window.FindControl<StackPanel>("DriveButtons")!.Children.Select(AutomationProperties.GetName).ToList();
+
+    // Two drives, of the kinds given; a disc can be in either.
+    private sealed class Pair(string first, string second) : IDiscDrives
+    {
+        public IReadOnlyList<string> Drives() => [first, second];
+        public DriveKind Kind(string drive) => drive == first ? DriveKind.Cd : DriveKind.BluRay;
+        public string? Signature(string drive) => new MacDiscDrives().Signature(drive);
+        public Disc? Read(string drive) => new MacDiscDrives().Read(drive);
+        public bool Eject(string drive) => false;
+    }
+
+    [AvaloniaFact]
+    public async Task EachDriveHasItsOwnEntryAndPage()
+    {
+        var full = TestDisc.Make(Volumes, "Audio CD", 2, 2, 2);
+        var empty = Path.Combine(_folder, "empty");
+        var window = Open();
+        var model = (MainViewModel)window.DataContext!;
+        var discs = model.Discs;
+        discs.Drives = new Pair(empty, full);
+
+        await Until(() => discs.Rows.Count == 3 || Poll());
+        await Until(() => Entries(window) is ["CD drive", "Made Up Songs"]);
+
+        window.ShowPage(LibraryPageKind.Discs);
+        await discs.Choose(empty);
+        Assert.False(discs.HasDisc);
+        Assert.Equal("CD drive", model.Library.Heading);
+
+        await discs.Choose(full);
+        Assert.Equal(3, discs.Rows.Count);
+        await Until(() => model.Library.Heading == "Made Up Songs");
         Close(window);
 
         bool Poll()

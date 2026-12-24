@@ -1,4 +1,7 @@
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using ReconMediaPlayer.App.ViewModels;
 
@@ -38,10 +41,11 @@ public partial class MainWindow
 
         discs.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(DiscViewModel.Available)) DiscsButton.IsVisible = discs.Available;
+            if (e.PropertyName is nameof(DiscViewModel.Entries)) ListDriveButtons();
+            if (e.PropertyName is nameof(DiscViewModel.Heading)) MarkDriveButtons();
             if (e.PropertyName == nameof(DiscViewModel.Looking) && discs.Looking is null) seen.SelectedItem = null;
         };
-        DiscsButton.IsVisible = discs.Available;
+        ListDriveButtons();
 
         _discs.Tick += async (_, _) => await discs.Check();
         Opened += async (_, _) =>
@@ -50,6 +54,37 @@ public partial class MainWindow
             await discs.Check();
         };
         Closed += (_, _) => _discs.Stop();
+    }
+
+    private void ListDriveButtons()
+    {
+        DriveButtons.Children.Clear();
+        foreach (var entry in Model.Discs.Entries)
+        {
+            var button = new Button
+            {
+                Theme = (ControlTheme)this.FindResource("Nav")!,
+                Content = new TextBlock { Text = entry.Name, TextTrimming = TextTrimming.CharacterEllipsis },
+                Tag = entry.Drive
+            };
+            AutomationProperties.SetName(button, entry.Name);
+            ToolTip.SetTip(button, entry.Name);
+            button.Click += async (_, _) =>
+            {
+                ShowPage(LibraryPageKind.Discs);
+                await Model.Discs.Choose(entry.Drive);
+            };
+            DriveButtons.Children.Add(button);
+        }
+        MarkDriveButtons();
+    }
+
+    // The entry whose page is up is lit, as the other places in the sidebar are.
+    private void MarkDriveButtons()
+    {
+        var up = LibraryPages.IsVisible && Model.Library.Page == LibraryPageKind.Discs;
+        foreach (var button in DriveButtons.Children.OfType<Button>())
+            button.Classes.Set("on", up && (string?)button.Tag == Model.Discs.Current);
     }
 
     /// <summary>Plays the disc that is in, or shows the page that says there is none.</summary>
