@@ -37,7 +37,8 @@ public partial class SettingsWindow : Window
         CheckNowButton.Click += async (_, _) =>
         {
             UpdateAnswer.Text = await model.LookForUpdate(asked: true, here: true);
-            UpdateAnswer.IsVisible = !string.IsNullOrEmpty(UpdateAnswer.Text);
+            // Not said twice where the line above already says it.
+            UpdateAnswer.IsVisible = !string.IsNullOrEmpty(UpdateAnswer.Text) && UpdateAnswer.Text != model.VersionText;
         };
         RestartNowButton.Click += (_, _) => restartToUpdate();
         CloseButton.Click += (_, _) => Close();
