@@ -5,6 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.12.2] - 2026-12-24
+
+### In short
+
+- Play is green, Pause orange and Stop red, the same as in the other Recon Towers apps.
+- Theme and Preferences are plain buttons, and Accessibility has colour-safe buttons.
+
+### Changed
+- The play, pause and stop buttons, the Theme and Preferences buttons and the cross on a note take the shared Recon Towers button colours. The flat theme is unchanged.
+
+### Added
+- **Colour-safe buttons** in Preferences, Accessibility.
+
 ## [1.12.1] - 2026-12-24
 
 ### In short
@@ -23,6 +36,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The colour themes looked alike, and Sapphire was listed as a look of its own (#109).
 
 ## [1.12.0]
+
+Not published on its own: these changes came out in 1.12.1.
 
 ### In short
 - **One window.** Files opened while the player is running open in it.
