@@ -127,6 +127,14 @@ public partial class MainWindow
             if ((e.Source as Control)?.DataContext is PlayerCommand command) RunFromPalette(command);
         };
         AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
+        // A button presses itself when Space comes up. When the player has used the Space that went
+        // down, its coming up is used too, or the last button clicked would be pressed again.
+        AddHandler(KeyUpEvent, (_, e) =>
+        {
+            if (e.Key != Key.Space || !_spaceTaken) return;
+            _spaceTaken = false;
+            e.Handled = true;
+        }, RoutingStrategies.Tunnel);
         // A click anywhere else puts the list away.
         AddHandler(PointerPressedEvent, (_, e) =>
         {
@@ -150,9 +158,12 @@ public partial class MainWindow
         if (with.HasFlag(KeyModifiers.Meta) && OperatingSystem.IsMacOS()) with = (with & ~KeyModifiers.Meta) | KeyModifiers.Control;
         var command = Commands.FirstOrDefault(c => c.Key != Key.None && c.Key == e.Key && c.With == with);
         if (command is null || BelongsToControl(e.Source as Control, e.Key, with)) return;
+        _spaceTaken = e.Key == Key.Space;
         command.Run();
         e.Handled = true;
     }
+
+    private bool _spaceTaken;
 
     // Someone moving about with Tab expects Space and the arrows to work the thing they are on.
     // After a mouse click they mean the player.

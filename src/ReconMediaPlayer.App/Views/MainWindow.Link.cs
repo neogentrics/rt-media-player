@@ -124,6 +124,7 @@ public partial class MainWindow
         var window = _appsWindow = new AppsWindow(AppAction, () => _ = LookForApps(), () => Model.AppLinkOn = true);
         window.Closed += (_, _) => _appsWindow = null;
         DressWindow(window, Skin);
+        TakeKeys(window);
         window.Fill(_apps, _link.Running, true);
         window.Show(this);
         _ = LookForApps();

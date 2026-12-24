@@ -1,0 +1,173 @@
+#!/usr/bin/env bash
+# Uses the player for real: real files, real key presses and mouse clicks, and the sound that
+# comes out is recorded and measured. Runs on a virtual screen with a window manager and a virtual
+# sound card, so it is not a real desktop and nobody hears or sees it.
+#
+#   bash scripts/try-main-jobs.sh <out folder> <command that starts the player...>
+#
+# Writes <out>/report.txt (PASS or FAIL, one line a job) and a screenshot after each step.
+# Needs: xvfb, openbox, wmctrl, xdotool, imagemagick, ffmpeg, pulseaudio, pulseaudio-utils, python3.
+set -u
+out=$(mkdir -p "$1" && cd "$1" && pwd); shift
+work=$(mktemp -d)
+report="$out/report.txt"; : > "$report"
+failed=0
+
+export DISPLAY=:99
+Xvfb :99 -screen 0 1400x900x24 >/dev/null 2>&1 & xvfb=$!
+sleep 1
+openbox >/dev/null 2>&1 & wm=$!
+pulseaudio --start --exit-idle-time=-1
+pactl load-module module-null-sink sink_name=rec >/dev/null
+pactl set-default-sink rec
+
+# A moving picture with a tone and subtitles, and two songs told apart by their pitch.
+ffmpeg -v error -f lavfi -i testsrc2=size=640x360:rate=25 -f lavfi -i sine=frequency=440 -t 90 -c:v libx264 -pix_fmt yuv420p -c:a aac "$work/a film.mp4"
+printf '1\n00:00:00,000 --> 00:01:30,000\nThese are the subtitles\n' > "$work/a film.srt"
+mkdir "$work/songs"
+ffmpeg -v error -f lavfi -i sine=frequency=660 -t 60 "$work/songs/1 first.mp3"
+ffmpeg -v error -f lavfi -i sine=frequency=990 -t 60 "$work/songs/2 second.mp3"
+
+mkdir -p "$work/data"
+printf '{"TutorialSkipped":true,"SeenVersion":"9.0.0","Width":1100,"Height":720,"CalmVisuals":true}' > "$work/data/settings.json"
+export RMP_DATA_DIR="$work/data" XDG_CONFIG_HOME="$work/config"
+
+app= win=
+start() { "$@" >>"$out/app.log" 2>&1 & app=$!; win=$(timeout 30 xdotool search --sync --onlyvisible --name "RT Media Player" | head -1); sleep 8
+  xdotool windowactivate --sync "$win"; sleep 1; }
+# Closed as by its close button. Not with Alt+F4: pressed by a script, Alt can stay down after the
+# window has gone, and every later key then arrives with Alt.
+quit() { wmctrl -i -c "$win"; for _ in $(seq 20); do kill -0 "$app" 2>/dev/null || return 0; sleep 0.5; done; kill -9 "$app" 2>/dev/null; return 1; }
+width() { xdotool getactivewindow getwindowgeometry 2>/dev/null | sed -n 's/.*Geometry: \([0-9]*\)x.*/\1/p'; }
+wider() { local n; n=$(width); echo "the window in front is $n wide" > "$work/last"; [ "${n:-0}" -gt "$1" ]; }
+narrower() { local n; n=$(width); echo "the window in front is $n wide" > "$work/last"; [ "${n:-9999}" -lt "$1" ]; }
+
+# What is coming out of the sound card right now: "<loudness> <pitch in Hz>".
+hear() {
+  timeout 1.5 parec -d rec.monitor --format=s16le --rate=44100 --channels=1 --raw > "$work/heard.raw" 2>/dev/null
+  python3 - "$work/heard.raw" <<'PY'
+import array, sys
+data = open(sys.argv[1], 'rb').read()
+s = array.array('h', data[:len(data) // 2 * 2])[22050:]
+if len(s) < 4410:
+    print(0, 0)
+else:
+    loud = int((sum(v * v for v in s) / len(s)) ** 0.5)
+    crossings = sum(1 for a, b in zip(s, s[1:]) if a < 0 <= b)
+    print(loud, int(crossings * 44100 / len(s)) if loud > 30 else 0)
+PY
+}
+
+shot() { import -window root "$out/$1.png"; }
+# How many pixels of the big screen change in a second and a half.
+moving() {
+  import -window "$win" -crop 850x200+230+70 "$work/m1.png"; sleep 1.5
+  import -window "$win" -crop 850x200+230+70 "$work/m2.png"
+  compare -metric AE "$work/m1.png" "$work/m2.png" null: 2>&1 | awk '{printf "%d", $1}'
+}
+
+say() { echo "$1  $2" | tee -a "$report"; [ "$1" = FAIL ] && failed=1; return 0; }
+check() { local what=$1; shift; if "$@"; then say PASS "$what"; else say FAIL "$what ($(cat "$work/last" 2>/dev/null))"; fi; }
+sounds() { local loud pitch; read -r loud pitch <<<"$(hear)"; echo "loudness $loud, pitch $pitch" > "$work/last"
+  [ "$loud" -gt 300 ] && { [ -z "${1:-}" ] || { [ "$pitch" -gt $(($1 - 40)) ] && [ "$pitch" -lt $(($1 + 40)) ]; }; }; }
+silent() { local loud pitch; read -r loud pitch <<<"$(hear)"; echo "loudness $loud, pitch $pitch" > "$work/last"; [ "$loud" -lt 60 ]; }
+moves() { local n; n=$(moving); echo "$n pixels changed" > "$work/last"; [ "$n" -gt 2000 ]; }
+still() { local n; n=$(moving); echo "$n pixels changed" > "$work/last"; [ "$n" -lt 500 ]; }
+# Positions are inside the player's window, which is 1100 by 720.
+click() { xdotool mousemove --window "$win" "$1" "$2" click 1; sleep 1.5; xdotool mousemove --window "$win" 550 300; sleep 0.5; }
+drag() { xdotool mousemove --window "$win" "$1" "$3" mousedown 1 mousemove --window "$win" "$2" "$3" mouseup 1; sleep 1.5; }
+
+# Which window has the keyboard.
+front() { local n; n=$(xdotool getactivewindow getwindowname 2>/dev/null); echo "the window in front is $n" > "$work/last"; [[ "$n" == "$1"* ]]; }
+back() { local id; id=$(xdotool getactivewindow 2>/dev/null); front "" ; [ "$id" = "$win" ]; }
+size() { local n; n=$(xdotool getwindowgeometry "$win" | sed -n 's/.*Geometry: \([0-9]*\)x.*/\1/p'); echo "the player is $n wide" > "$work/last"; [ "${n:-0}" -gt "$1" ]; }
+# --- a video
+start "$@" "$work/a film.mp4"
+shot 01-video
+check "Opening a video plays its sound" sounds 440
+check "The video picture moves" moves
+click 529 623; shot 02-paused
+check "The Pause button silences it" silent
+check "The Pause button holds the picture" still
+click 529 623
+check "The Play button brings the sound back" sounds 440
+click 589 623; shot 03-stopped
+check "The Stop button stops the sound" silent
+click 529 623; sleep 2
+check "Play after Stop plays again" sounds 440
+xdotool key space; sleep 1
+check "The space bar pauses" silent
+xdotool key space; sleep 1.5
+check "The space bar plays again" sounds 440
+click 560 662; shot 04-jumped
+check "Clicking the time bar jumps and keeps playing" sounds 440
+click 939 623
+check "The mute button silences" silent
+click 939 623
+check "The mute button brings the sound back" sounds 440
+read -r before _ <<<"$(hear)"
+drag 1019 992 623; shot 05-volume
+read -r after _ <<<"$(hear)"
+echo "was $before, now $after" > "$work/last"
+check "The volume slider turns the sound down" [ "$after" -lt $((before * 8 / 10)) ]
+drag 992 1019 623
+click 1065 623; sleep 4; shot 06-full-screen
+xdotool key Escape; sleep 1.5; shot 07-after-full-screen
+xdotool key ctrl+m; sleep 3; shot 08-mini-player
+check "Ctrl+M shows the mini-player" narrower 600
+check "Sound goes on in the mini-player" sounds 440
+xdotool key ctrl+m; sleep 3; shot 09-back-from-mini
+check "Ctrl+M brings the full window back" wider 1000
+check "The close button closes the player" quit
+
+# --- two songs
+start "$@" "$work/songs/1 first.mp3" "$work/songs/2 second.mp3"
+shot 10-songs
+check "Opening two songs plays the first" sounds 660
+# A modifier left down by an earlier key would make this Alt+F1.
+xdotool keyup alt keyup ctrl keyup super; xdotool key --clearmodifiers F1; sleep 3; shot 10b-f1
+front "Help Center" || echo "      keys held down: $(xinput query-state 'Virtual core keyboard' 2>/dev/null | grep -o 'key\[[0-9]*\]=down' | tr '\n' ' ')" | tee -a "$report"
+check "F1 opens Help on a freshly opened player" front "Help Center"
+front "Help Center" && { xdotool key Escape; sleep 1.5; }
+click 631 623
+check "Next plays the second" sounds 990
+click 469 623
+check "Previous starts the song again when it is under way" sounds 990
+click 469 623; click 469 623
+check "Previous twice goes back to the first" sounds 660
+click 427 623; click 673 623; shot 11-shuffle-repeat
+click 427 623; click 673 623; click 673 623
+click 893 16; sleep 1; shot 12-theme
+check "The Theme button opens Theme" front "Theme"
+xdotool key Escape; sleep 1.5
+check "Esc closes Theme" back
+click 994 16; sleep 1; shot 13-preferences
+check "The gear opens Preferences" front "Preferences"
+xdotool key Escape; sleep 1.5
+check "Esc closes Preferences" back
+xdotool keyup alt keyup ctrl keyup super; xdotool key --clearmodifiers F1; sleep 2; shot 14-help
+check "F1 opens Help" front "Help Center"
+xdotool key Escape; sleep 1.5
+check "Esc closes Help" back
+xdotool key space; sleep 1.5
+check "Space pauses straight after closing a pop-up" silent
+xdotool key space; sleep 1.5
+check "Sound goes on after Theme, Preferences and Help" sounds
+wmctrl -i -r "$win" -b add,maximized_vert,maximized_horz; sleep 2; shot 15-maximised
+check "The window maximises" size 1300
+xdotool key ctrl+comma; sleep 2; shot 16-preferences-maximised
+check "Preferences grows with the maximised player" wider 1100
+xdotool key Escape; sleep 1.5
+check "The close button closes the player again" quit
+
+# --- and again, with nothing named
+start "$@"
+shot 17-reopened
+xdotool key space; sleep 2
+check "Play after reopening plays what was there" sounds
+quit >/dev/null
+
+cp "$work/data/settings.json" "$out/settings-after.json" 2>/dev/null
+pulseaudio --kill; kill "$wm" "$xvfb"; rm -rf "$work"
+echo "$(grep -c '^PASS' "$report") passed, $(grep -c '^FAIL' "$report") failed" | tee -a "$report"
+exit $failed
