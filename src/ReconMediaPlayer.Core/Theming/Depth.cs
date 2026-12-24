@@ -103,9 +103,9 @@ public sealed record Depth(
         if (Finishes.OwnBars(look))
         {
             var themed = Skin.For(asItIs, Look.Solid);
-            var panel = themed.Side.Base.At(.5).Over(themed.Page);
-            tint = themed.BarAccent.Over(panel);
-            ground = themed.PanelDark ? panel : tint;
+            var flank = themed.Side.Base.At(.5).Over(themed.Page);
+            tint = themed.BarAccent.Over(flank);
+            ground = themed.PanelDark ? flank : tint;
         }
         var night = Shaded(ground, 0.62);
         var centre = tint.WithAlpha(0.42).Over(Shaded(ground, 0.45));
