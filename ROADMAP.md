@@ -255,6 +255,8 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 
 ## v1.13 — Video discs
 
+**1.13.0 (24 December)** holds one entry per disc drive. The video discs and USB drives below are not in it; they follow in a later version.
+
 🛡️ Step zero found that DVD menus can't ship (that part is GPL) and Blu-ray reading can. For DVDs, their video files are played if a test shows it works (decision 12). Tested for real on the owner's Windows drive, which reads Blu-ray, with discs made at home.
 
 | Feature | Size | Details |
@@ -264,7 +266,7 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 | 🙋 Blu-ray folders, images and discs | L | An unprotected Blu-ray (a `BDMV` folder, an `.iso`, or the disc in the drive): the main movie, chapters, audio and subtitle tracks. Blu-ray menus written in Java are not played and aren't promised. A Blu-ray that is only a data disc of ordinary files already plays from v1.0, with no disc code. |
 | Shop-bought discs say why | S | Opening a copy-protected DVD or Blu-ray shows a plain message that says it is protected and isn't supported, never a blank screen. |
 | Video CD | S | VCD and SVCD. |
-| 🙋 One entry per disc drive | M | In place of the single *Audio CD* entry: "CD drive", "DVD drive" or "Blu-ray drive" for each one the computer has, named after the disc when that is known, and nothing when there is no drive. Windows, Mac and Linux. ([#103](https://github.com/neogentrics/rt-media-player/issues/103)) |
+| ✅ One entry per disc drive (1.13.0) | M | In place of the single *Audio CD* entry: "CD drive", "DVD drive" or "Blu-ray drive" for each one the computer has, named after the disc when that is known, and nothing when there is no drive. Windows, Mac and Linux. ([#103](https://github.com/neogentrics/rt-media-player/issues/103)) |
 | 🙋 USB drives | M | A plugged-in drive appears in the sidebar while it is there, and its music and videos play from it. Music can also be added to a folder on the drive, removed from it and kept in step with it, for use in a vehicle. Files are copied as they are, with no format conversion, so a vehicle that can't play a type still won't. The player asks before it removes anything from the drive. ([#104](https://github.com/neogentrics/rt-media-player/issues/104)) |
 
 🙋 **Plan, 9 December (owner's decision on GPL): DVD menus written by us.** The DVD menu libraries are GPL, and the owner chose to stay proprietary, so the plan is our own menu code, written clean-room from the public DVD-Video format description and never from GPL code. A plan only: nothing is built, and the first try of v1.13 stays the video files without menus. Opening copy-protected discs stays out, for legal reasons as well as licence ones.

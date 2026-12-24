@@ -1,6 +1,6 @@
 # Audio CDs
 
-Put an Audio CD in the drive. **Audio CD** appears in the side bar of the Library, with the tracks. In the other layouts, use File, *Play audio CD*.
+The side bar of the Library has one entry for each disc drive: *CD drive*, *DVD drive* or *Blu-ray drive*. Put an Audio CD in and choose its drive to see the tracks; a disc that carries its name is listed under it. A computer with no drive has no entry. On a Mac the entry is there only while a CD is in. In the other layouts, use File, *Play audio CD*.
 
 ## Play it
 

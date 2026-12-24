@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-24
+
+### In short
+
+- The side bar shows one entry for each disc drive, named for what it can read, or for the disc in it.
+- A computer with no disc drive has no disc entry.
+
+### Changed
+- The single **Audio CD** entry is now one entry for each drive: *CD drive*, *DVD drive* or *Blu-ray drive*, and the disc's name when it has one. Choosing one shows what is in that drive. With two or more drives, each can be played. ([#103](https://github.com/neogentrics/rt-media-player/issues/103))
+- On a Mac the entry is there only while a CD is in, and reads *CD drive*.
+
 ## [1.12.2] - 2026-12-24
 
 ### In short
