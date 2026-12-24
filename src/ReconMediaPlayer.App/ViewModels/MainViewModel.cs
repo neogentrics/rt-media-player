@@ -389,6 +389,7 @@ public partial class MainViewModel : ObservableObject
         settings.PlaylistStamp = Playlist.Stamp;
         settings.PlaylistHeld = Playlist.Held.ToList();
         settings.OutputDevice = OutputDevice;
+        settings.Skin = SkinChoice;
         KeepSound(settings);
         settings.RememberRecent = RememberRecent;
         settings.Recent = Library.Recent.ToList();
@@ -423,6 +424,7 @@ public partial class MainViewModel : ObservableObject
 
         RememberRecent = settings.RememberRecent;
         OutputDevice = settings.OutputDevice ?? "";
+        SkinChoice = settings.Skin ?? "";
         RestoreSound(settings);
         Library.Recent = RememberRecent
             ? (settings.Recent ?? []).Where(e => !string.IsNullOrEmpty(e?.Path) && e.Title is not null).Take(ReconMediaPlayer.Core.Library.Recent.Most).ToList()

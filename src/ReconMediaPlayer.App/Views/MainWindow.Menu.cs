@@ -39,7 +39,11 @@ public partial class MainWindow
             Choices("_Theme", Model.ThemeChoices.Select(t => t.Label), Model.ThemeChoices.ToList().IndexOf(Model.SelectedTheme),
                 i => Model.SelectedTheme = Model.ThemeChoices[i]),
             Choices("_Look", Model.LookChoices, Model.LookIndex, i => Model.LookIndex = i),
-            Choices("Typefa_ce", Model.TypefaceChoices, Model.TypefaceIndex, i => Model.TypefaceIndex = i)
+            Choices("Typefa_ce", Model.TypefaceChoices, Model.TypefaceIndex, i => Model.TypefaceIndex = i),
+            new Separator(),
+            Choices("S_kin", Model.SkinNames, Model.SkinIndex, i => Model.SkinIndex = i),
+            Run("_Add a skin…", "Add a skin"),
+            Tick("Min_i-player", Model.SkinChoice == MiniPlayer, ToggleMiniPlayer, "Mini-player")
         ]);
         Fill(ToolsMenu, () =>
         [
@@ -195,7 +199,8 @@ public partial class MainWindow
             return;
         }
         var window = _settingsWindow = new SettingsWindow(Model, RestartToUpdate, ShowTheme, () => PickLibraryFolder(_settingsWindow!),
-            ShowEqualiser, () => PickFolderToMeasure(_settingsWindow!));
+            ShowEqualiser, () => PickFolderToMeasure(_settingsWindow!),
+            () => PickSkin(_settingsWindow!), RemoveSkin);
         window.Closed += (_, _) => _settingsWindow = null;
         DressWindow(window, Skin);
         window.Show(this);

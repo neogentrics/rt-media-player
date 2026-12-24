@@ -493,3 +493,38 @@ Ska	Ska	Ska	Ska
 Soft	Suave	Doux	Sanft
 Soft rock	Rock suave	Rock doux	Soft Rock
 Techno	Techno	Techno	Techno
+Skin	Aspecto de ventana	Habillage	Skin
+Skins	Aspectos de ventana	Habillages	Skins
+S_kin	Aspecto de _ventana	_Habillage	S_kin
+None (the plain window)	Ninguno (la ventana normal)	Aucun (la fenêtre simple)	Keiner (das normale Fenster)
+Modern	Moderno	Moderne	Modern
+Mini-player	Minirreproductor	Mini-lecteur	Mini-Player
+Min_i-player	Min_irreproductor	Min_i-lecteur	Min_i-Player
+Plain window	Ventana normal	Fenêtre simple	Normales Fenster
+Esc in a skin	Esc en un aspecto	Échap dans un habillage	Esc in einem Skin
+Add a skin	Añadir un aspecto	Ajouter un habillage	Skin hinzufügen
+Add a skin…	Añadir un aspecto…	Ajouter un habillage…	Skin hinzufügen…
+_Add a skin…	_Añadir un aspecto…	_Ajouter un habillage…	Skin _hinzufügen…
+Add a skin file	Añadir un archivo de aspecto	Ajouter un fichier d'habillage	Skin-Datei hinzufügen
+Remove the skin	Quitar el aspecto	Retirer l'habillage	Skin entfernen
+Remove the added skin	Quitar el aspecto añadido	Retirer l'habillage ajouté	Den hinzugefügten Skin entfernen
+Esc brings the plain window back from a skin. A skin is pictures and a layout: it can't run anything.	Esc vuelve de un aspecto a la ventana normal. Un aspecto son imágenes y una disposición: no puede ejecutar nada.	Échap revient d'un habillage à la fenêtre simple. Un habillage, ce sont des images et une disposition : il ne peut rien exécuter.	Esc führt von einem Skin zurück zum normalen Fenster. Ein Skin besteht aus Bildern und einer Anordnung: Er kann nichts ausführen.
+Minimize	Minimizar	Réduire	Minimieren
+The skin file is too large.	El archivo de aspecto es demasiado grande.	Le fichier d'habillage est trop gros.	Die Skin-Datei ist zu groß.
+The skin file could not be read.	No se pudo leer el archivo de aspecto.	Impossible de lire le fichier d'habillage.	Die Skin-Datei konnte nicht gelesen werden.
+This isn't a skin file, or it is damaged.	Esto no es un archivo de aspecto, o está dañado.	Ce n'est pas un fichier d'habillage, ou il est abîmé.	Das ist keine Skin-Datei, oder sie ist beschädigt.
+The skin has too many files.	El aspecto tiene demasiados archivos.	L'habillage contient trop de fichiers.	Der Skin hat zu viele Dateien.
+The skin has a file that points outside itself: {0}	El aspecto tiene un archivo que apunta fuera de él: {0}	L'habillage contient un fichier qui pointe hors de lui : {0}	Der Skin hat eine Datei, die aus ihm hinauszeigt: {0}
+The skin is too large when unpacked.	El aspecto es demasiado grande al descomprimirlo.	L'habillage est trop gros une fois décompressé.	Der Skin ist entpackt zu groß.
+The skin is made for another version of the player.	El aspecto es para otra versión del reproductor.	L'habillage est fait pour une autre version du lecteur.	Der Skin ist für eine andere Version des Players.
+The skin's window is too small or too large.	La ventana del aspecto es demasiado pequeña o demasiado grande.	La fenêtre de l'habillage est trop petite ou trop grande.	Das Fenster des Skins ist zu klein oder zu groß.
+The skin has too many parts.	El aspecto tiene demasiadas piezas.	L'habillage a trop d'éléments.	Der Skin hat zu viele Teile.
+The skin is missing a picture: {0}	Al aspecto le falta una imagen: {0}	Il manque une image à l'habillage : {0}	Dem Skin fehlt ein Bild: {0}
+A picture in the skin is not a PNG, or is too large: {0}	Una imagen del aspecto no es PNG o es demasiado grande: {0}	Une image de l'habillage n'est pas un PNG ou est trop grande : {0}	Ein Bild im Skin ist kein PNG oder zu groß: {0}
+The skin has a part the player doesn't know: {0}	El aspecto tiene una pieza que el reproductor no conoce: {0}	L'habillage a un élément que le lecteur ne connaît pas : {0}	Der Skin hat ein Teil, das der Player nicht kennt: {0}
+A part of the skin is outside its window: {0}	Una pieza del aspecto está fuera de su ventana: {0}	Un élément de l'habillage sort de sa fenêtre : {0}	Ein Teil des Skins liegt außerhalb seines Fensters: {0}
+The skin has a colour the player can't read.	El aspecto tiene un color que el reproductor no entiende.	L'habillage contient une couleur illisible pour le lecteur.	Der Skin hat eine Farbe, die der Player nicht lesen kann.
+The skin is missing {0}	Al aspecto le falta {0}	Il manque {0} à l'habillage	Dem Skin fehlt {0}
+The skin's {0} can't be read.	No se puede leer {0} del aspecto.	Le fichier {0} de l'habillage est illisible.	{0} des Skins kann nicht gelesen werden.
+That skin isn't here any more.	Ese aspecto ya no está.	Cet habillage n'est plus là.	Dieser Skin ist nicht mehr da.
+The skin could not be kept.	No se pudo guardar el aspecto.	Impossible de conserver l'habillage.	Der Skin konnte nicht gespeichert werden.

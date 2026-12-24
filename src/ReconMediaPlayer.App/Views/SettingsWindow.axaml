@@ -46,6 +46,17 @@
                               ItemsSource="{Binding LayoutChoices}" SelectedIndex="{Binding LayoutIndex}"/>
                 </Grid>
                 <Button Name="ThemeButton" Content="Theme" AutomationProperties.Name="Theme"/>
+                <Grid ColumnDefinitions="110,*">
+                    <TextBlock Classes="label" Text="Skin"/>
+                    <ComboBox Grid.Column="1" AutomationProperties.Name="Skin"
+                              ItemsSource="{Binding SkinNames}" SelectedIndex="{Binding SkinIndex}"/>
+                </Grid>
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                    <Button Name="AddSkinButton" Content="Add a skin…" AutomationProperties.Name="Add a skin file"/>
+                    <Button Name="RemoveSkinButton" Content="Remove the skin" AutomationProperties.Name="Remove the added skin"
+                            IsVisible="{Binding CanRemoveSkin}"/>
+                </WrapPanel>
+                <TextBlock Classes="note" Text="Esc brings the plain window back from a skin. A skin is pictures and a layout: it can't run anything."/>
 
                 <Separator/>
                 <TextBlock Classes="heading" Text="Playback"/>

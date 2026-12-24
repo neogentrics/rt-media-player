@@ -46,6 +46,9 @@ public partial class MainWindow
         _asking = true;
         try
         {
+            // The question needs the plain window to sit on.
+            ShowPlain();
+            if (!IsVisible) Show();
             if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
             Activate();
             while (true)
