@@ -170,7 +170,7 @@ public sealed partial class DiscViewModel : ObservableObject
         var entries = plain.Select(u => new DriveEntry(u.Drive, u.Kind,
             _named.TryGetValue(u.Drive, out var disc) && disc.Mark == u.Mark ? disc.Name
             // Two alike are told apart by the system's name for each.
-            : plain.Count(o => o.Kind == u.Kind) > 1 ? $"{u.Word} ({Path.GetFileName(u.Drive) is { Length: > 0 } own ? own : u.Drive})"
+            : plain.Count(o => o.Kind == u.Kind) > 1 ? $"{u.Word} ({(Path.GetFileName(u.Drive) is { Length: > 0 } own ? own : u.Drive)})"
             : u.Word)).ToList();
         if (entries.SequenceEqual(Entries)) return;
         Entries = entries;
