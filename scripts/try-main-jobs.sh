@@ -167,8 +167,8 @@ check "Play after reopening plays what was there" sounds
 quit >/dev/null
 
 # --- the colour-safe buttons, to be looked at
-sed -i 's/"CalmVisuals": *true/"CalmVisuals":true,"ColourSafe":true/' "$work/data/settings.json"
-grep -q ColourSafe "$work/data/settings.json" || echo "      colour-safe could not be set" | tee -a "$report"
+sed -i 's/"ColourSafe": *false/"ColourSafe": true/' "$work/data/settings.json"
+grep -q '"ColourSafe": *true' "$work/data/settings.json" || echo "      colour-safe could not be set" | tee -a "$report"
 start "$@"
 xdotool key space; sleep 2; shot 18-colour-safe-playing
 xdotool key space; sleep 1.5; shot 19-colour-safe-paused
