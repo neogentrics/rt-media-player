@@ -190,6 +190,19 @@ check "Play all plays the disc in the drive" sounds 550
 quit >/dev/null
 unset RMP_DISC_VOLUMES
 
+# --- a made-up USB stick: its entry, playing from it, and taking it out
+mkdir -p "$work/usb/CAR STICK/Music"
+ffmpeg -v error -f lavfi -i sine=frequency=770 -t 40 "$work/usb/CAR STICK/Music/Road Song.mp3"
+export RMP_USB_VOLUMES="$work/usb"
+start "$@"
+shot 23-usb-entry
+click 60 213; sleep 2; shot 24-usb-page
+click 240 101; sleep 3; shot 25-usb-playing
+check "Play all plays what is on the stick" sounds 770
+rm -rf "$work/usb/CAR STICK"; sleep 6; shot 26-usb-gone
+quit >/dev/null
+unset RMP_USB_VOLUMES
+
 cp "$work/data/settings.json" "$out/settings-after.json" 2>/dev/null
 pulseaudio --kill; kill "$wm" "$xvfb"; rm -rf "$work"
 echo "$(grep -c '^PASS' "$report") passed, $(grep -c '^FAIL' "$report") failed" | tee -a "$report"

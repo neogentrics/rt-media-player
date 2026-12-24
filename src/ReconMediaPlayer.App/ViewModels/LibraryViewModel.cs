@@ -16,7 +16,8 @@ public enum LibraryPageKind
     Music,
     Videos,
     Playlists,
-    Discs
+    Discs,
+    Drive
 }
 
 /// <summary>A row of songs or videos.</summary>
@@ -108,6 +109,8 @@ public sealed partial class LibraryViewModel : ObservableObject
     public bool IsMusic => Page == LibraryPageKind.Music;
     public bool IsPlaylists => Page == LibraryPageKind.Playlists;
     public bool IsDiscs => Page == LibraryPageKind.Discs;
+    /// <summary>A drive's page is about the drive, not about filling the library.</summary>
+    public bool ShowAddFolder => Page != LibraryPageKind.Drive;
     // The disc page has its own buttons and nothing to search.
     public bool ShowTools => !IsDiscs;
     // On Home, what a search found; on Playlists, what is in a smart list.
@@ -264,6 +267,14 @@ public sealed partial class LibraryViewModel : ObservableObject
             case LibraryPageKind.Discs:
                 heading = Discs.Heading;
                 break;
+
+            case LibraryPageKind.Drive:
+                heading = Drive?.Name ?? "";
+                songs = Rows(LibraryViews.Search(_driveFiles, Search));
+                if (songs.Count == 0)
+                    empty = Words.T(_readingDrive ? "Reading the drive…"
+                        : Search.Length > 0 ? "Nothing found." : "No music or videos on this drive.");
+                break;
         }
 
         Heading = heading;
@@ -273,7 +284,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         foreach (var name in new[]
                  {
                      nameof(IsHome), nameof(IsMusic), nameof(IsPlaylists), nameof(ShowSongs), nameof(ShowTiles),
-                     nameof(ShowRecent), nameof(CanPlayListed), nameof(InGroup), nameof(ShowFilters),
+                     nameof(ShowRecent), nameof(CanPlayListed), nameof(InGroup), nameof(ShowFilters), nameof(ShowAddFolder),
                      nameof(ShowLists), nameof(NoPlaylists), nameof(IsDiscs), nameof(ShowTools)
                  })
             OnPropertyChanged(name);

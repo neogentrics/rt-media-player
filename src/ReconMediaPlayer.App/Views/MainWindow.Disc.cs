@@ -46,12 +46,21 @@ public partial class MainWindow
             if (e.PropertyName == nameof(DiscViewModel.Looking) && discs.Looking is null) seen.SelectedItem = null;
         };
         ListDriveButtons();
+        Model.Library.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(LibraryViewModel.Plugged)) ListUsbButtons();
+        };
 
-        _discs.Tick += async (_, _) => await discs.Check();
+        _discs.Tick += async (_, _) =>
+        {
+            await discs.Check();
+            await Model.Library.CheckDrives();
+        };
         Opened += async (_, _) =>
         {
             _discs.Start();
             await discs.Check();
+            await Model.Library.CheckDrives();
         };
         Closed += (_, _) => _discs.Stop();
     }
@@ -61,14 +70,7 @@ public partial class MainWindow
         DriveButtons.Children.Clear();
         foreach (var entry in Model.Discs.DriveEntries)
         {
-            var button = new Button
-            {
-                Theme = (ControlTheme)this.FindResource("Nav")!,
-                Content = new TextBlock { Text = entry.Name, TextTrimming = TextTrimming.CharacterEllipsis },
-                Tag = entry.Drive
-            };
-            AutomationProperties.SetName(button, entry.Name);
-            ToolTip.SetTip(button, entry.Name);
+            var button = Entry(entry.Name, entry.Drive);
             button.Click += async (_, _) =>
             {
                 ShowPage(LibraryPageKind.Discs);
@@ -76,7 +78,39 @@ public partial class MainWindow
             };
             DriveButtons.Children.Add(button);
         }
+        DriveButtons.IsVisible = DriveButtons.Children.Count > 0;
         MarkDriveButtons();
+    }
+
+    private void ListUsbButtons()
+    {
+        UsbButtons.Children.Clear();
+        foreach (var drive in Model.Library.Plugged)
+        {
+            var button = Entry(drive.Name, drive);
+            button.Click += async (_, _) =>
+            {
+                ShowPage(LibraryPageKind.Drive);
+                await Model.Library.OpenDrive(drive);
+                MarkDriveButtons();
+            };
+            UsbButtons.Children.Add(button);
+        }
+        UsbButtons.IsVisible = UsbButtons.Children.Count > 0;
+        MarkDriveButtons();
+    }
+
+    private Button Entry(string name, object tag)
+    {
+        var button = new Button
+        {
+            Theme = (ControlTheme)this.FindResource("Nav")!,
+            Content = new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis },
+            Tag = tag
+        };
+        AutomationProperties.SetName(button, name);
+        ToolTip.SetTip(button, name);
+        return button;
     }
 
     // The entry whose page is up is lit, as the other places in the sidebar are.
@@ -85,6 +119,9 @@ public partial class MainWindow
         var up = LibraryPages.IsVisible && Model.Library.Page == LibraryPageKind.Discs;
         foreach (var button in DriveButtons.Children.OfType<Button>())
             button.Classes.Set("on", up && (string?)button.Tag == Model.Discs.Current);
+        var usb = LibraryPages.IsVisible && Model.Library.Page == LibraryPageKind.Drive;
+        foreach (var button in UsbButtons.Children.OfType<Button>())
+            button.Classes.Set("on", usb && Equals(button.Tag, Model.Library.Drive));
     }
 
     /// <summary>Plays the disc that is in, or shows the page that says there is none.</summary>

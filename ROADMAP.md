@@ -41,10 +41,11 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [v1.11](#v111--visualisers) | Visualisers | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.11.0) 24 December 2026, in 1.11.0 |
 | [v1.12](#v112--the-suite) | Working with the other apps | Released 24 Dec (1.12.0, and 1.12.1 with window fixes); "link all" waits for recon-core |
 | [v1.13](#v113--video-discs) | DVDs, Blu-ray and video discs, and drives in the sidebar ([#103](https://github.com/neogentrics/rt-media-player/issues/103), [#104](https://github.com/neogentrics/rt-media-player/issues/104)) | Planned, 🛡️ |
-| [v1.14](#v114--copying-cds) | Copying Audio CDs to files | Planned, 🛡️ |
-| [v1.15](#v115--tracker-and-game-music) | Tracker and game music | Planned |
-| [v1.16](#v116--watched-folders-and-album-information) | Watched folders and album information ([#95](https://github.com/neogentrics/rt-media-player/issues/95), [#99](https://github.com/neogentrics/rt-media-player/issues/99), [#100](https://github.com/neogentrics/rt-media-player/issues/100)) | Planned |
-| [v1.17](#v117--more-visualisers) | More visualisers ([#98](https://github.com/neogentrics/rt-media-player/issues/98)) | Planned |
+| [v1.14](#v114--usb-drives) | USB drives ([#104](https://github.com/neogentrics/rt-media-player/issues/104)) | Playing from them is out (1.14.0); copying to them is planned |
+| [v1.15](#v115--copying-cds) | Copying Audio CDs to files | Planned, 🛡️ |
+| [v1.16](#v116--tracker-and-game-music) | Tracker and game music | Planned |
+| [v1.17](#v117--watched-folders-and-album-information) | Watched folders and album information ([#95](https://github.com/neogentrics/rt-media-player/issues/95), [#99](https://github.com/neogentrics/rt-media-player/issues/99), [#100](https://github.com/neogentrics/rt-media-player/issues/100)) | Planned |
+| [v1.18](#v118--more-visualisers) | More visualisers ([#98](https://github.com/neogentrics/rt-media-player/issues/98)) | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
 | [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |
 
@@ -275,7 +276,11 @@ Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and ar
 
 **Test:** a home-made DVD folder made by the tests; its video files play and the subtitle switch works on all three systems. On the owner's Windows PC: an unprotected Blu-ray he made plays with chapters and subtitle choice, and a shop-bought disc is refused with the plain message. Blu-ray on Mac and Linux is untested.
 
-## v1.14 — Copying CDs
+## v1.14 — USB drives
+
+**1.14.0 (24 December)**, the first part of [#104](https://github.com/neogentrics/rt-media-player/issues/104): a plugged-in stick or card has its own entry in the side bar, and its music and videos play from it. Tried with a made-up drive, not a real one. Still to come: adding music to the drive, removing it and keeping it in step, which asks before it removes anything.
+
+## v1.15 — Copying CDs
 
 🛡️ Copying your own Audio CDs to files. The code that reads raw sectors is different on each system and can't use the common free CD libraries, which are GPL. 🙋 **Plan, 9 December:** our own raw-sector reading, as planned. The owner chose to stay proprietary, so no GPL ripping code is read, ported or pasted.
 
@@ -287,7 +292,7 @@ Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and ar
 
 **Test:** a real disc copied twice on each system gives identical files; a scratched disc finishes with a report instead of freezing.
 
-## v1.15 — Tracker and game music
+## v1.16 — Tracker and game music
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -299,7 +304,7 @@ C64 `.sid` files wait on a player of our own (see Later).
 
 **Test:** a short made-up module of each kind plays to the end and the length matches.
 
-## v1.16 — Watched folders and album information
+## v1.17 — Watched folders and album information
 
 Asked for in [#95](https://github.com/neogentrics/rt-media-player/issues/95), [#99](https://github.com/neogentrics/rt-media-player/issues/99) and [#100](https://github.com/neogentrics/rt-media-player/issues/100).
 
@@ -313,7 +318,7 @@ Asked for in [#95](https://github.com/neogentrics/rt-media-player/issues/95), [#
 
 **Test:** copy a made-up file into a watched folder and see it listed; turn the lookup on against a stand-in service and see what it saved, and that nothing is sent while it is off.
 
-## v1.17 — More visualisers
+## v1.18 — More visualisers
 
 Asked for in [#98](https://github.com/neogentrics/rt-media-player/issues/98).
 
@@ -329,10 +334,10 @@ Ideas with no date. The reason each one waits is stated.
 
 | Feature | Size | Details |
 |---|:-:|---|
-| Disc images and 1:1 backups | L | Making an `.iso` of a data disc or an unprotected DVD, with a checksum. Needs v1.14's disc-reading code first. |
+| Disc images and 1:1 backups | L | Making an `.iso` of a data disc or an unprotected DVD, with a checksum. Needs v1.15's disc-reading code first. |
 | Scratched-disc recovery | L | Research first: reading slower and backwards helps on some drives and does nothing on others. |
 | Commercial DVDs and Blu-ray | L | Needs copy-protection keys (AACS for Blu-ray, and BD+ on some) and legal advice in each country (decision 3). Not planned, even with a drive that reads them. |
-| Copying Blu-rays | L | Not planned. The disc-reading code in v1.14 is for Audio CDs. |
+| Copying Blu-rays | L | Not planned. The disc-reading code in v1.15 is for Audio CDs. |
 | C64 `.sid` | M | The common player is GPL, so it can't be built in. 🙋 **Plan, 9 December:** write our own, clean-room, from the public `.sid` file and 6502/SID chip descriptions, never from GPL code. A plan only; nothing is built. |
 | Interactive Flash `.swf` | L | Flash is gone and an old file is a risky thing to run. Probably never. |
 | Rare video | M | DivX menus, Bink, RealMedia and the rest: whatever the player engine plays is a bonus, and a list says which. Nothing is promised. |

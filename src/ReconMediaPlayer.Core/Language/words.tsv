@@ -413,6 +413,8 @@ Queue	Cola	File	Warteschlange
 Audio CD	CD de audio	CD audio	Audio-CD
 CD drive	Unidad de CD	Lecteur de CD	CD-Laufwerk
 DVD drive	Unidad de DVD	Lecteur de DVD	DVD-Laufwerk
+Reading the drive…	Leyendo la unidad…	Lecture du lecteur…	Laufwerk wird gelesen…
+No music or videos on this drive.	No hay música ni vídeos en esta unidad.	Aucune musique ni vidéo sur ce lecteur.	Keine Musik oder Videos auf diesem Laufwerk.
 Blu-ray drive	Unidad de Blu-ray	Lecteur Blu-ray	Blu-ray-Laufwerk
 Reading the disc…	Leyendo el disco…	Lecture du disque…	Datenträger wird gelesen…
 The disc couldn't be ejected.	No se pudo expulsar el disco.	Impossible d’éjecter le disque.	Der Datenträger konnte nicht ausgeworfen werden.

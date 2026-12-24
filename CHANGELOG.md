@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-24
+
+### In short
+
+- A plugged-in USB stick or memory card has its own entry in the side bar, to play what is on it.
+
+### Added
+- **USB drives:** each plugged-in stick or card gets its own entry in the Library side bar while it is there. Its page lists the music and videos on it by file name, to play, search or add to a playlist. Nothing on the drive is changed. ([#104](https://github.com/neogentrics/rt-media-player/issues/104), first part)
+
 ## [1.13.1] - 2026-12-24
 
 ### In short
