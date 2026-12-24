@@ -13,8 +13,10 @@
         </Style>
     </Window.Styles>
     <DockPanel Margin="24,16,24,16">
-        <Button Name="CloseButton" DockPanel.Dock="Bottom" Content="Close" AutomationProperties.Name="Close About"
-                HorizontalAlignment="Right" Margin="0,10,0,0" IsCancel="True"/>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" LastChildFill="False">
+            <Button Name="PatreonButton" DockPanel.Dock="Left" Content="Support us on Patreon" AutomationProperties.Name="Support us on Patreon"/>
+            <Button Name="CloseButton" DockPanel.Dock="Right" Content="Close" AutomationProperties.Name="Close About" IsCancel="True"/>
+        </DockPanel>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
             <StackPanel MaxWidth="640" Spacing="8" Margin="0,0,12,0">
                 <StackPanel Orientation="Horizontal" Spacing="14">

@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-24
+
+### In short
+
+- Help, About now has a Support us on Patreon button.
+
+### Added
+- **About:** a **Support us on Patreon** button. It opens our Patreon page in your web browser, and only when you press it. Nothing is locked behind it and there are no reminders. ([#117](https://github.com/neogentrics/rt-media-player/issues/117))
+
 ## [1.15.0] - 2026-12-24
 
 ### In short

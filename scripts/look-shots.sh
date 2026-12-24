@@ -39,6 +39,20 @@ take() {
 player=("$@")
 set --
 
+# About is opened from the list of commands (Ctrl+K).
+about() {
+  local name=$1 theme=$2 mode=$3 look=$4 win app
+  rm -rf "$work/data"; mkdir -p "$work/data"
+  printf '{"TutorialSkipped":true,"SeenVersion":"9.0.0","Width":1100,"Height":720,"Theme":"%s","ThemeMode":"%s","Look":"%s"}' \
+    "$theme" "$mode" "$look" > "$work/data/settings.json"
+  "${player[@]}" "$work/songs/1.mp3" >>"$out/app.log" 2>&1 & app=$!
+  win=$(timeout 30 xdotool search --sync --onlyvisible --name "RT Media Player" | head -1); sleep 5
+  xdotool windowactivate --sync "$win"; sleep 0.5
+  xdotool key ctrl+k; sleep 1; xdotool type --delay 80 "About RT"; sleep 1; xdotool key Return; sleep 3
+  import -window "$(xdotool getactivewindow)" "$work/shots/$name.png"
+  kill "$app" 2>/dev/null; wait "$app" 2>/dev/null
+}
+
 # Four to a sheet, each under its name.
 sheet() { local to=$1; shift; (cd "$work/shots" && montage -label '%t' -pointsize 18 -tile 2x -geometry +6+6 "$@" "$out/$to.png"); }
 
@@ -69,6 +83,11 @@ take theme-window-neon dark dark Neon 893 16
 take preferences-metallic light light Metallic 994 16
 take preferences-retro dark dark Retro 994 16
 sheet 8-windows theme-window-light.png theme-window-neon.png preferences-metallic.png preferences-retro.png
+about about-light light light Solid
+about about-dark dark dark Solid
+about about-neon dark dark Neon
+about about-metallic light light Metallic
+sheet 9-about about-light.png about-dark.png about-neon.png about-metallic.png
 
 cp "$work/shots/"*.png "$out/"
 kill "$wm" "$xvfb" 2>/dev/null

@@ -10,6 +10,7 @@ public static class AppInfo
     public const string Name = "RT Media Player";
     public const string Repository = "https://github.com/neogentrics/rt-media-player";
     public const string Website = "https://recontowers.com/apps/rt-media-player/";
+    public const string Patreon = "https://www.patreon.com/ReconTowersSoftware";
 
     /// <summary>The version this was built as, without the commit that follows a "+".</summary>
     public static string Version =>
