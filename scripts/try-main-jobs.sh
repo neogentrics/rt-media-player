@@ -141,6 +141,11 @@ xdotool key Escape; sleep 1.5
 check "Esc closes Preferences" back
 xdotool key F1; sleep 2; shot 14-help
 check "F1 opens Help" front "Help Center"
+if ! front "Help Center"; then
+  echo "      keyboard is in: $(xdotool getwindowfocus getwindowname 2>/dev/null)" | tee -a "$report"
+  xdotool key F1; sleep 2
+  check "F1 opens Help when pressed again" front "Help Center"
+fi
 xdotool key Escape; sleep 1.5
 check "Esc closes Help" back
 xdotool key space; sleep 1.5

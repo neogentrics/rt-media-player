@@ -79,6 +79,18 @@ public sealed class PopupTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void SpaceDoesNotPressTheLastClickedButtonAgain()
+    {
+        var window = Open();
+        window.FindControl<Button>("PreferencesButton")!.Focus();
+        window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(window.OpenSettings);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void PreferencesStartsWithGeneralAndAppearanceAndOpensFromItsGear()
     {
         var window = Open();
