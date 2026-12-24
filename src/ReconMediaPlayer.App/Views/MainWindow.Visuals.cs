@@ -36,7 +36,7 @@ public partial class MainWindow
         if (!on) StageVisual.Child = null;
         else if (StageVisual.Child is null)
             StageVisual.Child = new VisualiserView(_visuals, () => (VisualStyle)Model.VisualStyleIndex, () => Model.CalmVisuals,
-                () => VisualColour);
+                () => Behind);
     }
 
     public void ShowVisualiser()
@@ -51,6 +51,9 @@ public partial class MainWindow
         DressWindow(window, Skin);
         window.Show((Window?)_skinWindow ?? this);
     }
+
+    // Behind the title, so thin enough that the words stay easy to read.
+    private IBrush Behind => new SolidColorBrush((VisualColour as ISolidColorBrush)?.Color ?? Colors.Gray, 0.38);
 
     // The theme's accent, on the dark stage.
     private IBrush VisualColour => Brush(Skin.Accent);

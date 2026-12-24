@@ -165,7 +165,7 @@
                 <Panel Name="Stage" Focusable="True" Background="Transparent">
                     <views:VideoView Name="Video"/>
                     <Border Name="Glare" IsHitTestVisible="False" IsVisible="{Binding !HasPicture}"/>
-                    <Border Name="StageVisual" Opacity="0.38" Margin="0,40,0,0" IsHitTestVisible="False"/>
+                    <Border Name="StageVisual" Margin="0,40,0,0" IsHitTestVisible="False"/>
                     <Grid Name="NowPanel" IsVisible="{Binding !HasPicture}" VerticalAlignment="Center" Margin="24"
                           RowDefinitions="Auto,Auto">
                         <Border Name="CoverFrame" CornerRadius="8" HorizontalAlignment="Center" BorderThickness="1" BorderBrush="#66FFFFFF"
