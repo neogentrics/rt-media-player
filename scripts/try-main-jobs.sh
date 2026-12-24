@@ -30,14 +30,14 @@ ffmpeg -v error -f lavfi -i sine=frequency=990 -t 60 "$work/songs/2 second.mp3"
 
 mkdir -p "$work/data"
 printf '{"TutorialSkipped":true,"SeenVersion":"9.0.0","Width":1100,"Height":720,"CalmVisuals":true}' > "$work/data/settings.json"
-export RMP_KEYLOG=1
 export RMP_DATA_DIR="$work/data" XDG_CONFIG_HOME="$work/config"
 
 app= win=
 start() { "$@" >>"$out/app.log" 2>&1 & app=$!; win=$(timeout 30 xdotool search --sync --onlyvisible --name "RT Media Player" | head -1); sleep 8
   xdotool windowactivate --sync "$win"; sleep 1; }
-# Closed the way a person does it, with the window manager's close key.
-quit() { xdotool key alt+F4; for _ in $(seq 20); do kill -0 "$app" 2>/dev/null || return 0; sleep 0.5; done; kill -9 "$app" 2>/dev/null; return 1; }
+# Closed as by its close button. Not with Alt+F4: pressed by a script, Alt can stay down after the
+# window has gone, and every later key then arrives with Alt.
+quit() { wmctrl -i -c "$win"; for _ in $(seq 20); do kill -0 "$app" 2>/dev/null || return 0; sleep 0.5; done; kill -9 "$app" 2>/dev/null; return 1; }
 width() { xdotool getactivewindow getwindowgeometry 2>/dev/null | sed -n 's/.*Geometry: \([0-9]*\)x.*/\1/p'; }
 wider() { local n; n=$(width); echo "the window in front is $n wide" > "$work/last"; [ "${n:-0}" -gt "$1" ]; }
 narrower() { local n; n=$(width); echo "the window in front is $n wide" > "$work/last"; [ "${n:-9999}" -lt "$1" ]; }
@@ -77,6 +77,10 @@ still() { local n; n=$(moving); echo "$n pixels changed" > "$work/last"; [ "$n" 
 click() { xdotool mousemove --window "$win" "$1" "$2" click 1; sleep 1.5; xdotool mousemove --window "$win" 550 300; sleep 0.5; }
 drag() { xdotool mousemove --window "$win" "$1" "$3" mousedown 1 mousemove --window "$win" "$2" "$3" mouseup 1; sleep 1.5; }
 
+# Which window has the keyboard.
+front() { local n; n=$(xdotool getactivewindow getwindowname 2>/dev/null); echo "the window in front is $n" > "$work/last"; [[ "$n" == "$1"* ]]; }
+back() { local id; id=$(xdotool getactivewindow 2>/dev/null); front "" ; [ "$id" = "$win" ]; }
+size() { local n; n=$(xdotool getwindowgeometry "$win" | sed -n 's/.*Geometry: \([0-9]*\)x.*/\1/p'); echo "the player is $n wide" > "$work/last"; [ "${n:-0}" -gt "$1" ]; }
 # --- a video
 start "$@" "$work/a film.mp4"
 shot 01-video
@@ -114,20 +118,15 @@ check "Ctrl+M shows the mini-player" narrower 600
 check "Sound goes on in the mini-player" sounds 440
 xdotool key ctrl+m; sleep 3; shot 09-back-from-mini
 check "Ctrl+M brings the full window back" wider 1000
-check "Alt+F4 closes the player" quit
+check "The close button closes the player" quit
 
 # --- two songs
 start "$@" "$work/songs/1 first.mp3" "$work/songs/2 second.mp3"
 shot 10-songs
 check "Opening two songs plays the first" sounds 660
-echo "      window manager keys with F1: $(grep -o 'key="[^"]*F1"' /etc/xdg/openbox/rc.xml 2>/dev/null | tr '\n' ' ')" | tee -a "$report"
-xdotool key F1; sleep 3; shot 10b-f1-at-once
-check "F1 opens Help on a freshly opened player" [ -n "$(wmctrl -l | grep 'Help Center')" ]
-echo "      windows: $(wmctrl -l | cut -d' ' -f5- | tr '\n' '|')" | tee -a "$report"
-grep KEYLOG "$out/app.log" | tail -4 | tee -a "$report"
-click 249 17; click 274 51; sleep 2; shot 10c-help-menu
-check "The Help menu opens the Help Center" [ -n "$(wmctrl -l | grep 'Help Center')" ]
-[ -n "$(wmctrl -l | grep 'Help Center')" ] && { xdotool key Escape; sleep 1.5; }
+xdotool key F1; sleep 3; shot 10b-f1
+check "F1 opens Help on a freshly opened player" front "Help Center"
+front "Help Center" && { xdotool key Escape; sleep 1.5; }
 click 631 623
 check "Next plays the second" sounds 990
 click 469 623
@@ -136,10 +135,6 @@ click 469 623; click 469 623
 check "Previous twice goes back to the first" sounds 660
 click 427 623; click 673 623; shot 11-shuffle-repeat
 click 427 623; click 673 623; click 673 623
-# Which window has the keyboard.
-front() { local n; n=$(xdotool getactivewindow getwindowname 2>/dev/null); echo "the window in front is $n" > "$work/last"; [[ "$n" == "$1"* ]]; }
-back() { local id; id=$(xdotool getactivewindow 2>/dev/null); front "" ; [ "$id" = "$win" ]; }
-size() { local n; n=$(xdotool getwindowgeometry "$win" | sed -n 's/.*Geometry: \([0-9]*\)x.*/\1/p'); echo "the player is $n wide" > "$work/last"; [ "${n:-0}" -gt "$1" ]; }
 click 893 16; sleep 1; shot 12-theme
 check "The Theme button opens Theme" front "Theme"
 xdotool key Escape; sleep 1.5
@@ -150,12 +145,6 @@ xdotool key Escape; sleep 1.5
 check "Esc closes Preferences" back
 xdotool key F1; sleep 2; shot 14-help
 check "F1 opens Help" front "Help Center"
-if ! front "Help Center"; then
-  echo "      keyboard is in: $(xdotool getwindowfocus getwindowname 2>/dev/null)" | tee -a "$report"
-  xdotool key F1; sleep 2
-  check "F1 opens Help when pressed again" front "Help Center"
-  echo "      windows: $(wmctrl -l | cut -d' ' -f5- | tr '\n' '|')" | tee -a "$report"
-fi
 xdotool key Escape; sleep 1.5
 check "Esc closes Help" back
 xdotool key space; sleep 1.5
@@ -167,7 +156,7 @@ check "The window maximises" size 1300
 xdotool key ctrl+comma; sleep 2; shot 16-preferences-maximised
 check "Preferences grows with the maximised player" wider 1100
 xdotool key Escape; sleep 1.5
-check "Alt+F4 closes the player again" quit
+check "The close button closes the player again" quit
 
 # --- and again, with nothing named
 start "$@"

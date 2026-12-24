@@ -144,7 +144,6 @@ public partial class MainWindow
 
     private void OnShortcut(object? sender, KeyEventArgs e)
     {
-        if (Environment.GetEnvironmentVariable("RMP_KEYLOG") is not null) Console.WriteLine($"KEYLOG {e.Key} {e.KeyModifiers} {e.PhysicalKey} from {e.Source?.GetType().Name}");
         if (Palette.IsVisible)
         {
             OnPaletteKey(e);
