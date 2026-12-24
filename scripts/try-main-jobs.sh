@@ -124,7 +124,9 @@ check "The close button closes the player" quit
 start "$@" "$work/songs/1 first.mp3" "$work/songs/2 second.mp3"
 shot 10-songs
 check "Opening two songs plays the first" sounds 660
-xdotool key F1; sleep 3; shot 10b-f1
+# A modifier left down by an earlier key would make this Alt+F1.
+xdotool keyup alt keyup ctrl keyup super; xdotool key --clearmodifiers F1; sleep 3; shot 10b-f1
+front "Help Center" || echo "      keys held down: $(xinput query-state 'Virtual core keyboard' 2>/dev/null | grep -o 'key\[[0-9]*\]=down' | tr '\n' ' ')" | tee -a "$report"
 check "F1 opens Help on a freshly opened player" front "Help Center"
 front "Help Center" && { xdotool key Escape; sleep 1.5; }
 click 631 623
@@ -143,7 +145,7 @@ click 994 16; sleep 1; shot 13-preferences
 check "The gear opens Preferences" front "Preferences"
 xdotool key Escape; sleep 1.5
 check "Esc closes Preferences" back
-xdotool key F1; sleep 2; shot 14-help
+xdotool keyup alt keyup ctrl keyup super; xdotool key --clearmodifiers F1; sleep 2; shot 14-help
 check "F1 opens Help" front "Help Center"
 xdotool key Escape; sleep 1.5
 check "Esc closes Help" back
