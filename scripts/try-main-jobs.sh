@@ -184,7 +184,8 @@ shot 20-drive-entry
 # Its place: under Playlists.
 click 60 213; sleep 2; shot 21-drive-page
 # The window is still maximised from earlier, so Play all is here.
-click 240 101
+# Listened to a few seconds in: a track that has just started can drop half a second on a virtual card.
+click 240 101; sleep 3; shot 22-disc-playing
 check "Play all plays the disc in the drive" sounds 550
 quit >/dev/null
 unset RMP_DISC_VOLUMES
