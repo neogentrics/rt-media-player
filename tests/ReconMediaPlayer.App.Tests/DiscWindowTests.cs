@@ -24,6 +24,9 @@ public sealed class DiscWindowTests : IDisposable
     // Milliseconds the drive takes to answer.
     private int _delay;
 
+    // Other drives than the usual one, for a test to set before the window opens.
+    private IDiscDrives? _drives;
+
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
     private string Volumes => Directory.CreateDirectory(Path.Combine(_folder, "volumes")).FullName;
@@ -55,7 +58,7 @@ public sealed class DiscWindowTests : IDisposable
         window.PickPlaylistPath = () => Task.FromResult<string?>(null);
         window.OfferSaveAs = _ => Task.FromResult(false);
         var discs = ((MainViewModel)window.DataContext!).Discs;
-        discs.Drives = new Drive(Volumes, _delay, files);
+        discs.Drives = _drives ?? new Drive(Volumes, _delay, files);
         discs.ReadNames = (_, _) => Task.FromResult(_names);
         window.Show();
         return window;
@@ -182,12 +185,11 @@ public sealed class DiscWindowTests : IDisposable
     {
         var full = TestDisc.Make(Volumes, "Audio CD", 2, 2, 2);
         var empty = Path.Combine(_folder, "empty");
+        _drives = new Pair(empty, full);
         var window = Open();
         var model = (MainViewModel)window.DataContext!;
         var discs = model.Discs;
-        discs.Drives = new Pair(empty, full);
 
-        await Until(() => discs.Rows.Count == 3 || Poll());
         await Until(() => Entries(window) is ["CD drive", "Made Up Songs"]);
 
         window.ShowPage(LibraryPageKind.Discs);
@@ -199,12 +201,6 @@ public sealed class DiscWindowTests : IDisposable
         Assert.Equal(3, discs.Rows.Count);
         await Until(() => model.Library.Heading == "Made Up Songs");
         Close(window);
-
-        bool Poll()
-        {
-            _ = discs.Check();
-            return false;
-        }
     }
 
     [AvaloniaFact]
