@@ -78,6 +78,7 @@ public partial class MainWindow
             };
             DriveButtons.Children.Add(button);
         }
+        DriveButtons.IsVisible = DriveButtons.Children.Count > 0;
         MarkDriveButtons();
     }
 
@@ -95,6 +96,7 @@ public partial class MainWindow
             };
             UsbButtons.Children.Add(button);
         }
+        UsbButtons.IsVisible = UsbButtons.Children.Count > 0;
         MarkDriveButtons();
     }
 

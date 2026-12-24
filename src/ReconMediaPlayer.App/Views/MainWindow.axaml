@@ -169,7 +169,7 @@
                     <!-- One entry for each disc drive: none where there is no drive. -->
                     <StackPanel Name="DriveButtons" Spacing="2"/>
                     <!-- One for each USB drive, while it is plugged in. -->
-                    <StackPanel Name="UsbButtons" Spacing="2"/>
+                    <StackPanel Name="UsbButtons" Spacing="2" IsVisible="False"/>
                     <Separator Margin="6,6"/>
                     <Button Name="NowButton" Theme="{StaticResource Nav}" Content="Now playing" AutomationProperties.Name="Now playing"/>
                     <Button Name="PlaylistViewButton" Theme="{StaticResource Nav}" Content="Play queue" AutomationProperties.Name="Play queue view"/>
