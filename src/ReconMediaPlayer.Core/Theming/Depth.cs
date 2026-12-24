@@ -98,10 +98,18 @@ public sealed record Depth(
 
         // The screen is dark glass in every theme, tinted by the accent.
         // Its edges are the theme's own panel colour darkened (the accent's, under a pale panel).
-        var ground = dark ? side : accent;
+        // A look that makes its own bars leaves the screen in the theme's colours.
+        var (ground, tint) = (dark ? side : accent, accent);
+        if (Finishes.OwnBars(look))
+        {
+            var themed = Skin.For(asItIs, Look.Solid);
+            var panel = themed.Side.Base.At(.5).Over(themed.Page);
+            tint = themed.BarAccent.Over(panel);
+            ground = themed.PanelDark ? panel : tint;
+        }
         var night = Shaded(ground, 0.62);
-        var centre = accent.WithAlpha(0.42).Over(Shaded(ground, 0.45));
-        var middle = accent.WithAlpha(0.18).Over(Shaded(ground, 0.52));
+        var centre = tint.WithAlpha(0.42).Over(Shaded(ground, 0.45));
+        var middle = tint.WithAlpha(0.18).Over(Shaded(ground, 0.52));
         var screenText = new Rgba(244, 240, 246);
         var screenSoft = new Rgba(198, 190, 208);
         Rgba Under(Rgba colour)
@@ -110,8 +118,8 @@ public sealed record Depth(
             return colour;
         }
         (centre, middle, night) = (Under(centre), Under(middle), Under(night));
-        var gold = theme.Panel.Colour("accent-2", "accent").Over(night);
-        for (var step = 0; step < 20 && Rgba.Contrast(gold, centre) < 4.5; step++) gold = Rgba.White.WithAlpha(0.15).Over(gold);
+        var gold = asItIs.Panel.Colour("accent-2", "accent").Over(night);
+        for (var step = 0; step < 20 && new[] { centre, middle, night }.Min(on => Rgba.Contrast(gold, on)) < 4.55; step++) gold = Rgba.White.WithAlpha(0.15).Over(gold);
 
         if (flat)
         {
@@ -224,6 +232,16 @@ public sealed record Depth(
         var pickedFill = Down((Light(picked, .14), 0), (picked, .49), (Shaded(picked, .24), .5), (Shaded(picked, .06), 1));
         if (barLayer?.Lit is not null || new[] { .2, .35, .49, .5, .65, .8 }.Any(at => Rgba.Contrast(pickedText, pickedFill.At(at)) < 4.5))
             pickedFill = Fill.Solid(picked);
+
+        // Where neither the raised colour nor the picked one tells playing from paused, a paled or deepened one does.
+        var paused = crystal?.PlayCentre ?? orbCentre;
+        if (Apart(plate.At(0.5), paused) < 60 && Apart(pickedFill.At(0.5), paused) < 60)
+        {
+            var toward = Rgba.Contrast(Rgba.White, paused) >= Rgba.Contrast(Black, paused) ? Rgba.White : Black;
+            picked = toward.WithAlpha(0.6).Over(paused);
+            pickedText = toward == Rgba.White ? Black : Rgba.White;
+            pickedFill = Fill.Solid(picked);
+        }
 
         return new Depth(
             false,

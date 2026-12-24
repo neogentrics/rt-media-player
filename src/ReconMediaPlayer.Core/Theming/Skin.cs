@@ -167,6 +167,26 @@ public sealed record Skin(
             finished = true;
         }
 
+        // Glass lets the backdrop through only as far as the words and the accent stay clear on it.
+        if (look == Look.Glass && desk is { } backdrop)
+        {
+            var desks = new[] { 0.0, .25, .5, .75, 1 }.Select(backdrop.At).Concat(backdrop.Stops.Select(s => s.Colour))
+                .Select(c => c.Over(page.Colour("page"))).ToList();
+            var accentOnBar = panel.Colour("accent");
+            var pane = bar.Base.At(.5);
+            foreach (var alpha in new[] { .62, .72, .82, .92, 1 })
+            {
+                var glassed = Fill.Solid(pane.WithAlpha(alpha));
+                (bar, side) = (bar with { Base = glassed }, side with { Base = glassed });
+                if (new[] { bar, side }.All(surface => desks.All(behind => new[] { .25, .4, .5, .6, .75 }.All(at =>
+                    {
+                        var painted = glassed.At(at).Over(behind);
+                        var on = surface.Sheen?.At(at).Over(painted) ?? painted;
+                        return Rgba.Contrast(text.Over(on), on) >= 4.6 && Rgba.Contrast(accentOnBar.Over(on), on) >= 3.05;
+                    })))) break;
+            }
+        }
+
         return new Skin(
             page.Dark,
             panel.Dark,

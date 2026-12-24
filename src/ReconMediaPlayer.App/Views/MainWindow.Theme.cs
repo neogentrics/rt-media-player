@@ -483,6 +483,8 @@ public partial class MainWindow
             foreach (var key in keys) resources[key] = brush;
         }
 
+        // Fluent fades the tabs that aren't chosen until they can hardly be read; the bar marks the chosen one.
+        Set(Brush(text), "TabItemHeaderForegroundUnselected", "TabItemHeaderForegroundUnselectedPointerOver");
         Set(Brush(text.WithAlpha(.07)), "ButtonBackgroundDisabled", "ToggleButtonBackgroundDisabled", "ComboBoxBackgroundDisabled");
         Set(Brush(text.WithAlpha(.7)), "ButtonForegroundDisabled", "ToggleButtonForegroundDisabled", "ComboBoxForegroundDisabled");
         Set(Brush(text.WithAlpha(.3)), "ButtonBorderBrushDisabled", "ToggleButtonBorderBrushDisabled", "ComboBoxBorderBrushDisabled");

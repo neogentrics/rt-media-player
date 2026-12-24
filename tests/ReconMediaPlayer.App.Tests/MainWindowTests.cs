@@ -319,9 +319,11 @@ public sealed class MainWindowTests : IDisposable
         Click(playlist);
         Assert.False(window.Model.ShowQueue);
 
+        var modes = Items(window, "ViewMenu").Single(i => (string)i.Header! == "Light or _dark").ItemsSource!.Cast<MenuItem>().ToList();
+        Click(modes.Single(m => (string)m.Header! == "Light"));
         var themes = Items(window, "ViewMenu").Single(i => (string)i.Header! == "_Theme").ItemsSource!.Cast<MenuItem>().ToList();
-        Click(themes.Single(t => (string)t.Header! == "Paper"));
-        Assert.Equal("light", window.CurrentTheme.Id);
+        Click(themes.Single(t => (string)t.Header! == "Forest"));
+        Assert.Equal("forest-light", window.CurrentTheme.Id);
         window.Close();
     }
 
