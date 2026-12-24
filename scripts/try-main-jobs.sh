@@ -143,6 +143,9 @@ xdotool key F1; sleep 2; shot 14-help
 check "F1 opens Help" front "Help Center"
 xdotool key Escape; sleep 1.5
 check "Esc closes Help" back
+xdotool key space; sleep 1.5
+check "Space pauses straight after closing a pop-up" silent
+xdotool key space; sleep 1.5
 check "Sound goes on after Theme, Preferences and Help" sounds
 wmctrl -i -r "$win" -b add,maximized_vert,maximized_horz; sleep 2; shot 15-maximised
 check "The window maximises" size 1300

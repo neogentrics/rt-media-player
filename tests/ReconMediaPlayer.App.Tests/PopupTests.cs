@@ -70,6 +70,11 @@ public sealed class PopupTests : IDisposable
             Dispatcher.UIThread.RunJobs();
             Assert.True(popup() is null, $"{command} stayed open");
         }
+        // And the player has its keys again, with nothing clicked.
+        window.KeyPressQwerty(PhysicalKey.F1, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.NotNull(window.OpenHelp);
+        window.OpenHelp!.Close();
         window.Close();
     }
 
