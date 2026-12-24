@@ -5,6 +5,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-24
+
+### In short
+
+- Settings is now Preferences, sorted into sections, with a gear button in the top bar.
+- Preferences, About, Theme and Help take their size from the player and grow with it.
+- The colour themes colour the big screen, and Sapphire is Crystal's blue version.
+
+### Fixed
+
+- Pop-up windows opened small and at fixed sizes (#105, #107).
+- About was misaligned and cut off (#106).
+- "You have the newest version" and other notes stayed on the screen. A note now goes after eight seconds or with its cross, and an update check from Preferences answers inside Preferences (#108).
+- The colour themes looked alike, and Sapphire was listed as a look of its own (#109).
+
 ## [1.12.0]
 
 ### In short

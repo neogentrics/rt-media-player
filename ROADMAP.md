@@ -39,7 +39,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [v1.9](#v19--sound) | Sound: equaliser, gapless, volume levelling | ✅ Equaliser and even volume [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.11.0) 24 December 2026, in 1.11.0; gapless and crossfade still to come |
 | [v1.10](#v110--skins) | Skins and the mini-player | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.11.0) 24 December 2026, in 1.11.0 |
 | [v1.11](#v111--visualisers) | Visualisers | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.11.0) 24 December 2026, in 1.11.0 |
-| [v1.12](#v112--the-suite) | Working with the other apps | Released 24 Dec (1.12.0); "link all" waits for recon-core |
+| [v1.12](#v112--the-suite) | Working with the other apps | Released 24 Dec (1.12.0, and 1.12.1 with window fixes); "link all" waits for recon-core |
 | [v1.13](#v113--video-discs) | DVDs, Blu-ray and video discs, and drives in the sidebar ([#103](https://github.com/neogentrics/rt-media-player/issues/103), [#104](https://github.com/neogentrics/rt-media-player/issues/104)) | Planned, 🛡️ |
 | [v1.14](#v114--copying-cds) | Copying Audio CDs to files | Planned, 🛡️ |
 | [v1.15](#v115--tracker-and-game-music) | Tracker and game music | Planned |
@@ -265,7 +265,7 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 | Shop-bought discs say why | S | Opening a copy-protected DVD or Blu-ray shows a plain message that says it is protected and isn't supported, never a blank screen. |
 | Video CD | S | VCD and SVCD. |
 | 🙋 One entry per disc drive | M | In place of the single *Audio CD* entry: "CD drive", "DVD drive" or "Blu-ray drive" for each one the computer has, named after the disc when that is known, and nothing when there is no drive. Windows, Mac and Linux. ([#103](https://github.com/neogentrics/rt-media-player/issues/103)) |
-| 🙋 USB drives | M | A plugged-in drive appears in the sidebar while it is there, and its music and videos play from it. Copying onto the drive was not asked for and isn't planned. ([#104](https://github.com/neogentrics/rt-media-player/issues/104)) |
+| 🙋 USB drives | M | A plugged-in drive appears in the sidebar while it is there, and its music and videos play from it. Music can also be added to a folder on the drive, removed from it and kept in step with it, for use in a vehicle. Files are copied as they are, with no format conversion, so a vehicle that can't play a type still won't. The player asks before it removes anything from the drive. ([#104](https://github.com/neogentrics/rt-media-player/issues/104)) |
 
 🙋 **Plan, 9 December (owner's decision on GPL): DVD menus written by us.** The DVD menu libraries are GPL, and the owner chose to stay proprietary, so the plan is our own menu code, written clean-room from the public DVD-Video format description and never from GPL code. A plan only: nothing is built, and the first try of v1.13 stays the video files without menus. Opening copy-protected discs stays out, for legal reasons as well as licence ones.
 

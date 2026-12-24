@@ -229,9 +229,19 @@
                 <Border Name="Note" Background="#C0000000" Padding="10,4,4,4" CornerRadius="6" HorizontalAlignment="Center"
                         IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                     <DockPanel>
-                        <Button Name="NoteCloseButton" DockPanel.Dock="Right" Content="✕" Foreground="White" Background="Transparent"
-                                Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="Close the message"
-                                ToolTip.Tip="Close the message"/>
+                        <Button Name="NoteCloseButton" DockPanel.Dock="Right" Background="Transparent" Padding="8,6" Margin="8,0,0,0"
+                                VerticalAlignment="Center" AutomationProperties.Name="Close the message" ToolTip.Tip="Close the message">
+                            <Button.Styles>
+                                <!-- The cross is white, and glows red under the pointer. -->
+                                <Style Selector="Path">
+                                    <Setter Property="Stroke" Value="White"/>
+                                </Style>
+                                <Style Selector="Button:pointerover Path">
+                                    <Setter Property="Stroke" Value="#FF6D65"/>
+                                </Style>
+                            </Button.Styles>
+                            <Path Width="11" Height="11" Stretch="Uniform" StrokeThickness="1.8" StrokeLineCap="Round" Data="M0,0 L10,10 M10,0 L0,10"/>
+                        </Button>
                         <TextBlock Text="{Binding Message}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center"/>
                     </DockPanel>
                 </Border>
