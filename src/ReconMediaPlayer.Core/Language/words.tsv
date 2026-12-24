@@ -411,6 +411,9 @@ Track {0}	Pista {0}	Piste {0}	Titel {0}
 Chapter {0}	Capítulo {0}	Chapitre {0}	Kapitel {0}
 Queue	Cola	File	Warteschlange
 Audio CD	CD de audio	CD audio	Audio-CD
+CD drive	Unidad de CD	Lecteur de CD	CD-Laufwerk
+DVD drive	Unidad de DVD	Lecteur de DVD	DVD-Laufwerk
+Blu-ray drive	Unidad de Blu-ray	Lecteur Blu-ray	Blu-ray-Laufwerk
 Reading the disc…	Leyendo el disco…	Lecture du disque…	Datenträger wird gelesen…
 The disc couldn't be ejected.	No se pudo expulsar el disco.	Impossible d’éjecter le disque.	Der Datenträger konnte nicht ausgeworfen werden.
 An Audio CD was put in.	Se ha introducido un CD de audio.	Un CD audio a été inséré.	Eine Audio-CD wurde eingelegt.

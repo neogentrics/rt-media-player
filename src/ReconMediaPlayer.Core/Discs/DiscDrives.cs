@@ -10,6 +10,9 @@ public interface IDiscDrives
 {
     IReadOnlyList<string> Drives();
 
+    /// <summary>What the drive can read. A CD drive where the system doesn't say.</summary>
+    DriveKind Kind(string drive) => DriveKind.Cd;
+
     /// <summary>Null when there is no disc. It changes when the disc does, and is cheap to ask.</summary>
     string? Signature(string drive);
 

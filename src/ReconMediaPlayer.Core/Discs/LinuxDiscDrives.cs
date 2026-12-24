@@ -24,6 +24,19 @@ public sealed class LinuxDiscDrives : IDiscDrives
         }
     }
 
+    public DriveKind Kind(string drive)
+    {
+        // A CD drive is block device 11, and the number on its name.
+        try
+        {
+            return DriveKinds.FromUdev(File.ReadLines($"/run/udev/data/b11:{Path.GetFileName(drive)[2..]}"));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return DriveKind.Cd;
+        }
+    }
+
     public string? Signature(string drive) => With(drive, handle =>
     {
         if (ioctl(handle, DriveStatus, CurrentSlot) != DiscIn) return null;

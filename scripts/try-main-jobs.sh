@@ -174,6 +174,22 @@ xdotool key space; sleep 2; shot 18-colour-safe-playing
 xdotool key space; sleep 1.5; shot 19-colour-safe-paused
 quit >/dev/null
 
+# --- the drive's entry, with a made-up disc (read the way a Mac reads one): to be looked at
+sed -i 's/"ColourSafe": *true/"ColourSafe": false/' "$work/data/settings.json"
+mkdir -p "$work/volumes/Audio CD"; touch "$work/volumes/Audio CD/.TOC.plist"
+for n in 1 2 3; do ffmpeg -v error -f lavfi -i sine=frequency=550 -t $((10 + n)) -ar 44100 -ac 2 "$work/volumes/Audio CD/$n Track.aiff"; done
+export RMP_DISC_VOLUMES="$work/volumes"
+start "$@"
+shot 20-drive-entry
+# Its place: under Playlists.
+click 60 213; sleep 2; shot 21-drive-page
+# The window is still maximised from earlier, so Play all is here.
+# Listened to a few seconds in: a track that has just started can drop half a second on a virtual card.
+click 240 101; sleep 3; shot 22-disc-playing
+check "Play all plays the disc in the drive" sounds 550
+quit >/dev/null
+unset RMP_DISC_VOLUMES
+
 cp "$work/data/settings.json" "$out/settings-after.json" 2>/dev/null
 pulseaudio --kill; kill "$wm" "$xvfb"; rm -rf "$work"
 echo "$(grep -c '^PASS' "$report") passed, $(grep -c '^FAIL' "$report") failed" | tee -a "$report"

@@ -11,6 +11,7 @@ public sealed class WindowsDiscDrives : IDiscDrives
     private const uint CheckVerify = 0x002D0800;
     private const uint EjectMedia = 0x002D4808;
     private const uint ReadToc = 0x00024000;
+    private const uint GetConfiguration = 0x00024058;
 
     public IReadOnlyList<string> Drives()
     {
@@ -22,6 +23,19 @@ public sealed class WindowsDiscDrives : IDiscDrives
         {
             return [];
         }
+    }
+
+    public DriveKind Kind(string drive)
+    {
+        using var handle = OpenDrive(drive);
+        if (handle.IsInvalid) return DriveKind.Cd;
+        // Ask for one feature, number 0: the list of profiles. The rest is left empty.
+        var ask = new byte[24];
+        ask[4] = 2;
+        var answer = new byte[1024];
+        return DeviceIoControl(handle, GetConfiguration, ask, ask.Length, answer, answer.Length, out var length, IntPtr.Zero)
+            ? DriveKinds.FromProfiles(answer, length)
+            : DriveKind.Cd;
     }
 
     public string? Signature(string drive)
@@ -59,5 +73,10 @@ public sealed class WindowsDiscDrives : IDiscDrives
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool DeviceIoControl(SafeFileHandle device, uint code, IntPtr input, int inputSize,
+        [Out] byte[]? output, int outputSize, out int returned, IntPtr overlapped);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DeviceIoControl(SafeFileHandle device, uint code, byte[] input, int inputSize,
         [Out] byte[]? output, int outputSize, out int returned, IntPtr overlapped);
 }

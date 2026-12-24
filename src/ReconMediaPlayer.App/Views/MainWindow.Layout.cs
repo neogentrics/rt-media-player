@@ -36,7 +36,6 @@ public partial class MainWindow
         MusicButton.Click += (_, _) => ShowPage(LibraryPageKind.Music);
         VideosButton.Click += (_, _) => ShowPage(LibraryPageKind.Videos);
         PlaylistsButton.Click += (_, _) => ShowPage(LibraryPageKind.Playlists);
-        DiscsButton.Click += (_, _) => ShowPage(LibraryPageKind.Discs);
         NowButton.Click += (_, _) => ShowLibraryView(listOnly: false);
         PlaylistViewButton.Click += (_, _) => ShowLibraryView(listOnly: true);
         HeaderAddButton.Click += AddFiles;
@@ -145,8 +144,8 @@ public partial class MainWindow
         MusicButton.Classes.Set("on", page && Model.Library.Page == LibraryPageKind.Music);
         VideosButton.Classes.Set("on", page && Model.Library.Page == LibraryPageKind.Videos);
         PlaylistsButton.Classes.Set("on", page && Model.Library.Page == LibraryPageKind.Playlists);
-        DiscsButton.Classes.Set("on", page && Model.Library.Page == LibraryPageKind.Discs);
         LibraryPages.IsVisible = page;
+        MarkDriveButtons();
 
         ScreenFrame.IsVisible = !listOnly && !page;
         if (full) Place(ScreenFrame, 0, 0, 4, 3);

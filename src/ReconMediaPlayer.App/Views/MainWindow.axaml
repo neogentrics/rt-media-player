@@ -166,7 +166,8 @@
                     <Button Name="MusicButton" Theme="{StaticResource Nav}" Content="Music" AutomationProperties.Name="Music"/>
                     <Button Name="VideosButton" Theme="{StaticResource Nav}" Content="Videos" AutomationProperties.Name="Videos"/>
                     <Button Name="PlaylistsButton" Theme="{StaticResource Nav}" Content="Playlists" AutomationProperties.Name="Playlists"/>
-                    <Button Name="DiscsButton" Theme="{StaticResource Nav}" Content="Audio CD" AutomationProperties.Name="Audio CD" IsVisible="False"/>
+                    <!-- One entry for each disc drive: none where there is no drive. -->
+                    <StackPanel Name="DriveButtons" Spacing="2"/>
                     <Separator Margin="6,6"/>
                     <Button Name="NowButton" Theme="{StaticResource Nav}" Content="Now playing" AutomationProperties.Name="Now playing"/>
                     <Button Name="PlaylistViewButton" Theme="{StaticResource Nav}" Content="Play queue" AutomationProperties.Name="Play queue view"/>
