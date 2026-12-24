@@ -35,10 +35,10 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [v1.5](#v15--your-library) | Your library, search, playlists, and proper Settings and Help | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.5.0) 23 December 2026 |
 | [v1.6](#v16--smart-lists-and-tags) | Smart lists and more playlist formats | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.6.0) 23 December 2026 |
 | [v1.7](#v17--audiobooks) | Audiobooks: pick up where you stopped | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.7.0) 23 December 2026 |
-| [v1.8](#v18--audio-cds) | Audio CDs | Planned |
-| [v1.9](#v19--sound) | Sound: equaliser, gapless, volume levelling | Planned |
-| [v1.10](#v110--skins) | Skins and the mini-player | Planned |
-| [v1.11](#v111--visualisers) | Visualisers | Planned |
+| [v1.8](#v18--audio-cds) | Audio CDs | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.11.0) 24 December 2026, in 1.11.0; not yet tried with a real disc |
+| [v1.9](#v19--sound) | Sound: equaliser, gapless, volume levelling | ✅ Equaliser and even volume [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.11.0) 24 December 2026, in 1.11.0; gapless and crossfade still to come |
+| [v1.10](#v110--skins) | Skins and the mini-player | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.11.0) 24 December 2026, in 1.11.0 |
+| [v1.11](#v111--visualisers) | Visualisers | ✅ [Released](https://github.com/neogentrics/rt-media-player/releases/tag/v1.11.0) 24 December 2026, in 1.11.0 |
 | [v1.12](#v112--the-suite) | Working with the other apps | Planned |
 | [v1.13](#v113--video-discs) | DVDs, Blu-ray and video discs | Planned, 🛡️ |
 | [v1.14](#v114--copying-cds) | Copying Audio CDs to files | Planned, 🛡️ |

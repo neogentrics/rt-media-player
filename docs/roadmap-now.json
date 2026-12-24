@@ -1,15 +1,15 @@
 {
   "now": {
-    "title": "Version 1.7.0 is out",
+    "title": "Version 1.11.0 is out",
     "note": "Windows, Mac and Linux all play with nothing else to install, and all three have downloads that keep themselves current or say when to.",
     "items": [
       {
         "title": "Done",
-        "text": "1.2.0 added Intel Macs. 1.3.0 gave Mac and Linux installers and updates. 1.4.0 put the player engine inside them, added Fedora, Ubuntu and plain archive downloads, and turns away versions of Windows it can't run on. 1.4.1 fixes the muted volume slider and hard-to-read playlist rows, and never loses a changed playlist on closing. 1.5.0 added your music and video library, a home page, search, saved playlists, and grouped Settings. 1.6.0 added smart lists and PLS, XSPF and WPL playlists. 1.7.0 added audiobooks (your place kept, chapters, bookmarks, a sleep timer) and .cue sheets."
+        "text": "1.2.0 added Intel Macs. 1.3.0 gave Mac and Linux installers and updates. 1.4.0 put the player engine inside them, added Fedora, Ubuntu and plain archive downloads, and turns away versions of Windows it can't run on. 1.4.1 fixes the muted volume slider and hard-to-read playlist rows, and never loses a changed playlist on closing. 1.5.0 added your music and video library, a home page, search, saved playlists, and grouped Settings. 1.6.0 added smart lists and PLS, XSPF and WPL playlists. 1.7.0 added audiobooks (your place kept, chapters, bookmarks, a sleep timer) and .cue sheets. 1.11.0 added audio CDs, an equaliser, even volume, skins, a mini-player and a visualiser."
       },
       {
         "title": "Next",
-        "text": "1.8: audio CDs."
+        "text": "1.12: working with the other Recon Towers apps."
       },
       {
         "title": "Later",
@@ -19,7 +19,7 @@
   },
   "waiting": {
     "title": "Try it on a Mac or Linux",
-    "text": "The Mac and Linux builds pass their checks on test machines, but nobody has sat down with one on a real computer yet. If you have one, say what happens when you open it. Two things also wait on you: whether to build tag editing, which changes your original files, and whether covers should ever be looked up online, and from which service."
+    "text": "Playing a disc has not been tried with a real disc yet, and nobody has sat down with the Mac or Linux build on a real computer. If you can, say what happens. Two things also wait on you: whether to build tag editing, which changes your original files, and whether covers should ever be looked up online, and from which service."
   },
   "questions": [
     {
@@ -32,7 +32,7 @@
     },
     {
       "q": "Can I switch layouts?",
-      "a": "Yes, from the View menu or the Settings window, without stopping what is playing. The layouts may become skins in 1.10."
+      "a": "Yes, from the View menu or the Settings window, without stopping what is playing. From 1.11.0 there are also skins, in Settings or the View menu."
     },
     {
       "q": "Can I change the typeface?",
