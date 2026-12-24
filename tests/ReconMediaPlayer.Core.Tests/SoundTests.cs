@@ -46,6 +46,7 @@ public sealed class SoundTests : IDisposable
                 count++;
             }
         });
+        engine.Volume = 100; // as recorded: the volume is put on a moment after playing starts
         engine.Equaliser = equaliser;
         engine.Level = level;
         engine.Open(path);
