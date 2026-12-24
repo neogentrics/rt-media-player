@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.13.1] - 2026-12-24
+
+### In short
+
+- On Linux, sound drops out much less often just after changing tracks.
+
+### Fixed
+- **Linux:** half a second of sound was often lost just after changing tracks. The player's engine is now VLC 3.0.23 with a better resampler (SpeexDSP, BSD licence). It happens less often; it is not gone.
+
 ## [1.13.0] - 2026-12-24
 
 ### In short

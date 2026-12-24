@@ -72,11 +72,11 @@ On a Mac the engine showed the picture but drew no subtitles on ordinary H.264 v
 
 ## Linux: built from source
 
-Distributions build VLC and FFmpeg with GPL code, so theirs can't be shipped. `scripts/build-engine-linux.sh` builds FFmpeg 4.4.5 without `--enable-gpl` and VLC 3.0.21 without its GPL options, on Ubuntu 22.04 (so it runs on systems from 2022 on). Some of VLC's own plug-ins are GPL; any file that says so is deleted and named in the build's output. The build fails if FFmpeg doesn't say it is LGPL, if anything left says GPL, or if a plug-in a player needs is missing.
+Distributions build VLC and FFmpeg with GPL code, so theirs can't be shipped. `scripts/build-engine-linux.sh` builds FFmpeg 4.4.5 without `--enable-gpl` and VLC 3.0.23 without its GPL options, on Ubuntu 22.04 (so it runs on systems from 2022 on). Some of VLC's own plug-ins are GPL; any file that says so is deleted and named in the build's output. The build fails if FFmpeg doesn't say it is LGPL, if anything left says GPL, or if a plug-in a player needs is missing.
 
-The libraries it takes from Ubuntu (for example GnuTLS, FreeType, libass, FFmpeg's dav1d) are under LGPL, BSD, MIT, ISC, zlib and similar licences; each one's licence text is copied into `licenses/engine/`.
+The libraries it takes from Ubuntu (for example GnuTLS, FreeType, libass, FFmpeg's dav1d, SpeexDSP) are under LGPL, BSD, MIT, ISC, zlib and similar licences; each one's licence text is copied into `licenses/engine/`.
 
-Sources: [VLC 3.0.21](https://download.videolan.org/pub/videolan/vlc/3.0.21/vlc-3.0.21.tar.xz), [FFmpeg 4.4.5](https://ffmpeg.org/releases/ffmpeg-4.4.5.tar.xz), and Ubuntu's source packages for the rest. The script is the whole recipe.
+Sources: [VLC 3.0.23](https://download.videolan.org/pub/videolan/vlc/3.0.23/vlc-3.0.23.tar.xz), [FFmpeg 4.4.5](https://ffmpeg.org/releases/ffmpeg-4.4.5.tar.xz), and Ubuntu's source packages for the rest. The script is the whole recipe.
 
 ## Mac: a listed set from VideoLAN's build
 

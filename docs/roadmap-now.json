@@ -1,11 +1,11 @@
 {
   "now": {
-    "title": "Version 1.13.0 is out",
+    "title": "Version 1.13.1 is out",
     "note": "Windows, Mac and Linux all play with nothing else to install, and all three have downloads that keep themselves current or say when to.",
     "items": [
       {
         "title": "Done",
-        "text": "1.2.0 added Intel Macs. 1.3.0 gave Mac and Linux installers and updates. 1.4.0 put the player engine inside them, added Fedora, Ubuntu and plain archive downloads, and turns away versions of Windows it can't run on. 1.4.1 fixes the muted volume slider and hard-to-read playlist rows, and never loses a changed playlist on closing. 1.5.0 added your music and video library, a home page, search, saved playlists, and grouped Settings. 1.6.0 added smart lists and PLS, XSPF and WPL playlists. 1.7.0 added audiobooks (your place kept, chapters, bookmarks, a sleep timer) and .cue sheets. 1.11.0 added audio CDs, an equaliser, even volume, skins, a mini-player and a visualiser. 1.12.0 adds one window for opened files, linking with the other Recon Towers apps, transcripts, the visualiser in the main window and clearer play controls. 1.12.1 turns Settings into Preferences, opens windows at the size of the player and makes the colour themes easier to tell apart. 1.12.2 gives play, pause and stop the colours shared with the other apps, with a colour-safe choice. 1.13.0 lists each disc drive by itself in the side bar."
+        "text": "1.2.0 added Intel Macs. 1.3.0 gave Mac and Linux installers and updates. 1.4.0 put the player engine inside them, added Fedora, Ubuntu and plain archive downloads, and turns away versions of Windows it can't run on. 1.4.1 fixes the muted volume slider and hard-to-read playlist rows, and never loses a changed playlist on closing. 1.5.0 added your music and video library, a home page, search, saved playlists, and grouped Settings. 1.6.0 added smart lists and PLS, XSPF and WPL playlists. 1.7.0 added audiobooks (your place kept, chapters, bookmarks, a sleep timer) and .cue sheets. 1.11.0 added audio CDs, an equaliser, even volume, skins, a mini-player and a visualiser. 1.12.0 adds one window for opened files, linking with the other Recon Towers apps, transcripts, the visualiser in the main window and clearer play controls. 1.12.1 turns Settings into Preferences, opens windows at the size of the player and makes the colour themes easier to tell apart. 1.12.2 gives play, pause and stop the colours shared with the other apps, with a colour-safe choice. 1.13.0 lists each disc drive by itself in the side bar. 1.13.1 drops less sound at track changes on Linux."
       },
       {
         "title": "Next",
