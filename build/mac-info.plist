@@ -12,5 +12,51 @@
   <key>CFBundleVersion</key><string>@VERSION@</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
+  <!-- Offers the player under "Open With" without making it the default for anything. -->
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>Music, video or playlist</string>
+      <key>CFBundleTypeRole</key><string>Viewer</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>CFBundleTypeExtensions</key>
+      <array>
+        <string>mp3</string>
+        <string>m4a</string>
+        <string>m4b</string>
+        <string>aac</string>
+        <string>flac</string>
+        <string>ogg</string>
+        <string>oga</string>
+        <string>opus</string>
+        <string>wav</string>
+        <string>wma</string>
+        <string>aif</string>
+        <string>aiff</string>
+        <string>mka</string>
+        <string>mp4</string>
+        <string>m4v</string>
+        <string>mkv</string>
+        <string>webm</string>
+        <string>avi</string>
+        <string>mov</string>
+        <string>wmv</string>
+        <string>mpg</string>
+        <string>mpeg</string>
+        <string>ts</string>
+        <string>m2ts</string>
+        <string>flv</string>
+        <string>ogv</string>
+        <string>3gp</string>
+        <string>vob</string>
+        <string>m3u</string>
+        <string>m3u8</string>
+        <string>pls</string>
+        <string>xspf</string>
+        <string>wpl</string>
+        <string>cue</string>
+      </array>
+    </dict>
+  </array>
 </dict>
 </plist>

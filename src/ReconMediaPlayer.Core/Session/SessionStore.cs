@@ -19,9 +19,12 @@ public sealed class SessionStore(string folder)
     /// The folder is still called ReconMediaPlayer after the rename to RT Media Player, so
     /// nobody loses their queue and settings.
     /// </summary>
-    public static SessionStore Default() => new(
+    public static SessionStore Default() => new(DefaultFolder());
+
+    /// <summary>Where <see cref="Default"/> keeps things.</summary>
+    public static string DefaultFolder() =>
         Environment.GetEnvironmentVariable("RMP_DATA_DIR")
-        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ReconMediaPlayer"));
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ReconMediaPlayer");
 
     /// <summary>True when the app has been used here before.</summary>
     public bool Exists => System.IO.File.Exists(File);
