@@ -110,7 +110,7 @@ public partial class MainViewModel
 
     // A file whose places and bookmarks may be kept.
     private string? NotedPath => _shown is { Problem: QueueProblem.None } item
-        && item.Path != PracticePath && !WebAddress.Is(item.Path) ? item.Path : null;
+        && item.Path != PracticePath && !WebAddress.Is(item.Path) && !IsDiscTrack(item.Path) ? item.Path : null;
 
     private bool Active => Engine.State is PlayerState.Playing or PlayerState.Paused;
 
@@ -224,7 +224,8 @@ public partial class MainViewModel
     // Where a file the person chose carries on from.
     private TimeSpan PlaceFor(QueueItem item)
     {
-        if (!RememberRecent || item.Computer is not null || WebAddress.Is(item.Path)) return TimeSpan.Zero;
+        if (!RememberRecent || item.Computer is not null || WebAddress.Is(item.Path) || IsDiscTrack(item.Path))
+            return TimeSpan.Zero;
         return Books.Place(item.Path);
     }
 

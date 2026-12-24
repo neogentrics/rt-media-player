@@ -35,6 +35,8 @@
     <AvaloniaResource Include="Assets/fonts/**" />
     <!-- For the Linux menu entry, which is written before the window toolkit starts. -->
     <EmbeddedResource Include="../../build/icon.png" LogicalName="icon.png" />
+    <!-- The What's new window reads it. -->
+    <EmbeddedResource Include="../../CHANGELOG.md" LogicalName="CHANGELOG.md" />
   </ItemGroup>
 
   <!-- The Help Center guides, plain Markdown files, travel with every copy. -->

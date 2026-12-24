@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using LibVLCSharp.Shared;
+using ReconMediaPlayer.Core.Discs;
 
 namespace ReconMediaPlayer.Core.Playback;
 
@@ -14,7 +15,7 @@ public enum PlayerState
 }
 
 /// <summary>
-/// Plays one local file at a time. Events arrive on engine threads: a handler must move to
+/// Plays one local file, web address or disc track at a time. Events arrive on engine threads: a handler must move to
 /// another thread before calling back into the player. Late messages can arrive after
 /// <see cref="Dispose"/>, so everything is safe to call then: the native player is gone, and
 /// touching it would crash the app.
@@ -25,6 +26,7 @@ public sealed class PlayerEngine : IDisposable
     public const double MaxSpeed = 3.0;
     private string _output = "";
     private double _fade = 1;
+    private static readonly TimeSpan DiscStopWait = TimeSpan.FromSeconds(1.5);
 
     private readonly string[] _extraOptions;
     private LibVLC _vlc = null!;
@@ -43,6 +45,7 @@ public sealed class PlayerEngine : IDisposable
     // Where a start part way through is heading, until the engine reports a time of its own.
     private TimeSpan? _heading;
     private volatile bool _disposed;
+    private bool _onDisc;
     private readonly object _shutdown = new();
 
     public VideoFrames Video { get; } = new();
@@ -79,27 +82,40 @@ public sealed class PlayerEngine : IDisposable
             FormattableString.Invariant($"--sub-text-scale={_style.Scale}"),
             .. software,
             .. _extraOptions]);
-        _player = new MediaPlayer(_vlc);
+        var player = _player = new MediaPlayer(_vlc);
         _player.SetVideoFormatCallbacks(SetFormat, CleanUpFormat);
         _player.SetVideoCallbacks(LockFrame, UnlockFrame, DisplayFrame);
 
+        // A player given up on (see StopPlayer) may still speak: it is not listened to.
         _player.Playing += (_, _) =>
         {
+            if (player != _player) return;
             Change(PlayerState.Playing);
             // The sound output only exists once playing, and forgets these between files.
             var start = _starts;
             ThreadPool.QueueUserWorkItem(_ => ApplySettings(start));
         };
-        _player.Paused += (_, _) => Change(PlayerState.Paused);
-        _player.EndReached += (_, _) => Change(PlayerState.Ended);
-        _player.EncounteredError += (_, _) => Change(PlayerState.Failed);
+        _player.Paused += (_, _) =>
+        {
+            if (player == _player) Change(PlayerState.Paused);
+        };
+        _player.EndReached += (_, _) =>
+        {
+            if (player == _player) Change(PlayerState.Ended);
+        };
+        _player.EncounteredError += (_, _) =>
+        {
+            if (player == _player) Change(PlayerState.Failed);
+        };
         _player.TimeChanged += (_, e) =>
         {
+            if (player != _player) return;
             if (e.Time > 0) _heading = null;
             TimeChanged?.Invoke();
         };
         _player.LengthChanged += (_, e) =>
         {
+            if (player != _player) return;
             if (e.Length > 0) HasLength = true;
             TimeChanged?.Invoke();
         };
@@ -241,7 +257,7 @@ public sealed class PlayerEngine : IDisposable
     public void Open(string path, IEnumerable<string>? subtitles = null, TimeSpan from = default)
     {
         if (_disposed) return;
-        var full = WebAddress.Is(path) ? path : System.IO.Path.GetFullPath(path);
+        var full = WebAddress.Is(path) || AudioCd.Is(path) ? path : System.IO.Path.GetFullPath(path);
         if (full != Path)
         {
             // Playing the same file again keeps what was chosen for it.
@@ -341,7 +357,7 @@ public sealed class PlayerEngine : IDisposable
     public void Stop()
     {
         if (_disposed) return;
-        _player.Stop();
+        StopPlayer();
         _heading = null;
         Change(PlayerState.Stopped);
     }
@@ -384,7 +400,7 @@ public sealed class PlayerEngine : IDisposable
                 Build();
             }
             // A finished player has to be stopped before it will start again.
-            else _player.Stop();
+            else StopPlayer();
         }
         _heading = from > TimeSpan.Zero ? from : null;
         // Said at once, so a late message about the file before is not taken for this one.
@@ -392,24 +408,56 @@ public sealed class PlayerEngine : IDisposable
         Change(PlayerState.Opening);
         _media?.Dispose();
         var web = WebAddress.Is(Path);
-        _media = web ? new Media(_vlc, new Uri(Path!)) : new Media(_vlc, Path!, FromType.FromPath);
+        _onDisc = AudioCd.TryParse(Path, out var drive, out var track);
+        if (_onDisc)
+        {
+            _media = new Media(_vlc, AudioCd.EngineAddress(drive), FromType.FromLocation);
+            _media.AddOption(FormattableString.Invariant($":cdda-track={track}"));
+            // Names are only ever read from the disc itself.
+            _media.AddOption(":no-metadata-network-access");
+        }
+        else _media = web ? new Media(_vlc, new Uri(Path!)) : new Media(_vlc, Path!, FromType.FromPath);
         foreach (var subtitle in AllSubtitles())
             _media.AddSlave(MediaSlaveType.Subtitle, 4, SubtitleFiles.Address(subtitle));
         if (from > TimeSpan.Zero)
             _media.AddOption(FormattableString.Invariant($":start-time={from.TotalSeconds:F3}"));
-        if (!(web || File.Exists(Path)) || !_player.Play(_media)) Change(PlayerState.Failed);
+        if (!(web || _onDisc || File.Exists(Path)) || !_player.Play(_media)) Change(PlayerState.Failed);
     }
 
     // A file found beside the video may also have been picked by hand.
     private IEnumerable<string> AllSubtitles() =>
-        (WebAddress.Is(Path) ? [] : SubtitleFiles.Beside(Path!)).Concat(_addedSubtitles).Distinct(FileNames);
+        (WebAddress.Is(Path) || AudioCd.Is(Path) ? [] : SubtitleFiles.Beside(Path!)).Concat(_addedSubtitles).Distinct(FileNames);
 
     private static StringComparer FileNames =>
         OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
 
+    // A worn or scratched disc can keep the engine busy for a long time, and stopping waits for
+    // it. Past a moment, that player is left to finish on its own and a new one takes its place.
+    private void StopPlayer()
+    {
+        if (!_onDisc)
+        {
+            _player.Stop();
+            return;
+        }
+        var (vlc, player, media) = (_vlc, _player, _media);
+        var stopping = Task.Run(player.Stop);
+        if (stopping.Wait(DiscStopWait)) return;
+        _media = null;
+        _onDisc = false;
+        Build();
+        if (_output.Length > 0) _player.SetOutputDevice(_output);
+        _ = stopping.ContinueWith(_ =>
+        {
+            player.Dispose();
+            media?.Dispose();
+            vlc.Dispose();
+        }, TaskScheduler.Default);
+    }
+
     private void Release()
     {
-        _player.Stop();
+        StopPlayer();
         _player.Dispose();
         _media?.Dispose();
         _media = null;

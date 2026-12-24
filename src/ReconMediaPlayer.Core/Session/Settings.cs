@@ -41,6 +41,8 @@ public sealed class Settings
     // The Compact layout is narrow and tall, so it keeps a size of its own.
     public double CompactWidth { get; set; }
     public double CompactHeight { get; set; }
+    /// <summary>The newest version whose What's new has been dealt with; empty before 1.8.0.</summary>
+    public string SeenVersion { get; set; } = "";
     public SavedQueue? Queue { get; set; }
     // The playlist file the queue belongs to, and the entries that needed no saving (see
     // Queue/PlaylistFile.cs). Null in settings written before 1.4.1.

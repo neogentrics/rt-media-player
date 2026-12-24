@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ReconMediaPlayer.App.ViewModels"
              xmlns:lib="using:ReconMediaPlayer.Core.Library"
+             xmlns:views="using:ReconMediaPlayer.App.Views"
              x:Class="ReconMediaPlayer.App.Views.LibraryView"
              x:DataType="vm:LibraryViewModel">
 
@@ -31,7 +32,7 @@
             <TextBlock Grid.Column="1" Text="{Binding Heading}" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"
                        MaxWidth="360" TextTrimming="CharacterEllipsis"/>
             <TextBox Name="SearchBox" Grid.Column="3" Watermark="Search" AutomationProperties.Name="Search"
-                     Text="{Binding Search}" VerticalAlignment="Center"/>
+                     Text="{Binding Search}" VerticalAlignment="Center" IsVisible="{Binding ShowTools}"/>
         </Grid>
 
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"
@@ -39,7 +40,7 @@
                    AutomationProperties.LiveSetting="Polite"/>
 
         <!-- Music: songs, albums or artists, then what is done with the list. -->
-        <WrapPanel DockPanel.Dock="Top" ItemSpacing="8" LineSpacing="8" Margin="0,0,0,8" Name="Actions">
+        <WrapPanel DockPanel.Dock="Top" ItemSpacing="8" LineSpacing="8" Margin="0,0,0,8" Name="Actions" IsVisible="{Binding ShowTools}">
             <ListBox Name="Tabs" AutomationProperties.Name="Music by" IsVisible="{Binding IsMusic}"
                      ItemsSource="{Binding TabChoices}" SelectedIndex="{Binding Tab}" Background="Transparent">
                 <ListBox.ItemsPanel>
@@ -111,6 +112,10 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
+
+            <Panel IsVisible="{Binding IsDiscs}">
+                <views:DiscView x:Name="DiscPage" DataContext="{Binding Discs}"/>
+            </Panel>
 
             <DockPanel Name="RecentPanel" IsVisible="{Binding ShowRecent}">
                 <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">

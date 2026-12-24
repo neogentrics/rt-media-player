@@ -76,11 +76,13 @@ public partial class MainWindow : Window
         };
         SetUpLayout();
         SetUpLibrary();
+        SetUpDiscs();
         SetUpKeys();
         SetUpMenus(); // after the commands they show
         SetUpHelp();
         SetUpSaving(); // after the tutorial's practice sound is taken out, before the run is kept
         _store = store;
+        var fresh = store is { Exists: false };
         _settings = store?.Load() ?? new Settings();
         if (store is null) RestoreSize();
         if (store is not null)
@@ -94,6 +96,7 @@ public partial class MainWindow : Window
         ThemeButton.Click += (_, _) => ShowTheme();
         SetUpTheme(); // after the saved choice is back
         SetUpUpdates();
+        SetUpWhatsNew(fresh);
         // Looks for new and changed files once the window is up.
         Opened += async (_, _) => await Model.Library.Scan();
         Closed += (_, _) =>

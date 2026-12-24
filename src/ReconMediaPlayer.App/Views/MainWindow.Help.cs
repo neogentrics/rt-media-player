@@ -69,7 +69,7 @@ public partial class MainWindow
             return;
         }
         var version = AppInfo.Version;
-        var window = _aboutWindow = new AboutWindow(Model.Updater?.Version ?? version, Model.Updater?.Portable == true, _engine.EngineVersion);
+        var window = _aboutWindow = new AboutWindow(Model.Updater?.Version ?? version, Model.Updater?.Portable == true, _engine.EngineVersion, ShowWhatsNew);
         window.Closed += (_, _) => _aboutWindow = null;
         DressWindow(window, Skin);
         window.Show(this);

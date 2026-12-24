@@ -15,7 +15,8 @@ public enum LibraryPageKind
     Home,
     Music,
     Videos,
-    Playlists
+    Playlists,
+    Discs
 }
 
 /// <summary>A row of songs or videos.</summary>
@@ -58,6 +59,8 @@ public sealed partial class LibraryViewModel : ObservableObject
 
     public PlaylistShelf Shelf { get; }
 
+    public DiscViewModel Discs { get; }
+
     /// <param name="data">The app's folder. None: nothing is remembered, and playlists go to a temporary place.</param>
     public LibraryViewModel(string? data)
     {
@@ -67,6 +70,7 @@ public sealed partial class LibraryViewModel : ObservableObject
             ? Path.Combine(Path.GetTempPath(), "rmp-playlists-" + Guid.NewGuid().ToString("N"))
             : Path.Combine(data, "playlists"));
         foreach (var folder in _library.Folders) Folders.Add(folder);
+        Discs = new DiscViewModel(data);
         Refresh();
     }
 
@@ -99,6 +103,9 @@ public sealed partial class LibraryViewModel : ObservableObject
     public bool IsHome => Page == LibraryPageKind.Home;
     public bool IsMusic => Page == LibraryPageKind.Music;
     public bool IsPlaylists => Page == LibraryPageKind.Playlists;
+    public bool IsDiscs => Page == LibraryPageKind.Discs;
+    // The disc page has its own buttons and nothing to search.
+    public bool ShowTools => !IsDiscs;
     // On Home, what a search found; on Playlists, what is in a smart list.
     public bool ShowSongs => Songs.Count > 0 && (!IsPlaylists || InGroup);
     public bool ShowLists => IsPlaylists && !InGroup;
@@ -249,6 +256,10 @@ public sealed partial class LibraryViewModel : ObservableObject
                 Playlists = Shelf.All()
                     .Where(p => p.Name.Contains(Search, StringComparison.CurrentCultureIgnoreCase)).ToList();
                 break;
+
+            case LibraryPageKind.Discs:
+                heading = Words.T("Audio CD");
+                break;
         }
 
         Heading = heading;
@@ -259,7 +270,7 @@ public sealed partial class LibraryViewModel : ObservableObject
                  {
                      nameof(IsHome), nameof(IsMusic), nameof(IsPlaylists), nameof(ShowSongs), nameof(ShowTiles),
                      nameof(ShowRecent), nameof(CanPlayListed), nameof(InGroup), nameof(ShowFilters),
-                     nameof(ShowLists), nameof(NoPlaylists)
+                     nameof(ShowLists), nameof(NoPlaylists), nameof(IsDiscs), nameof(ShowTools)
                  })
             OnPropertyChanged(name);
         ReadCovers(tiles);
@@ -392,6 +403,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         SortChoices = Said("Title", "Artist", "Album", "Date added", "Year");
         TabChoices = Said("Songs", "Albums", "Artists");
         (SortIndex, Tab) = (sort, tab);
+        Discs.Retranslate();
         Refresh();
     }
 }

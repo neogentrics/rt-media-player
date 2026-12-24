@@ -95,6 +95,7 @@ public partial class MainViewModel : ObservableObject
         _selectedTheme = ThemeChoices[0];
         _volume = engine.Volume;
         WatchPlaylist();
+        WatchDiscs();
         engine.StateChanged += () => Dispatcher.UIThread.Post(OnStateChanged);
         engine.TimeChanged += () => Dispatcher.UIThread.Post(OnTimeChanged);
     }
@@ -635,6 +636,14 @@ public partial class MainViewModel : ObservableObject
     private async void ReadTags(QueueItem item, bool played = false)
     {
         if (WebAddress.Is(item.Path)) return; // nothing to read without fetching it
+        if (IsDiscTrack(item.Path))
+        {
+            // The names come from the disc, when it is the one in the drive.
+            if (Discs.DetailsOf(item.Path) is not { } disc) return;
+            item.Details = disc;
+            if (_shown == item) ShowDisc(disc);
+            return;
+        }
         var (tags, cover, chapters) = await Task.Run(() =>
         {
             var read = MediaTags.Read(item.Path);
@@ -683,7 +692,8 @@ public partial class MainViewModel : ObservableObject
                 break;
             case PlayerState.Ended or PlayerState.Failed when !_over:
                 _over = true;
-                MoveOn(Words.F("Can't play {0}.", WebAddress.Is(Engine.Path) ? _shown?.Title : Path.GetFileName(Engine.Path)));
+                MoveOn(Words.F("Can't play {0}.", Engine.Path is { } failed && (WebAddress.Is(failed) || IsDiscTrack(failed))
+                    ? _shown?.ShownTitle : Path.GetFileName(Engine.Path)));
                 break;
             case PlayerState.Stopped:
                 HasPicture = false;

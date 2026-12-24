@@ -21,6 +21,7 @@ RT Media Player plays your music and videos. Pick a guide on the left, or search
 - Updates: guide 7
 - When something doesn't play: guide 8
 - Audiobooks and long files: guide 10
+- Audio CDs: guide 11
 
 ## Common questions
 

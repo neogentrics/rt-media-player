@@ -1,0 +1,180 @@
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using ReconMediaPlayer.App.ViewModels;
+using ReconMediaPlayer.App.Views;
+using ReconMediaPlayer.Core.Discs;
+using ReconMediaPlayer.Core.Playback;
+using ReconMediaPlayer.Core.Session;
+using ReconMediaPlayer.TestMedia;
+
+namespace ReconMediaPlayer.App.Tests;
+
+public sealed class DiscWindowTests : IDisposable
+{
+    private readonly string _folder = Directory.CreateTempSubdirectory("rmp-cd-").FullName;
+    private IReadOnlyList<DiscName> _names =
+    [
+        new("Paper Boats", "The Invented", "Made Up Songs"),
+        new("Tin Lanterns", "The Invented", "Made Up Songs"),
+        new(null, null, "Made Up Songs")
+    ];
+
+    // Milliseconds the drive takes to answer.
+    private int _delay;
+
+    public void Dispose() => Directory.Delete(_folder, recursive: true);
+
+    private string Volumes => Directory.CreateDirectory(Path.Combine(_folder, "volumes")).FullName;
+
+    // A drive whose "eject" takes the folder away, as taking a disc out would.
+    private sealed class Drive(string volumes, int delay, params string[] files) : IDiscDrives
+    {
+        private readonly MacDiscDrives _inner = new(volumes);
+
+        public IReadOnlyList<string> Drives()
+        {
+            Thread.Sleep(delay);
+            return _inner.Drives();
+        }
+
+        public string? Signature(string drive) => _inner.Signature(drive);
+        public Disc? Read(string drive) => _inner.Read(drive) is { } disc ? disc with { Files = files } : null;
+
+        public bool Eject(string drive)
+        {
+            Directory.Move(drive, Path.Combine(Path.GetDirectoryName(volumes)!, "out-" + Guid.NewGuid().ToString("N")));
+            return true;
+        }
+    }
+
+    private MainWindow Open(params string[] files)
+    {
+        var window = new MainWindow(new PlayerEngine("--aout=dummy"), new SessionStore(Path.Combine(_folder, "data")));
+        window.PickPlaylistPath = () => Task.FromResult<string?>(null);
+        window.OfferSaveAs = _ => Task.FromResult(false);
+        var discs = ((MainViewModel)window.DataContext!).Discs;
+        discs.Drives = new Drive(Volumes, _delay, files);
+        discs.ReadNames = (_, _) => Task.FromResult(_names);
+        window.Show();
+        return window;
+    }
+
+    private static void Close(MainWindow window)
+    {
+        window.Close();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static async Task Until(Func<bool> condition)
+    {
+        var end = DateTime.UtcNow.AddSeconds(20);
+        while (!condition())
+        {
+            Assert.True(DateTime.UtcNow < end, "Timed out");
+            await Task.Delay(20);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task ADiscIsListedPlayedEjectedAndRemembered()
+    {
+        TestDisc.Make(Volumes, "Audio CD", 6, 4, 3);
+        var window = Open();
+        var model = (MainViewModel)window.DataContext!;
+        var discs = model.Discs;
+
+        await Until(() => discs.Rows.Count == 3 && discs.Rows[0].Title == "Paper Boats");
+        Assert.True(window.FindControl<Button>("DiscsButton")!.IsVisible);
+        Assert.Equal("Made Up Songs", discs.Title);
+        Assert.Equal(["Paper Boats", "Tin Lanterns", "Track 3"], discs.Rows.Select(r => r.Title));
+
+        window.ShowPage(LibraryPageKind.Discs);
+        Dispatcher.UIThread.RunJobs();
+        model.PlayDisc(start: 1);
+
+        await Until(() => model.IsPlaying);
+        Assert.Equal("Tin Lanterns", model.Title);
+        Assert.Equal("The Invented — Made Up Songs", model.Details);
+        Assert.Equal(3, model.Queue.Items.Count);
+
+        await model.EjectDisc();
+
+        Assert.False(discs.HasDisc);
+        Assert.Empty(discs.Rows);
+        await Until(() => !model.IsPlaying);
+        var seen = Assert.Single(discs.Seen);
+        Assert.Equal("Made Up Songs", seen.Title);
+
+        discs.Look(seen.Disc);
+
+        Assert.False(discs.CanPlay);
+        Assert.Equal(["Paper Boats", "Tin Lanterns", "Track 3"], discs.Rows.Select(r => r.Title));
+        Close(window);
+    }
+
+    [AvaloniaFact]
+    public async Task NamesSeenOnceAreUsedAgain()
+    {
+        var disc = TestDisc.Make(Volumes, "Audio CD", 2, 2, 2);
+        var window = Open();
+        var discs = ((MainViewModel)window.DataContext!).Discs;
+        await Until(() => discs.Rows.Count == 3 && discs.Rows[0].Title == "Paper Boats");
+        Close(window);
+
+        // A worn disc whose names can't be read this time.
+        _names = [];
+        window = Open();
+        discs = ((MainViewModel)window.DataContext!).Discs;
+
+        await Until(() => discs.Rows.Count == 3);
+        Assert.Equal("Paper Boats", discs.Rows[0].Title);
+        Assert.True(Directory.Exists(disc));
+        Close(window);
+    }
+
+    [AvaloniaFact]
+    public async Task ADiscPutInIsNoticedAndItsFilesAreShown()
+    {
+        var extra = Path.Combine(_folder, "extra.wav");
+        MediaFactory.WriteWav(extra, seconds: 1);
+        // A slow drive: the window's first look is still going on when the disc is made.
+        _delay = 300;
+        var window = Open(extra);
+        var model = (MainViewModel)window.DataContext!;
+        var discs = model.Discs;
+        await discs.Check();
+        Assert.False(discs.HasDisc);
+        Assert.False(window.FindControl<Button>("DiscsButton")!.IsVisible);
+
+        TestDisc.Make(Volumes, "Audio CD", 2, 2, 2);
+        await Until(() => discs.HasDisc || Poll());
+
+        await Until(() => model.Library.Page == LibraryPageKind.Discs);
+        Assert.Equal("extra.wav", Assert.Single(discs.Files).Name);
+        Assert.True(discs.HasFiles);
+        Close(window);
+
+        bool Poll()
+        {
+            _ = discs.Check();
+            return false;
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task RememberingTurnedOffForgetsDiscs()
+    {
+        TestDisc.Make(Volumes, "Audio CD", 2, 2, 2);
+        var window = Open();
+        var model = (MainViewModel)window.DataContext!;
+        await Until(() => model.Discs.Shelf.All.Count == 1);
+        // The disc that is in is not listed as one seen before.
+        Assert.Empty(model.Discs.Seen);
+
+        model.RememberRecent = false;
+
+        Assert.Empty(model.Discs.Shelf.All);
+        Close(window);
+    }
+}

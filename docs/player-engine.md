@@ -28,7 +28,7 @@ A player needs none of them, and each is a separate file. **So we ship a trimmed
 | Folder | Kept |
 |---|---|
 | `libvlc.dll`, `libvlccore.dll` | Yes |
-| `access` | Reading local files, and web addresses (`libhttp`, `libhttps`, with `misc/libgnutls` for the secure part). Disc, capture and the other network readers are left out until a release needs them |
+| `access` | Reading local files, and web addresses (`libhttp`, `libhttps`, with `misc/libgnutls` for the secure part). Audio CDs (`libcdda`, LGPL, which holds `libcddb`, also LGPL, for a lookup the app never asks for). Other disc, capture and the other network readers are left out until a release needs them |
 | `demux`, `codec`, `packetizer` | The readers and decoders. Left out: the x264 maker, other encoders, teletext, MIDI, tracker and game music |
 | `audio_filter`, `audio_mixer`, `audio_output` | Yes, without the two GPL effects and the write-to-file output |
 | `video_chroma`, `video_filter`, `d3d11`, `d3d9` | Yes |
