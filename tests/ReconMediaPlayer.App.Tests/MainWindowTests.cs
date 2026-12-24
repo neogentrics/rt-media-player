@@ -1,3 +1,5 @@
+using Avalonia.Threading;
+using ReconMediaPlayer.Core.Theming;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -317,9 +319,11 @@ public sealed class MainWindowTests : IDisposable
         Click(playlist);
         Assert.False(window.Model.ShowQueue);
 
+        var modes = Items(window, "ViewMenu").Single(i => (string)i.Header! == "Light or _dark").ItemsSource!.Cast<MenuItem>().ToList();
+        Click(modes.Single(m => (string)m.Header! == "Light"));
         var themes = Items(window, "ViewMenu").Single(i => (string)i.Header! == "_Theme").ItemsSource!.Cast<MenuItem>().ToList();
-        Click(themes.Single(t => (string)t.Header! == "Paper"));
-        Assert.Equal("light", window.CurrentTheme.Id);
+        Click(themes.Single(t => (string)t.Header! == "Forest"));
+        Assert.Equal("forest-light", window.CurrentTheme.Id);
         window.Close();
     }
 
@@ -333,7 +337,7 @@ public sealed class MainWindowTests : IDisposable
         Press(window, PhysicalKey.Comma, RawInputModifiers.Control);
         Assert.Same(settings, window.OpenSettings);
 
-        window.Model.SelectedTheme = window.Model.ThemeChoices.Single(t => t.Id == "light");
+        window.Model.SelectedTheme = window.Model.ThemeChoices.Single(t => t.Id == "forest");
         Assert.Equal(window.Background?.ToString(), settings.Background?.ToString());
 
         settings.Close();
@@ -869,15 +873,20 @@ public sealed class MainWindowTests : IDisposable
         var window = Open();
 
         foreach (var choice in window.Model.ThemeChoices)
-            for (var look = 0; look < window.Model.LookChoices.Count; look++)
-            {
-                window.Model.SelectedTheme = choice;
-                window.Model.LookIndex = look;
-                if (choice.Id != "auto") Assert.Equal(choice.Id, window.CurrentTheme.Id);
-                // Only Glass has a coloured desk behind the bars, and High Contrast never does.
-                Assert.Equal(look == 2 && choice.Id != "contrast", window.Skin.Desk is not null);
-            }
-        Assert.Contains(window.Commands, c => c.Name == "Theme: Night");
+            foreach (var mode in new[] { ThemeMode.Light, ThemeMode.Dark })
+                for (var look = 0; look < window.Model.LookChoices.Count; look++)
+                {
+                    window.Model.SelectedTheme = choice;
+                    window.Model.ThemeModeIndex = (int)mode;
+                    window.Model.LookIndex = look;
+                    Dispatcher.UIThread.RunJobs();
+                    var family = ReconThemes.Families.Single(f => f.Id == choice.Id);
+                    Assert.Equal(family.For(mode == ThemeMode.Dark), window.CurrentTheme.Id);
+                    // Only Glass has a coloured desk behind the bars, and High Contrast never does.
+                    Assert.Equal(look == 2 && choice.Id != "contrast", window.Skin.Desk is not null);
+                }
+        Assert.Contains(window.Commands, c => c.Name == "Theme: Recon");
+        Assert.Contains(window.Commands, c => c.Name == "Theme: Dark");
         window.Close();
     }
 
@@ -923,15 +932,61 @@ public sealed class MainWindowTests : IDisposable
     public void TheThemeComesBack()
     {
         var first = OpenRemembering();
-        first.Model.SelectedTheme = first.Model.ThemeChoices.Single(c => c.Id == "sepia");
+        first.Model.SelectedTheme = first.Model.ThemeChoices.Single(c => c.Id == "parchment");
+        first.Model.ThemeModeIndex = (int)ThemeMode.Light;
         first.Model.LookIndex = 1;
         first.Close();
 
         var second = OpenRemembering();
 
         Assert.Equal("sepia", second.CurrentTheme.Id);
+        Assert.Equal((int)ThemeMode.Light, second.Model.ThemeModeIndex);
         Assert.Equal(1, second.Model.LookIndex);
         second.Close();
+    }
+
+    /// <summary>A theme that was taken out is replaced, and the person is told once.</summary>
+    [AvaloniaFact]
+    public void ARemovedThemeIsReplacedAndSaidOnce()
+    {
+        new SessionStore(Path.Combine(_folder, "data")).Save(new Settings { Theme = "dusk" });
+
+        var first = OpenRemembering();
+
+        Assert.Equal("plum", first.CurrentTheme.Id);
+        Assert.Equal("Dusk is now Plum. You can change it under Theme.", first.Model.Message);
+        first.Close();
+        var second = OpenRemembering();
+        Assert.Equal("plum", second.CurrentTheme.Id);
+        Assert.DoesNotContain("Dusk", second.Model.Message);
+        second.Close();
+    }
+
+    /// <summary>Screws on steel, a running light on neon, the case round an old monitor; calm visuals stops what moves.</summary>
+    [AvaloniaFact]
+    public void TheLooksDrawTheirTrimAndStopItOnRequest()
+    {
+        var window = Open();
+        var top = window.FindControl<LookTrim>("TopTrim")!;
+        var around = window.FindControl<LookTrim>("CaseTrim")!;
+        window.Model.CalmVisuals = false;
+
+        window.Model.LookIndex = (int)Look.Metallic;
+        Assert.Equal((TrimKind.Screws, false), (top.Kind, top.Runs));
+        window.Model.LookIndex = (int)Look.Neon;
+        Assert.Equal((TrimKind.Light, true), (top.Kind, top.Runs));
+        window.Model.LookIndex = (int)Look.Retro;
+        Assert.Equal((TrimKind.Case, true), (around.Kind, around.Runs));
+        Assert.False(top.Runs);
+        window.Model.CalmVisuals = true;
+        Assert.False(around.Runs);
+        window.Model.LookIndex = (int)Look.Solid;
+        Assert.Equal((TrimKind.None, TrimKind.None), (top.Kind, around.Kind));
+        // Pill buttons, but a tick box stays a box.
+        window.Model.LookIndex = (int)Look.Matte;
+        Assert.Equal(new CornerRadius(99), window.Resources["ControlCornerRadius"]);
+        Assert.Equal(new CornerRadius(5), window.Resources["FieldCornerRadius"]);
+        window.Close();
     }
 
     private static async Task Until(Func<bool> condition)

@@ -56,7 +56,9 @@ public sealed record Skin(
     Rgba OnAccent,
     Rgba Selection,
     Rgba Border,
-    CrystalSet? Colours)
+    CrystalSet? Colours,
+    Corners Corners,
+    bool GlassButtons = false)
 {
     /// <summary>
     /// The playlist row under the pointer: half way from the bar to a chosen row, so words that
@@ -73,6 +75,8 @@ public sealed record Skin(
     public static Skin For(Theme theme, Look look)
     {
         if (theme.Flat) look = Look.Solid;
+        var plain = theme; // the look's hues come from the theme as it is
+        theme = Finishes.Dress(theme, look);
         var page = theme.Page;
         var panel = theme.Panel;
 
@@ -81,6 +85,7 @@ public sealed record Skin(
         var l = panel.Colour("text-soft", "text").Lightness();
         var bar = new Surface(page.Fill("toolbar-fill") ?? Fill.Solid(chrome), null);
         var side = new Surface(page.Fill("sidebar-fill") ?? Fill.Solid(chrome), null);
+        if (Finishes.OwnBars(look)) bar = side = new Surface(Fill.Solid(chrome), null);
         Fill? desk = null;
         var button = Fill.Solid(panel.Colour("btn-hover"));
         var border = panel.Colour("rule-strong", "chrome-border");
@@ -88,20 +93,8 @@ public sealed record Skin(
         var colours = theme.Flat ? null : Crystal.For(theme, panel.Dark, look == Look.Sapphire);
 
         Rgba Light(double a, double min, double max) => Rgba.White.WithAlpha(Math.Clamp(a, min, max));
-        Rgba Dark(double a, double min, double max) => Rgba.Shade.WithAlpha(Math.Clamp(a, min, max));
 
-        if (look == Look.Metallic)
-        {
-            var top = Light(1.22 - 1.444 * l, .14, .80);
-            var faded = Light(.34 - .4 * l, .04, .22);
-            var band = Dark(-.05 + .422 * l, .07, .26);
-            var low = Light(.533 - .644 * l, .08, .34);
-            bar = bar with { Sheen = Down((top, 0), (faded, .3), (band, .7), (low, 1)) };
-            side = side with { Sheen = Down((top, 0), (faded, .1), (Rgba.White.WithAlpha(0), .22), (Rgba.White.WithAlpha(0), .82), (band, 1)) };
-            button = Down((Light(1.233 - 1.444 * l, .16, .80), 0), (faded, .5), (Dark(.033 + .222 * l, .10, .20), 1));
-            border = Dark(-.06 + .62 * l, .24, .45);
-        }
-        else if (look == Look.Glass)
+        if (look == Look.Glass)
         {
             var hi = Light(.74 - .8 * l, .14, .55);
             var lo = Light(.187 - .222 * l, .02, .14);
@@ -121,12 +114,13 @@ public sealed record Skin(
                 Down((colours.Side.CutHigh, 0), (Rgba.Clear, .25), (Rgba.Clear, 1)));
         }
 
-        else if (Finishes.Has(look) && !theme.Flat)
+        else if (Finishes.Has(look))
         {
-            // Laid over the theme's own fill, as strong as the words on it allow. Nothing is see-through.
-            var layer = Finishes.For(theme, look, panel.Dark);
-            Surface Laid(Surface surface)
+            // A look's own material, or its tint over the theme's fill as strong as the words on it allow.
+            Surface Laid(Surface surface, bool sideways)
             {
+                var layer = Finishes.For(plain, look, panel.Dark, sideways);
+                if (layer.Base is { } material) return new Surface(material, layer.Wash);
                 foreach (var strength in new[] { 1, .75, .5, .25, 0 })
                 {
                     var weak = layer.At(strength);
@@ -139,7 +133,7 @@ public sealed record Skin(
                 }
                 return surface;
             }
-            (bar, side) = (Laid(bar), Laid(side));
+            (bar, side) = (Laid(bar, false), Laid(side, true));
         }
 
         var buttonHover = panel.Colour("btn-hover");
@@ -149,19 +143,48 @@ public sealed record Skin(
             // The button's own colour, with the finish's shine over the top (on a dark bar) or shade
             // under the bottom (on a light one), as recon-theme's buttons.css puts it.
             var fill = colours.Button.Fill;
+            var ink = colours.Button.Ink;
+            // Steel and foil are darker than a light bar, so their buttons are deeper (--btn-deep).
+            if (look is Look.Metallic or Look.Holographic)
+                (fill, ink) = (Rgba.FromOklch(look == Look.Metallic ? .4 : .43, .17, (plain.Page.Colour("desk", "accent").Hue() + 140) % 360), Rgba.White);
             var shine = panel.Dark ? Rgba.White.WithAlpha(.45) : Rgba.Clear;
             var shade = panel.Dark ? Rgba.Clear : Rgba.Black.WithAlpha(.22);
             button = look switch
             {
-                Look.Solid => Fill.Solid(fill),
-                _ when Finishes.Has(look) => Fill.Solid(fill),
+                Look.Solid or Look.Matte => Fill.Solid(fill),
                 Look.Crystal or Look.Sapphire => Down((shine.Over(fill), 0), (shine.Over(fill), .49), (shade.Over(fill), .5), (shade.Over(fill), 1)),
                 _ => Down((shine.Over(fill), 0), (fill, .45), (shade.Over(fill), 1))
             };
-            buttonText = colours.Button.Ink;
+            buttonText = ink;
             border = fill.Mix(.7, Rgba.White);
             buttonHover = Brighter(fill);
+            if (Finishes.GlassButtons(look))
+            {
+                // Dark glass with a ring of the look's light: the ring sets it apart, not the fill.
+                button = Fill.Solid(new Rgba(7, 7, 12));
+                (buttonText, border, buttonHover) = (Rgba.White, Finishes.Lit(plain, look), Finishes.LitHover(plain, look));
+            }
             finished = true;
+        }
+
+        // Glass lets the backdrop through only as far as the words and the accent stay clear on it.
+        if (look == Look.Glass && desk is { } backdrop)
+        {
+            var desks = new[] { 0.0, .25, .5, .75, 1 }.Select(backdrop.At).Concat(backdrop.Stops.Select(s => s.Colour))
+                .Select(c => c.Over(page.Colour("page"))).ToList();
+            var accentOnBar = panel.Colour("accent");
+            var pane = bar.Base.At(.5);
+            foreach (var alpha in new[] { .62, .72, .82, .92, 1 })
+            {
+                var glassed = Fill.Solid(pane.WithAlpha(alpha));
+                (bar, side) = (bar with { Base = glassed }, side with { Base = glassed });
+                if (new[] { bar, side }.All(surface => desks.All(behind => new[] { .25, .4, .5, .6, .75 }.All(at =>
+                    {
+                        var painted = glassed.At(at).Over(behind);
+                        var on = surface.Sheen?.At(at).Over(painted) ?? painted;
+                        return Rgba.Contrast(text.Over(on), on) >= 4.6 && Rgba.Contrast(accentOnBar.Over(on), on) >= 3.05;
+                    })))) break;
+            }
         }
 
         return new Skin(
@@ -186,7 +209,9 @@ public sealed record Skin(
             page.Colour("on-accent"),
             page.Colour("accent-soft"),
             page.Colour("rule-strong", "chrome-border"),
-            colours);
+            colours,
+            Finishes.Shape(look, theme.Flat),
+            finished && Finishes.GlassButtons(look));
     }
 
     // A theme's own fill with a layer's tint over it.

@@ -13,7 +13,7 @@ public class ThemeTests
         using var theLock = JsonDocument.Parse(ReconThemes.Text("theme.lock"));
         var files = theLock.RootElement.GetProperty("files").EnumerateObject().ToList();
 
-        Assert.Equal(["theme.css", "themes.json", "crystal.json", "crystal-colors.json", "fonts.json", "shell-colors.json"], files.Select(f => f.Name));
+        Assert.Equal(["theme.css", "themes.json", "crystal.json", "crystal-colors.json", "fonts.json", "shell-colors.json", "foil.svg"], files.Select(f => f.Name));
         foreach (var file in files)
         {
             var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(ReconThemes.Text(file.Name))));
@@ -59,13 +59,79 @@ public class ThemeTests
     [Fact]
     public void EveryListedThemeIsRead()
     {
-        Assert.Equal(26, ReconThemes.All.Count);
-        var paper = ReconThemes.Find("light")!;
-        Assert.Equal("Paper", paper.Label);
-        Assert.Equal(new Rgba(255, 255, 255), paper.Page.Colour("page"));
-        Assert.Equal(new Rgba(0x2f, 0x4a, 0xc0), paper.Panel.Colour("accent")); // the bars have their own
+        Assert.Equal(28, ReconThemes.All.Count);
+        var recon = ReconThemes.Find("light")!;
+        Assert.Equal(("Recon (light)", "recon", "light"), (recon.Label, recon.Family, recon.Tone));
+        Assert.Equal(new Rgba(255, 255, 255), recon.Page.Colour("page"));
         Assert.Equal("blue-orange", ReconThemes.Find("blueOrange")!.Id); // an older name
         Assert.Null(ReconThemes.Find("auto"));
+    }
+
+    [Fact]
+    public void EveryColourFamilyHasALightAndADarkTheme()
+    {
+        Assert.Equal(14, ReconThemes.Families.Count);
+        Assert.Equal("recon", ReconThemes.Families[0].Id);
+        foreach (var family in ReconThemes.Families)
+        {
+            var light = ReconThemes.Find(family.Light)!;
+            var dark = ReconThemes.Find(family.Dark)!;
+            Assert.Equal((family.Id, "light", family.Id, "dark"), (light.Family, light.Tone, dark.Family, dark.Tone));
+        }
+        Assert.Equal(ReconThemes.All.Count, ReconThemes.Families.Count * 2);
+    }
+
+    /// <summary>What was saved before the colours and the mode were two choices keeps its light or dark.</summary>
+    [Theory]
+    [InlineData("auto", null, "recon", ThemeMode.Auto)]
+    [InlineData(null, null, "recon", ThemeMode.Auto)]
+    [InlineData("sepia", null, "parchment", ThemeMode.Light)]
+    [InlineData("forest", null, "forest", ThemeMode.Dark)]
+    [InlineData("dusk", null, "plum", ThemeMode.Dark)]
+    [InlineData("aero", null, "storm", ThemeMode.Light)]
+    [InlineData("contrast", null, "contrast", ThemeMode.Dark)]
+    [InlineData("dark", "auto", "recon", ThemeMode.Auto)]
+    [InlineData("ocean", "light", "ocean", ThemeMode.Light)]
+    [InlineData("nonsense", "nonsense", "recon", ThemeMode.Auto)]
+    public void ASavedThemeIsBroughtForward(string? theme, string? mode, string family, ThemeMode expected)
+    {
+        var saved = ReconThemes.Saved(theme, mode);
+
+        Assert.Equal((family, expected), (saved.Family.Id, saved.Mode));
+    }
+
+    [Fact]
+    public void ThemesThatWereTakenOutAreKnownByName()
+    {
+        foreach (var gone in new[] { "dusk", "obsidian", "azure", "evergreen", "evergreen-soft", "scarlet", "solar", "aero", "aero-sky" })
+        {
+            Assert.NotNull(ReconThemes.RemovedName(gone));
+            Assert.NotNull(ReconThemes.Find(gone)); // and each still stands for one
+        }
+        Assert.Null(ReconThemes.RemovedName("forest"));
+        Assert.Null(ReconThemes.RemovedName(null));
+    }
+
+    /// <summary>Steel and foil are always pale; neon tubes, the old monitor and the weave always dark.</summary>
+    [Fact]
+    public void SomeLooksKeepTheirBarsPaleOrDarkInEveryTheme()
+    {
+        foreach (var theme in ReconThemes.All.Where(t => !t.Flat))
+        {
+            foreach (var look in new[] { Look.Metallic, Look.Holographic })
+                Assert.False(Skin.For(theme, look).PanelDark, $"{theme.Id} {look}");
+            foreach (var look in new[] { Look.Neon, Look.Retro, Look.Carbon })
+                Assert.True(Skin.For(theme, look).PanelDark, $"{theme.Id} {look}");
+        }
+    }
+
+    [Fact]
+    public void CornersGoWithTheLookAndHighContrastStaysSquare()
+    {
+        var theme = ReconThemes.Find("dark")!;
+        Assert.All(Enum.GetValues<Look>(), look => Assert.True(Skin.For(theme, look).Corners.Bar > 0));
+        Assert.Equal(new Corners(20, 99, 24), Skin.For(theme, Look.Matte).Corners);
+        Assert.Equal(new Corners(0, 0, 0), Skin.For(ReconThemes.Find("contrast-light")!, Look.Matte).Corners);
     }
 
     /// <summary>
@@ -129,7 +195,10 @@ public class ThemeTests
             foreach (var (name, bar) in new[] { ("top bar", depth.Menu), ("bottom bar", depth.Bar), ("playlist", depth.Side) })
             {
                 var behind = (from desk in desks from at in new[] { .2, .35, .5, .65, .8 } select bar.At(at).Over(desk)).ToList();
-                var apart = new[] { .3, .5, .7 }.Min(at => behind.Min(b => Rgba.Contrast(skin.Button.At(at).Over(b), b)));
+                // Dark glass buttons are set apart by their ring of light, the rest by their own colour.
+                var apart = skin.GlassButtons
+                    ? behind.Min(b => Rgba.Contrast(skin.ButtonBorder.Over(b), b))
+                    : new[] { .3, .5, .7 }.Min(at => behind.Min(b => Rgba.Contrast(skin.Button.At(at).Over(b), b)));
                 if (apart < 3) failures.Add($"{theme.Id} {look} {name}: {apart:F2}");
             }
         }
@@ -242,9 +311,10 @@ public class ThemeTests
             var depth = Depth.For(theme, skin, look);
             Assert.NotNull(depth.Layer);
             foreach (var (name, fill, layer) in new[] { ("bar", depth.Bar, depth.Layer!), ("playlist", depth.Side, depth.SideLayer!) })
-            foreach (var over in layer.Over())
+            foreach (var over in layer.Over().Where(c => layer.Texture != Texture.Foil || c != layer.TextureA))
+            foreach (var at in new[] { .25, .4, .5, .6, .75 })
             {
-                var on = over.Over(fill.At(.5).Over(skin.Page));
+                var on = over.Over(fill.At(at).Over(skin.Page));
                 var contrast = Rgba.Contrast(skin.BarText.Over(on), on);
                 if (contrast < 4.5) failures.Add($"{theme.Id} {look} {name}: {contrast:F2}");
             }

@@ -41,6 +41,9 @@ public sealed record Depth(
     LookLayer? Layer = null,
     LookLayer? SideLayer = null)
 {
+    /// <summary>The ring round a button, where the look's buttons are dark glass.</summary>
+    public bool GlassButtons => Layer?.Lit is not null;
+
     /// <summary>How far out from the orb's light its own colour is reached, from 0 to 1.</summary>
     public const double OrbMiddleAt = 0.5;
 
@@ -65,6 +68,9 @@ public sealed record Depth(
 
     public static Depth For(Theme theme, Skin skin, Look look)
     {
+        var asItIs = theme; // the look's hues come from the theme as it is
+        if (theme.Flat) look = Look.Solid;
+        theme = Finishes.Dress(theme, look);
         // What shows through a see-through bar.
         var behind = skin.Desk is { } desk
             ? new[] { 0.0, .25, .5, .75, 1 }.Select(desk.At).Concat(desk.Stops.Select(s => s.Colour))
@@ -92,10 +98,18 @@ public sealed record Depth(
 
         // The screen is dark glass in every theme, tinted by the accent.
         // Its edges are the theme's own panel colour darkened (the accent's, under a pale panel).
-        var ground = dark ? side : accent;
+        // A look that makes its own bars leaves the screen in the theme's colours.
+        var (ground, tint) = (dark ? side : accent, accent);
+        if (Finishes.OwnBars(look))
+        {
+            var themed = Skin.For(asItIs, Look.Solid);
+            var flank = themed.Side.Base.At(.5).Over(themed.Page);
+            tint = themed.BarAccent.Over(flank);
+            ground = themed.PanelDark ? flank : tint;
+        }
         var night = Shaded(ground, 0.62);
-        var centre = accent.WithAlpha(0.42).Over(Shaded(ground, 0.45));
-        var middle = accent.WithAlpha(0.18).Over(Shaded(ground, 0.52));
+        var centre = tint.WithAlpha(0.42).Over(Shaded(ground, 0.45));
+        var middle = tint.WithAlpha(0.18).Over(Shaded(ground, 0.52));
         var screenText = new Rgba(244, 240, 246);
         var screenSoft = new Rgba(198, 190, 208);
         Rgba Under(Rgba colour)
@@ -104,8 +118,8 @@ public sealed record Depth(
             return colour;
         }
         (centre, middle, night) = (Under(centre), Under(middle), Under(night));
-        var gold = theme.Panel.Colour("accent-2", "accent").Over(night);
-        for (var step = 0; step < 20 && Rgba.Contrast(gold, centre) < 4.5; step++) gold = Rgba.White.WithAlpha(0.15).Over(gold);
+        var gold = asItIs.Panel.Colour("accent-2", "accent").Over(night);
+        for (var step = 0; step < 20 && new[] { centre, middle, night }.Min(on => Rgba.Contrast(gold, on)) < 4.55; step++) gold = Rgba.White.WithAlpha(0.15).Over(gold);
 
         if (flat)
         {
@@ -115,7 +129,7 @@ public sealed record Depth(
                 Black, Black, Black, Rgba.White, Rgba.White, Rgba.White, words.WithAlpha(0.45));
         }
 
-        var shine = look == Look.Metallic ? 1.3 : 1.0;
+        const double shine = 1.0;
         var glass = look == Look.Glass ? 0.86 : 1.0;
 
         var bar = Fit(strength => dark
@@ -186,11 +200,13 @@ public sealed record Depth(
         }
 
         LookLayer? barLayer = null, sideLayer = null;
+        var rim = Black.WithAlpha(dark ? 0.75 : 0.35);
         if (Finishes.Has(look))
         {
-            var layer = Finishes.For(theme, look, dark);
-            (Fill, LookLayer) Laid(Rgba under, double[] places)
+            (Fill, LookLayer) Laid(Rgba under, double[] places, bool sideways)
             {
+                var layer = Finishes.For(asItIs, look, dark, sideways);
+                if (layer.Base is { } material) return (material, layer);
                 foreach (var strength in new[] { 1, 0.75, 0.5, 0.25, 0 })
                 {
                     var weak = layer.At(strength);
@@ -200,13 +216,32 @@ public sealed record Depth(
                 }
                 return (Fill.Solid(under), layer.At(0));
             }
-            (bar, barLayer) = Laid(chrome, WhereWordsSit);
-            (panel, sideLayer) = Laid(side, [0, .2, .4, .6, .8, 1]);
+            (bar, barLayer) = Laid(chrome, WhereWordsSit, false);
+            (panel, sideLayer) = Laid(side, [0, .2, .4, .6, .8, 1], true);
             menu = bar;
+            if (barLayer.Lit is { } lit)
+            {
+                // On is lit up, with dark marks; the play button is lit too.
+                (picked, pickedText) = (lit, new Rgba(7, 7, 12));
+                orbCentre = lit;
+                orbMark = pickedText;
+                rim = lit;
+            }
         }
 
         var pickedFill = Down((Light(picked, .14), 0), (picked, .49), (Shaded(picked, .24), .5), (Shaded(picked, .06), 1));
-        if (new[] { .2, .35, .49, .5, .65, .8 }.Any(at => Rgba.Contrast(pickedText, pickedFill.At(at)) < 4.5)) pickedFill = Fill.Solid(picked);
+        if (barLayer?.Lit is not null || new[] { .2, .35, .49, .5, .65, .8 }.Any(at => Rgba.Contrast(pickedText, pickedFill.At(at)) < 4.5))
+            pickedFill = Fill.Solid(picked);
+
+        // Where neither the raised colour nor the picked one tells playing from paused, a paled or deepened one does.
+        var paused = crystal?.PlayCentre ?? orbCentre;
+        if (Apart(plate.At(0.5), paused) < 60 && Apart(pickedFill.At(0.5), paused) < 60)
+        {
+            var toward = Rgba.Contrast(Rgba.White, paused) >= Rgba.Contrast(Black, paused) ? Rgba.White : Black;
+            picked = toward.WithAlpha(0.6).Over(paused);
+            pickedText = toward == Rgba.White ? Black : Rgba.White;
+            pickedFill = Fill.Solid(picked);
+        }
 
         return new Depth(
             false,
@@ -216,7 +251,7 @@ public sealed record Depth(
             panel,
             dock,
             plate,
-            Black.WithAlpha(dark ? 0.75 : 0.35),
+            rim,
             mark,
             Light(accent, orbMark == Rgba.White ? 0.28 : 0.45),
             orbCentre,

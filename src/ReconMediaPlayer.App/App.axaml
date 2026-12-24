@@ -4,5 +4,12 @@
              RequestedThemeVariant="Dark">
     <Application.Styles>
         <FluentTheme />
+        <!-- A look with pill buttons must not round a tick box into what looks like a radio button. -->
+        <Style Selector="CheckBox">
+            <Setter Property="CornerRadius" Value="{DynamicResource FieldCornerRadius}"/>
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="CornerRadius" Value="{DynamicResource FieldCornerRadius}"/>
+        </Style>
     </Application.Styles>
 </Application>

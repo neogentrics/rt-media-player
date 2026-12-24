@@ -1,13 +1,14 @@
 {
-  "tag": "v0.11.0",
-  "commit": "a196e7ec2e73c161d2a236f14c36d349496367b1",
+  "tag": "v0.12.0",
+  "commit": "364f764443ef97eba7ffeb199e4c5d274253060b",
   "files": {
-    "theme.css": "d7fa0046e75833279f17d71687d9cea620ad99527d1a6e41ecf5c2121498f661",
-    "themes.json": "46b80aa14e10a27752c83af77f8ccd51db18e1519f4e57719366977f732be9e0",
-    "crystal.json": "b6a3e0ba8487594fc576dbc8c32c8e6dcce2e8cb867bf732d7ca22c99e4588aa",
-    "crystal-colors.json": "dec6cd37311748b49b8aae88b455343d2dc1e8fe3e7daa842c94fb765e142e09",
+    "theme.css": "a5096cc0d110600a4b894fdd32b7814b7fb6708c3508a0c93b4a3ab116fb46db",
+    "themes.json": "06cf1be1cd72bfa7697e0aa4eb7687635569b3c6a2997b534b3dcf8bfdac7b44",
+    "crystal.json": "ca8fe9490db539af4eb953d0f2df3e428f5036d43ae057380c1bf906d980e299",
+    "crystal-colors.json": "118bf7336aed6e86b870adca52789e59223f747433a14928b5adcfb84431a9d1",
     "fonts.json": "25ecdb236d86377eb8f7766697ba4750a0365e72ea9ce66211d7b4839874c945",
-    "shell-colors.json": "420521878743e37bcf2d6ad414c79336c7ee932c53cb19be9649309d6729816d"
+    "shell-colors.json": "bb0e803c7f8938f2d2dcc38ee9f31043a2f5ad182350669f87d17045ea27d8c9",
+    "foil.svg": "44bf570cddd24e93e2f7a11f5019cf088db1dc5b30447201172a5be49c2517d3"
   },
   "fonts": {
     "atkinson-hyperlegible-next/LICENSE.txt": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",

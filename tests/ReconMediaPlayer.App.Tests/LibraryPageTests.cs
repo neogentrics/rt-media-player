@@ -166,7 +166,8 @@ public sealed class LibraryPageTests : IDisposable
         Press(window.FindControl<Button>("ThemeButton")!);
         var picker = window.OpenTheme!;
         var forest = window.Model.ThemeChoices.Single(c => c.Id == "forest");
-        picker.FindControl<ScrollViewer>("Choices")!.GetLogicalDescendants().OfType<ListBox>().First().SelectedItem = forest;
+        picker.FindControl<StackPanel>("ThemeGroups")!.Children.OfType<ListBox>().First().SelectedItem = forest;
+        picker.FindControl<ListBox>("Modes")!.SelectedIndex = 2; // Dark
         Dispatcher.UIThread.RunJobs();
         Assert.Equal("forest", window.CurrentTheme.Id);
 

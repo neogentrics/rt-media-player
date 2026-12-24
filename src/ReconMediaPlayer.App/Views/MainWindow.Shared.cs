@@ -11,12 +11,12 @@ public partial class MainWindow
     /// The buttons every Recon app colours alike. Each takes its colours as its own, over the
     /// look's; High Contrast keeps the player buttons as it draws them.
     /// </summary>
-    private void DressShared(SharedSet shared)
+    private void DressShared(SharedSet shared, double radius)
     {
         foreach (var button in new[] { ThemeButton, PreferencesButton })
         {
             var grey = shared.Grey;
-            button.CornerRadius = new CornerRadius(14);
+            button.CornerRadius = new CornerRadius(radius);
             button.BorderThickness = new Thickness(1);
             button.Background = Brush(grey.Fill);
             button.Foreground = Brush(grey.Ink);

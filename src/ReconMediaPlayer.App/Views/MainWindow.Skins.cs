@@ -226,7 +226,7 @@ public partial class MainWindow
             case nameof(MainViewModel.Question) when Model.Question.Length > 0:
                 ShowPlain();
                 break;
-            case nameof(MainViewModel.SelectedTheme) or nameof(MainViewModel.LanguageSetting) or nameof(MainViewModel.LookIndex):
+            case nameof(MainViewModel.SelectedTheme) or nameof(MainViewModel.ThemeModeIndex) or nameof(MainViewModel.LanguageSetting) or nameof(MainViewModel.LookIndex):
                 if (changed == nameof(MainViewModel.LanguageSetting)) ListSkins();
                 if (_skinWindow is not null) Dispatcher.UIThread.Post(ApplySkin);
                 break;

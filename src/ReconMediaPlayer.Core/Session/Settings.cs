@@ -34,6 +34,9 @@ public sealed class Settings
     public bool TutorialSkipped { get; set; }
     public bool TutorialDone { get; set; }
     public string Theme { get; set; } = "auto";
+
+    /// <summary>"auto", "light" or "dark". Null from before the colours and the mode were separate choices.</summary>
+    public string? ThemeMode { get; set; }
     public string Look { get; set; } = "Solid";
     /// <summary>"default" (the player's own), or a typeface's id from the shared list.</summary>
     public string Typeface { get; set; } = "default";

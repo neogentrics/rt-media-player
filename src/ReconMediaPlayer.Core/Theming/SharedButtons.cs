@@ -18,10 +18,13 @@ public static class SharedButtons
 {
     private static readonly Lazy<JsonElement> File = new(() => JsonDocument.Parse(ReconThemes.Text("shell-colors.json")).RootElement);
 
-    public static SharedSet For(string themeId, bool colourSafe)
+    /// <param name="darkBar">Set where the look makes the bars pale or dark whatever the theme.</param>
+    public static SharedSet For(string themeId, bool colourSafe, bool? darkBar = null)
     {
         var theme = File.Value.GetProperty("themes").GetProperty(themeId);
         var bar = theme.GetProperty("bar");
+        if (darkBar is { } forced && !Says(theme, "flat"))
+            bar = File.Value.GetProperty("themes").GetProperty(forced ? "dark" : "light").GetProperty("bar");
         var grey = Read(bar.GetProperty("grey"));
         var meanings = File.Value.GetProperty("meanings");
         var safe = colourSafe || Says(theme, "safe");

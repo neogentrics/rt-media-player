@@ -191,7 +191,8 @@ public partial class MainWindow : Window
         if (e.PropertyName == nameof(MainViewModel.ShowAddress))
             Dispatcher.UIThread.Post(() => { if (Model.ShowAddress) AddressBox.Focus(); else Stage.Focus(); });
         if (e.PropertyName == nameof(MainViewModel.ShowUpdateCard)) PlaceUpdateCard();
-        if (e.PropertyName is nameof(MainViewModel.SelectedTheme) or nameof(MainViewModel.LookIndex) or nameof(MainViewModel.ColourSafe) && _skin is not null)
+        if (e.PropertyName is nameof(MainViewModel.SelectedTheme) or nameof(MainViewModel.ThemeModeIndex) or nameof(MainViewModel.LookIndex)
+            or nameof(MainViewModel.CalmVisuals) or nameof(MainViewModel.ColourSafe) && _skin is not null)
             ApplyTheme();
         if (e.PropertyName == nameof(MainViewModel.TypefaceIndex)) ApplyTypeface();
         if (e.PropertyName == nameof(MainViewModel.Title)) Title = $"{Model.Title} - RT Media Player";

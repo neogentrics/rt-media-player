@@ -23,7 +23,7 @@ const commit = git('rev-parse', `${tag}^{commit}`).trim();
 mkdirSync(target, { recursive: true });
 const files = {};
 // crystal-colors.json and crystal.json are Crystal and the clearer buttons as numbers; the app cannot read the CSS for them.
-for (const name of ['theme.css', 'themes.json', 'crystal.json', 'crystal-colors.json', 'fonts.json', 'shell-colors.json']) {
+for (const name of ['theme.css', 'themes.json', 'crystal.json', 'crystal-colors.json', 'fonts.json', 'shell-colors.json', 'foil.svg']) {
   const text = git('show', `${commit}:theme/${name}`).replace(/\r\n/g, '\n');
   writeFileSync(join(target, name), text);
   files[name] = createHash('sha256').update(text).digest('hex');
