@@ -119,6 +119,11 @@ check "Alt+F4 closes the player" quit
 start "$@" "$work/songs/1 first.mp3" "$work/songs/2 second.mp3"
 shot 10-songs
 check "Opening two songs plays the first" sounds 660
+echo "      window manager keys with F1: $(grep -o 'key="[^"]*F1"' /etc/xdg/openbox/rc.xml 2>/dev/null | tr '\n' ' ')" | tee -a "$report"
+xdotool key F1; sleep 3; shot 10b-f1-at-once
+check "F1 opens Help on a freshly opened player" [ -n "$(wmctrl -l | grep 'Help Center')" ]
+echo "      windows: $(wmctrl -l | cut -d' ' -f5- | tr '\n' '|')" | tee -a "$report"
+[ -n "$(wmctrl -l | grep 'Help Center')" ] && { xdotool key Escape; sleep 1.5; }
 click 631 623
 check "Next plays the second" sounds 990
 click 469 623
@@ -145,6 +150,7 @@ if ! front "Help Center"; then
   echo "      keyboard is in: $(xdotool getwindowfocus getwindowname 2>/dev/null)" | tee -a "$report"
   xdotool key F1; sleep 2
   check "F1 opens Help when pressed again" front "Help Center"
+  echo "      windows: $(wmctrl -l | cut -d' ' -f5- | tr '\n' '|')" | tee -a "$report"
 fi
 xdotool key Escape; sleep 1.5
 check "Esc closes Help" back
