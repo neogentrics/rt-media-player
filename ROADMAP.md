@@ -275,7 +275,11 @@ Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and ar
 
 **Test:** a home-made DVD folder made by the tests; its video files play and the subtitle switch works on all three systems. On the owner's Windows PC: an unprotected Blu-ray he made plays with chapters and subtitle choice, and a shop-bought disc is refused with the plain message. Blu-ray on Mac and Linux is untested.
 
-## v1.14 — Copying CDs
+## v1.14 — USB drives
+
+**1.14.0 (24 December)**, the first part of [#104](https://github.com/neogentrics/rt-media-player/issues/104): a plugged-in stick or card has its own entry in the side bar, and its music and videos play from it. Tried with a made-up drive, not a real one. Still to come: adding music to the drive, removing it and keeping it in step, which asks before it removes anything.
+
+## v1.15 — Copying CDs
 
 🛡️ Copying your own Audio CDs to files. The code that reads raw sectors is different on each system and can't use the common free CD libraries, which are GPL. 🙋 **Plan, 9 December:** our own raw-sector reading, as planned. The owner chose to stay proprietary, so no GPL ripping code is read, ported or pasted.
 
@@ -287,7 +291,7 @@ Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and ar
 
 **Test:** a real disc copied twice on each system gives identical files; a scratched disc finishes with a report instead of freezing.
 
-## v1.15 — Tracker and game music
+## v1.16 — Tracker and game music
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -299,7 +303,7 @@ C64 `.sid` files wait on a player of our own (see Later).
 
 **Test:** a short made-up module of each kind plays to the end and the length matches.
 
-## v1.16 — Watched folders and album information
+## v1.17 — Watched folders and album information
 
 Asked for in [#95](https://github.com/neogentrics/rt-media-player/issues/95), [#99](https://github.com/neogentrics/rt-media-player/issues/99) and [#100](https://github.com/neogentrics/rt-media-player/issues/100).
 
@@ -313,7 +317,7 @@ Asked for in [#95](https://github.com/neogentrics/rt-media-player/issues/95), [#
 
 **Test:** copy a made-up file into a watched folder and see it listed; turn the lookup on against a stand-in service and see what it saved, and that nothing is sent while it is off.
 
-## v1.17 — More visualisers
+## v1.18 — More visualisers
 
 Asked for in [#98](https://github.com/neogentrics/rt-media-player/issues/98).
 

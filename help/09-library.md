@@ -4,6 +4,10 @@
 
 Choose Music in the side bar of the Library layout, then "Add a library folder". The player reads the folders you add and nothing else, and it never changes your files. Preferences lists the folders, takes one out, and reads them again with Refresh. A folder that can't be reached just now keeps what it had.
 
+## USB sticks and memory cards
+
+While one is plugged in it has its own entry in the side bar, with the music and videos on it, listed by file name. Play them as you would any song. The player only reads the drive: it copies nothing to it and removes nothing from it. On Windows a USB hard disk does not get an entry; add its folder to the library instead.
+
 ## Look through it
 
 Music shows songs, albums or artists. Songs can be sorted and narrowed to one genre. Videos lists your films and clips. The search box looks in titles, artists, albums, genres and file names; on Home it searches everything.
