@@ -67,7 +67,7 @@ public partial class App : Application
             };
             window.Closed += (_, _) => Program.Running?.Dispose();
             // A Mac does not pass "Open with" files on the command line; it sends them here.
-            if (this.TryGetFeature<IActivatableLifetime>() is { } activatable)
+            if (this.TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
                 activatable.Activated += (_, e) =>
                 {
                     if (e is FileActivatedEventArgs files)
