@@ -1,6 +1,7 @@
 using Avalonia;
 using ReconMediaPlayer.App.Updates;
 using ReconMediaPlayer.Core.Playback;
+using ReconMediaPlayer.Core.Session;
 using ReconMediaPlayer.Core.Suite;
 using ReconMediaPlayer.Core.Windows;
 using System;
@@ -48,8 +49,16 @@ internal class Program
             return;
         }
         Announce();
+        // One player: a second copy passes its files to the first and closes. Where the first
+        // does not answer, this one opens them itself.
+        var folder = SessionStore.DefaultFolder();
+        if (!SingleInstance.Claim(folder, out var mine) && SingleInstance.HandOver(folder, args, TimeSpan.FromSeconds(5))) return;
+        Running = mine;
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
+
+    /// <summary>This copy's hold on being the one player; null where it has none.</summary>
+    public static SingleInstance? Running { get; private set; }
 
     // Tells the other Recon apps where this one is. Written at each start, so it follows a move.
     private static void Announce()

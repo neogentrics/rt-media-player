@@ -77,9 +77,21 @@ public partial class MainViewModel : ObservableObject
 
     private async void Replacing(Action replace)
     {
-        if (HasUnsavedPlaylist && SavePlaylistFirst is not null && !await SavePlaylistFirst()) return;
+        if (HasUnsavedPlaylist && SavePlaylistFirst is not null)
+        {
+            // What is added while the question is up belongs after the new queue, not the old.
+            var after = _afterReplace ??= [];
+            var go = await SavePlaylistFirst();
+            if (_afterReplace == after) _afterReplace = null;
+            if (!go) return;
+            replace();
+            after.ForEach(add => add());
+            return;
+        }
         replace();
     }
+
+    private List<Action>? _afterReplace;
 
     /// <param name="data">The app's folder, for the library and playlists. None: nothing is remembered.</param>
     public MainViewModel(PlayerEngine engine, string? data = null)
@@ -255,6 +267,11 @@ public partial class MainViewModel : ObservableObject
     public void Add(IEnumerable<string> paths)
     {
         var all = paths.ToList();
+        if (_afterReplace is not null)
+        {
+            _afterReplace.Add(() => Add(all));
+            return;
+        }
         var subtitles = all.Where(SubtitleFiles.IsSubtitle).ToList();
         if (subtitles.Count > 0 && subtitles.Count == all.Count)
         {

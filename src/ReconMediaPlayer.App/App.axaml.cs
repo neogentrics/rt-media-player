@@ -3,6 +3,8 @@ using ReconMediaPlayer.Core.Suite;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using ReconMediaPlayer.App.Updates;
 using ReconMediaPlayer.App.Views;
 using ReconMediaPlayer.Core.Playback;
@@ -54,7 +56,23 @@ public partial class App : Application
                 ?? LooseUpdater.ForThisCopy(installed.Version, Environment.GetEnvironmentVariable("APPIMAGE")) ?? (IUpdater)installed;
             if (unsupported is not null) updater = new NoUpdates(updater.Version, Words.T(unsupported));
             var window = new MainWindow(engine, store, restoreQueue: args.Length == 0, updater: updater);
-            if (args.Length > 0) window.Opened += (_, _) => window.Model.Open(args);
+            // Once only: the window is shown again each time a skin is left.
+            var started = false;
+            window.Opened += (_, _) =>
+            {
+                if (started) return;
+                started = true;
+                if (args.Length > 0) window.Given(args);
+                Program.Running?.Listen(paths => Dispatcher.UIThread.Post(() => window.Given(paths)));
+            };
+            window.Closed += (_, _) => Program.Running?.Dispose();
+            // A Mac does not pass "Open with" files on the command line; it sends them here.
+            if (this.TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
+                activatable.Activated += (_, e) =>
+                {
+                    if (e is FileActivatedEventArgs files)
+                        window.Given(files.Files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList());
+                };
             desktop.MainWindow = window;
         }
         base.OnFrameworkInitializationCompleted();

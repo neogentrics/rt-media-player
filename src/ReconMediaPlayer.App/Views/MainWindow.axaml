@@ -74,10 +74,11 @@
             <Setter Property="BoxShadow" Value="{DynamicResource PickedShadow}"/>
             <Setter Property="TextElement.Foreground" Value="{DynamicResource PickedText}"/>
         </Style>
-        <Style Selector="Border.row.current TextBlock">
+        <!-- The row's own text only: its tooltip is a popup with its own colours. -->
+        <Style Selector="Border.row.current > Grid > TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource PickedText}"/>
         </Style>
-        <Style Selector="Border.row.current TextBlock.title">
+        <Style Selector="Border.row.current > Grid > TextBlock.title">
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
         <Style Selector="TextBlock.head">

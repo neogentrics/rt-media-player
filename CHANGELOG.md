@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **One window:** files opened while the player is running open in it. Several chosen together all go into the queue.
+- On a Mac the player is offered under Open With.
+
+### Fixed
+- The tooltip of the playing entry is readable.
+
 ## [1.11.0]
 
 ### In short

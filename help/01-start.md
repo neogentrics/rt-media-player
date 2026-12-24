@@ -3,6 +3,8 @@
 ## Open a file or a folder
 
 Use File, Open file (Ctrl+O) to pick sound or video files, or File, Open folder (Ctrl+Shift+O) for a whole folder. You can also drop files, folders or a playlist on the window. They replace what was in the playlist and start playing.
+
+A file opened from your computer's file manager while the player is running opens in the same window.
 [[button: Open a file | open-file]]
 
 ## Play, pause and move about
