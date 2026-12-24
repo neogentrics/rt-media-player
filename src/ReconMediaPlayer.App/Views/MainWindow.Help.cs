@@ -44,6 +44,7 @@ public partial class MainWindow
         var window = _helpWindow = new HelpWindow(HelpGuides.Load(Path.Combine(AppContext.BaseDirectory, "help")), DoFromHelp);
         window.Closed += (_, _) => _helpWindow = null;
         DressWindow(window, Skin);
+        TakeKeys(window);
         PopupFit.Follow(window, this);
         window.Show(this);
     }
@@ -73,6 +74,7 @@ public partial class MainWindow
         var window = _aboutWindow = new AboutWindow(Model.Updater?.Version ?? version, Model.Updater?.Portable == true, _engine.EngineVersion, ShowWhatsNew);
         window.Closed += (_, _) => _aboutWindow = null;
         DressWindow(window, Skin);
+        TakeKeys(window);
         PopupFit.Follow(window, this);
         window.Show(this);
     }

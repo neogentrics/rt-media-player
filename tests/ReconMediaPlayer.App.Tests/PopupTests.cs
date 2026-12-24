@@ -1,5 +1,7 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
@@ -46,6 +48,45 @@ public sealed class PopupTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         Assert.All(popups, p => Assert.True(p.Width > first, $"{p.Title} stayed {p.Width} wide"));
         foreach (var popup in popups) popup.Close();
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void EscClosesEveryPopupWithoutClickingInItFirst()
+    {
+        var window = Open();
+        window.FindControl<Button>("PreferencesButton")!.Focus();
+        var open = new (string Command, Func<Window?> Popup)[]
+        {
+            ("Preferences", () => window.OpenSettings),
+            ("Help Center", () => window.OpenHelp),
+            ("About RT Media Player", () => window.OpenAbout),
+        };
+        foreach (var (command, popup) in open)
+        {
+            window.Commands.Single(c => c.Name == command).Run();
+            Dispatcher.UIThread.RunJobs();
+            popup()!.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(popup() is null, $"{command} stayed open");
+        }
+        // And the player has its keys again, with nothing clicked.
+        window.KeyPressQwerty(PhysicalKey.F1, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.NotNull(window.OpenHelp);
+        window.OpenHelp!.Close();
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void SpaceDoesNotPressTheLastClickedButtonAgain()
+    {
+        var window = Open();
+        window.FindControl<Button>("PreferencesButton")!.Focus();
+        window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(window.OpenSettings);
         window.Close();
     }
 

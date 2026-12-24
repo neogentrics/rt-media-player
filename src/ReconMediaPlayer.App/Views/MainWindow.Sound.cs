@@ -18,6 +18,7 @@ public partial class MainWindow
         var window = _equaliserWindow = new EqualiserWindow(Model);
         window.Closed += (_, _) => _equaliserWindow = null;
         DressWindow(window, Skin);
+        TakeKeys(window);
         window.Show((Window?)_skinWindow ?? this);
     }
 

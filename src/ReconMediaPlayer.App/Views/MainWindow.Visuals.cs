@@ -49,6 +49,7 @@ public partial class MainWindow
         var window = _visualiserWindow = new VisualiserWindow(Model, _visuals, () => VisualColour);
         window.Closed += (_, _) => _visualiserWindow = null;
         DressWindow(window, Skin);
+        TakeKeys(window);
         window.Show((Window?)_skinWindow ?? this);
     }
 
