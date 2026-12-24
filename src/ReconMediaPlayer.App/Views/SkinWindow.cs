@@ -48,6 +48,8 @@ public sealed class SkinWindow : Window
         CanResize = false;
         Background = Brushes.Transparent;
         TransparencyLevelHint = [WindowTransparencyLevel.Transparent];
+        // Where the desktop can't do see-through (Linux without a compositor), not white.
+        TransparencyBackgroundFallback = new SolidColorBrush(colours.Surface);
         Width = _canvas.Width = skin.Width;
         Height = _canvas.Height = skin.Height;
         Topmost = skin.OnTop;
@@ -80,6 +82,15 @@ public sealed class SkinWindow : Window
 
     /// <summary>The buttons, by what they do: for the tests.</summary>
     public Button? Part(string does) => _canvas.Children.OfType<Button>().FirstOrDefault(b => (string?)b.Tag == does);
+
+    // What shows where a song has no cover: the player's own mark.
+    private static readonly Lazy<Bitmap> LogoPicture = new(() =>
+    {
+        using var stream = typeof(SkinWindow).Assembly.GetManifestResourceStream("icon.png")!;
+        return new Bitmap(stream);
+    });
+
+    private static Bitmap Logo => LogoPicture.Value;
 
     private void Put(Control control, double x, double y, double width, double height)
     {
@@ -148,13 +159,17 @@ public sealed class SkinWindow : Window
                 break;
             case "cover":
                 var cover = new Image { Stretch = Stretch.UniformToFill };
-                Watch(() => cover.Source = _model.Cover, nameof(MainViewModel.Cover));
+                Watch(() => cover.Source = _model.Cover ?? Logo, nameof(MainViewModel.Cover));
                 Put(new Border { CornerRadius = round, ClipToBounds = true, Background = Colour(part.Fill ?? "@accent"), Child = cover },
                     part.X, part.Y, part.Width, part.Height);
                 break;
             case "screen":
                 var art = new Image { Stretch = Stretch.Uniform };
-                Watch(() => art.Source = _model.Cover, nameof(MainViewModel.Cover));
+                Watch(() =>
+                {
+                    art.Source = _model.Cover ?? Logo;
+                    art.Margin = new Thickness(_model.Cover is null ? part.Height * 0.2 : 0);
+                }, nameof(MainViewModel.Cover));
                 Put(art, part.X, part.Y, part.Width, part.Height);
                 var view = Screen = new VideoView();
                 view.Attach(engine);
@@ -191,7 +206,7 @@ public sealed class SkinWindow : Window
         var picture = part.Image is { } image ? Picture(image) : null;
         var over = part.Over is { } o ? Picture(o) : picture;
         var down = part.Down is { } d ? Picture(d) : over;
-        var icon = new Avalonia.Controls.Shapes.Path { Stretch = Stretch.Uniform, Fill = Colour(part.Color, _colours.Text) };
+        var icon = new Avalonia.Controls.Shapes.Path { Stretch = Stretch.None, Fill = Colour(part.Color, _colours.Text) };
         var face = new Image { Stretch = Stretch.Fill, Source = picture };
         var back = new Border
         {
@@ -291,7 +306,11 @@ public sealed class SkinWindow : Window
                 slider.Resources[key] = colour;
         }
         AutomationProperties.SetName(slider, Words.T(position ? "Position" : "Volume"));
-        Put(slider, part.X, part.Y, part.Width, part.Height);
+        // The theme's slider keeps room above and below that a skin's part doesn't have.
+        slider.Resources["SliderPreContentMargin"] = new GridLength(0);
+        slider.Resources["SliderPostContentMargin"] = new GridLength(0);
+        Put(new Panel { Children = { slider } }, part.X, part.Y, part.Width, part.Height);
+        slider.VerticalAlignment = VerticalAlignment.Center;
     }
 
     private void AddText(SkinPart part)

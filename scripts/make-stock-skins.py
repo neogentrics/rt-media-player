@@ -78,9 +78,16 @@ def classic():
         band = 1 if (y // s) % 3 == 0 else 0
         v = int(208 - 96 * t + 40 * max(0, 1 - abs(t - 0.22) * 5) - 7 * band)
         m.line([(0, y), (w * s, y)], fill=(v - 8, v, v + 14))
+    # One line round the whole outline: the two shapes drawn inset, one inside the other.
+    def inset(by):
+        mask = Image.new("L", shape.size, 0)
+        i = ImageDraw.Draw(mask)
+        i.rounded_rectangle([by * s, (46 + by) * s, (w - by) * s, (h - by) * s], radius=(44 - by) * s, fill=255)
+        i.ellipse([(356 + by) * s, by * s, (508 - by) * s, (152 - by) * s], fill=255)
+        return mask
+
+    metal.paste((70, 82, 104), (0, 0), ImageChops.subtract(inset(3), inset(5)))
     edge = ImageDraw.Draw(metal)
-    edge.rounded_rectangle([3 * s, 49 * s, (w - 3) * s, (h - 3) * s], radius=41 * s, outline=(70, 82, 104), width=2 * s)
-    edge.ellipse([359 * s, 3 * s, 505 * s, 149 * s], outline=(70, 82, 104), width=2 * s)
     # The display, and the pod's speaker rings.
     edge.rounded_rectangle([22 * s, 66 * s, 338 * s, 156 * s], radius=10 * s, fill=(10, 24, 18), outline=(52, 62, 80), width=3 * s)
     for r in range(62, 8, -7):
