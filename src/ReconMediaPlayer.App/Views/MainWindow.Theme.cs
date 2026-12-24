@@ -150,10 +150,10 @@ public partial class MainWindow
 
         // The play button's other face, worn while playing. In Crystal the rim stays the round
         // buttons' and only the centre differs.
-        var chosen = depth.PlayingIsPicked;
-        Resources["OrbPlayingFill"] = crystal is null && chosen ? Resources["PickedFill"] : Resources["RoundPlate"];
-        Resources["OrbPlayingCentre"] = crystal is null ? Brushes.Transparent : Brush(chosen ? depth.Picked : depth.Plate);
-        Resources["OrbPlayingMark"] = Brush(chosen ? depth.PickedText : depth.Mark);
+        var other = depth.PlayingIsPicked;
+        Resources["OrbPlayingFill"] = crystal is null && other ? Resources["PickedFill"] : Resources["RoundPlate"];
+        Resources["OrbPlayingCentre"] = crystal is null ? Brushes.Transparent : Brush(other ? depth.Picked : depth.Plate);
+        Resources["OrbPlayingMark"] = Brush(other ? depth.PickedText : depth.Mark);
 
         ButtonDock.Background = Brush(depth.Dock);
         ButtonDock.BoxShadow = Shadows(flat, dark ? "inset 0 3 8 0 #CC000000, 0 1 0 0 #4DFFFFFF" : "inset 0 3 7 0 #4D000000, 0 1 0 0 #FFFFFFFF");
