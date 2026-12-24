@@ -91,12 +91,19 @@ public sealed record Depth(
             picked = (pickedText == Rgba.White ? Black : Rgba.White).WithAlpha(0.08).Over(picked);
 
         // The screen is dark glass in every theme, tinted by the accent.
-        var night = new Rgba(8, 6, 12);
-        var centre = accent.WithAlpha(0.34).Over(new Rgba(20, 14, 30));
-        var middle = accent.WithAlpha(0.12).Over(new Rgba(17, 11, 26));
+        // Its edges are the theme's own panel colour darkened (the accent's, under a pale panel).
+        var ground = dark ? side : accent;
+        var night = Shaded(ground, 0.62);
+        var centre = accent.WithAlpha(0.42).Over(Shaded(ground, 0.45));
+        var middle = accent.WithAlpha(0.18).Over(Shaded(ground, 0.52));
         var screenText = new Rgba(244, 240, 246);
         var screenSoft = new Rgba(198, 190, 208);
-        for (var step = 0; step < 20 && Rgba.Contrast(screenSoft, centre) < 4.5; step++) centre = Black.WithAlpha(0.15).Over(centre);
+        Rgba Under(Rgba colour)
+        {
+            for (var step = 0; step < 20 && Rgba.Contrast(screenSoft, colour) < 4.8; step++) colour = Black.WithAlpha(0.12).Over(colour);
+            return colour;
+        }
+        (centre, middle, night) = (Under(centre), Under(middle), Under(night));
         var gold = theme.Panel.Colour("accent-2", "accent").Over(night);
         for (var step = 0; step < 20 && Rgba.Contrast(gold, centre) < 4.5; step++) gold = Rgba.White.WithAlpha(0.15).Over(gold);
 

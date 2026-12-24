@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.LogicalTree;
 
 namespace ReconMediaPlayer.App.Views;
@@ -21,6 +22,7 @@ public static class Localizer
         TextBlock.TextProperty,
         ContentControl.ContentProperty,
         MenuItem.HeaderProperty,
+        HeaderedContentControl.HeaderProperty,
         ToolTip.TipProperty,
         AutomationProperties.NameProperty,
         TextBox.WatermarkProperty,

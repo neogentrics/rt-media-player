@@ -4,7 +4,7 @@
 
 A skin is another window for the player, in its own shape.
 
-- Choose one in **Settings** under *Skin*, or in the **View** menu under *Skin*. **Modern** follows your theme. **Classic** is a silver deck with a speaker on top.
+- Choose one in **Preferences** under *Skin*, or in the **View** menu under *Skin*. **Modern** follows your theme. **Classic** is a silver deck with a speaker on top.
 - Drag any part that isn't a button to move it. Files dropped on it play.
 - **Esc** brings the plain window back, as does the square button. Right-click for the same.
 - Keys such as Space and the arrows work as usual. A key that needs the plain window, such as **Ctrl+K**, brings it back first.

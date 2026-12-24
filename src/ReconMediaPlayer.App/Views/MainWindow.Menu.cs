@@ -38,7 +38,8 @@ public partial class MainWindow
             Choices("L_ayout", Model.LayoutChoices, Model.LayoutIndex, i => Model.LayoutIndex = i),
             Choices("_Theme", Model.ThemeChoices.Select(t => t.Label), Model.ThemeChoices.ToList().IndexOf(Model.SelectedTheme),
                 i => Model.SelectedTheme = Model.ThemeChoices[i]),
-            Choices("_Look", Model.LookChoices, Model.LookIndex, i => Model.LookIndex = i),
+            Choices("_Look", Model.ShownLooks, Model.ShownLookIndex, i => Model.ShownLookIndex = i),
+            .. Model.CanBeBlue ? new Control[] { Tick("_Blue version", Model.BlueVersion, () => Model.BlueVersion = !Model.BlueVersion) } : [],
             Choices("Typefa_ce", Model.TypefaceChoices, Model.TypefaceIndex, i => Model.TypefaceIndex = i),
             Tick("Visualiser in the _window", Model.VisualsOnStage, () => Model.VisualsOnStage = !Model.VisualsOnStage,
                 "Visualiser in the window"),
@@ -55,7 +56,7 @@ public partial class MainWindow
                 "Hardware video decoding on or off"),
             .. _link is null ? [] : new Control[] { Run("Recon Towers _apps…", "Recon Towers apps") },
             Run("All _commands…", "Show all commands"),
-            Run("_Settings…", "Settings")
+            Run("_Preferences…", "Preferences")
         ]);
         Fill(HelpMenu, () =>
         {
@@ -193,6 +194,7 @@ public partial class MainWindow
         var window = _themeWindow = new ThemeWindow(Model);
         window.Closed += (_, _) => _themeWindow = null;
         DressWindow(window, Skin);
+        PopupFit.Follow(window, this);
         window.Show(this);
     }
 
@@ -208,6 +210,7 @@ public partial class MainWindow
             () => PickSkin(_settingsWindow!), RemoveSkin, ShowApps);
         window.Closed += (_, _) => _settingsWindow = null;
         DressWindow(window, Skin);
+        PopupFit.Follow(window, this);
         window.Show(this);
     }
 }

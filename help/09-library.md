@@ -2,7 +2,7 @@
 
 ## Fill the library
 
-Choose Music in the side bar of the Library layout, then "Add a library folder". The player reads the folders you add and nothing else, and it never changes your files. Settings lists the folders, takes one out, and reads them again with Refresh. A folder that can't be reached just now keeps what it had.
+Choose Music in the side bar of the Library layout, then "Add a library folder". The player reads the folders you add and nothing else, and it never changes your files. Preferences lists the folders, takes one out, and reads them again with Refresh. A folder that can't be reached just now keeps what it had.
 
 ## Look through it
 
@@ -22,4 +22,4 @@ At the top of the Playlists page. They fill themselves: Recently added, Most pla
 
 ## Recently played
 
-Home lists what you played lately. Clear empties the list. To keep no list and no play counts, turn it off in Settings, under Playback.
+Home lists what you played lately. Clear empties the list. To keep no list and no play counts, turn it off in Preferences, under Playback.

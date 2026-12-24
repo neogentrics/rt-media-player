@@ -3,7 +3,7 @@
         x:Class="ReconMediaPlayer.App.Views.WhatsNewWindow"
         Title="What's new in this version"
         Icon="/icon.ico"
-        Width="760" Height="600" MinWidth="360" MinHeight="320"
+        Width="860" Height="600" MinWidth="460" MinHeight="360"
         WindowStartupLocation="CenterOwner">
     <DockPanel>
         <Border Name="Head" DockPanel.Dock="Top" Padding="28,18,28,14">

@@ -4,7 +4,7 @@ using ReconMediaPlayer.App.ViewModels;
 
 namespace ReconMediaPlayer.App.Views;
 
-/// <summary>The choices that are made now and then. Each takes effect at once.</summary>
+/// <summary>Preferences: the choices that are made now and then. Each takes effect at once.</summary>
 public partial class SettingsWindow : Window
 {
     public SettingsWindow() => InitializeComponent();
@@ -16,6 +16,7 @@ public partial class SettingsWindow : Window
         Localizer.Follow(this);
         DataContext = model;
         ThemeButton.Click += (_, _) => showTheme();
+        AccessThemeButton.Click += (_, _) => showTheme();
         AppsWindowButton.Click += (_, _) => showApps();
         AddFolderButton.Click += async (_, _) => await addFolder();
         RemoveFolderButton.Click += (_, _) =>
@@ -32,7 +33,13 @@ public partial class SettingsWindow : Window
         EqualiserButton.Click += (_, _) => showEqualiser();
         MeasureButton.Click += async (_, _) => await measureFolder();
         StopMeasureButton.Click += (_, _) => model.StopMeasuring();
-        CheckNowButton.Click += async (_, _) => await model.LookForUpdate(asked: true);
+        // The answer is said here, where the person asked, not on the player behind this window.
+        CheckNowButton.Click += async (_, _) =>
+        {
+            UpdateAnswer.Text = await model.LookForUpdate(asked: true, here: true);
+            // Not said twice where the line above already says it.
+            UpdateAnswer.IsVisible = !string.IsNullOrEmpty(UpdateAnswer.Text) && UpdateAnswer.Text != model.VersionText;
+        };
         RestartNowButton.Click += (_, _) => restartToUpdate();
         CloseButton.Click += (_, _) => Close();
     }

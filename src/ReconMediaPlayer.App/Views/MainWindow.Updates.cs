@@ -7,8 +7,32 @@ public partial class MainWindow
     // Shortly after starting, then every six hours for a window left open (the same as RT Markdown Reader).
     private readonly DispatcherTimer _updates = new() { Interval = TimeSpan.FromSeconds(8) };
 
+    /// <summary>How long a note stays on the screen.</summary>
+    public TimeSpan NoteStays { get => _noteTimer.Interval; set => _noteTimer.Interval = value; }
+
+    private readonly DispatcherTimer _noteTimer = new() { Interval = TimeSpan.FromSeconds(8) };
+
+    private void SetUpNotes()
+    {
+        NoteCloseButton.Click += (_, _) => Model.Message = "";
+        _noteTimer.Tick += (_, _) =>
+        {
+            _noteTimer.Stop();
+            // A count that is still going up stays until it is done.
+            if (!Model.IsMeasuring) Model.Message = "";
+        };
+        Model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(ViewModels.MainViewModel.Message)) return;
+            _noteTimer.Stop();
+            if (Model.Message.Length > 0) _noteTimer.Start();
+        };
+        Closed += (_, _) => _noteTimer.Stop();
+    }
+
     private void SetUpUpdates()
     {
+        SetUpNotes();
         RestartButton.Click += (_, _) => RestartToUpdate();
         _updates.Tick += async (_, _) =>
         {

@@ -37,19 +37,19 @@ public partial class MainViewModel
     public string UpdateAction => ByHand ? Words.T("Open the download page") : Words.T("Restart to update");
 
     /// <param name="asked">The person chose "Check for updates", so say what came of it.</param>
-    public async Task LookForUpdate(bool asked)
+    /// <param name="here">Whoever asked will say the answer, so it isn't put on the player.</param>
+    /// <returns>What came of it, or nothing when it is already being looked for.</returns>
+    public async Task<string?> LookForUpdate(bool asked, bool here = false)
     {
-        if (Updater?.Why is { } why)
+        string? Say(string words)
         {
-            if (asked) Message = why;
-            return;
+            if (asked && !here) Message = words;
+            return words;
         }
-        if (Updater?.Version is null)
-        {
-            if (asked) Message = Words.T("This copy doesn't update itself.");
-            return;
-        }
-        if (_looking) return;
+
+        if (Updater?.Why is { } why) return Say(why);
+        if (Updater?.Version is null) return Say(Words.T("This copy doesn't update itself."));
+        if (_looking) return null;
         _looking = true;
         try
         {
@@ -57,12 +57,12 @@ public partial class MainViewModel
             if (asked) _later = null;
             ReadyVersion = ready;
             UpdateNotice();
-            if (asked && ready is null) Message = Words.T("You have the newest version.");
+            return ready is null ? Say(Words.T("You have the newest version.")) : ReadyText;
         }
         catch (Exception)
         {
             // No connection, or nothing released yet. Only worth saying to someone who asked.
-            if (asked) Message = Words.T("Couldn't check for updates.");
+            return Say(Words.T("Couldn't check for updates."));
         }
         finally
         {

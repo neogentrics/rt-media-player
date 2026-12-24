@@ -97,6 +97,7 @@ public partial class MainWindow : Window
             Closing += (_, _) => Keep();
         }
         ThemeButton.Click += (_, _) => ShowTheme();
+        PreferencesButton.Click += (_, _) => ShowSettings();
         SetUpTheme(); // after the saved choice is back
         SetUpUpdates();
         SetUpWhatsNew(fresh);
