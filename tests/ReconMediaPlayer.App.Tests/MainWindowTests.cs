@@ -980,6 +980,10 @@ public sealed class MainWindowTests : IDisposable
         Assert.False(around.Runs);
         window.Model.LookIndex = (int)Look.Solid;
         Assert.Equal((TrimKind.None, TrimKind.None), (top.Kind, around.Kind));
+        // Pill buttons, but a tick box stays a box.
+        window.Model.LookIndex = (int)Look.Matte;
+        Assert.Equal(new CornerRadius(99), window.Resources["ControlCornerRadius"]);
+        Assert.Equal(new CornerRadius(5), window.Resources["FieldCornerRadius"]);
         window.Close();
     }
 

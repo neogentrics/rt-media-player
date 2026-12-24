@@ -285,6 +285,7 @@ public partial class MainWindow
         window.Background = skin.Desk is { } desk ? Brush(desk) : Brush(skin.Page);
         window.Foreground = Brush(skin.Text);
         window.Resources["ControlCornerRadius"] = new CornerRadius(skin.Corners.Button);
+        window.Resources["FieldCornerRadius"] = new CornerRadius(Math.Min(skin.Corners.Button, 5));
         window.Resources["OverlayCornerRadius"] = new CornerRadius(skin.Corners.Box);
         Dress(window.Resources, skin.Text, skin.Accent, skin.OnAccent, skin.Selection, skin.Border,
             Brush(skin.Page), Brush(skin.Selection), Brush(skin.Selection));
