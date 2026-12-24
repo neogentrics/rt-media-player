@@ -95,7 +95,12 @@ public partial class MainWindow
             Choices("Rep_eat", Model.RepeatChoices, Model.RepeatIndex, i => Model.RepeatIndex = i),
             Choices("Spee_d", Model.Speeds.Select(s => $"{s}×"), Model.Speeds.ToList().IndexOf(Model.Speed),
                 i => Model.Speed = Model.Speeds[i]),
-            Tick("_Mute", Model.Muted, () => Model.Muted = !Model.Muted, "Mute or unmute")
+            Tick("_Mute", Model.Muted, () => Model.Muted = !Model.Muted, "Mute or unmute"),
+            new Separator(),
+            Run("E_qualiser…", "Open the equaliser"),
+            Model.IsMeasuring
+                ? Run("Stop measuring _loudness", "Stop measuring loudness")
+                : Run("Measure _loudness of a folder…", "Measure the loudness of a folder")
         };
         Model.RefreshTracks();
         // Only where there is something to choose.
@@ -189,7 +194,8 @@ public partial class MainWindow
             _settingsWindow.Activate();
             return;
         }
-        var window = _settingsWindow = new SettingsWindow(Model, RestartToUpdate, ShowTheme, () => PickLibraryFolder(_settingsWindow!));
+        var window = _settingsWindow = new SettingsWindow(Model, RestartToUpdate, ShowTheme, () => PickLibraryFolder(_settingsWindow!),
+            ShowEqualiser, () => PickFolderToMeasure(_settingsWindow!));
         window.Closed += (_, _) => _settingsWindow = null;
         DressWindow(window, Skin);
         window.Show(this);

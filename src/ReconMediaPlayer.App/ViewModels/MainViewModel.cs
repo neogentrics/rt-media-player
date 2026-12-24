@@ -96,6 +96,7 @@ public partial class MainViewModel : ObservableObject
         _volume = engine.Volume;
         WatchPlaylist();
         WatchDiscs();
+        SetUpSound(data);
         engine.StateChanged += () => Dispatcher.UIThread.Post(OnStateChanged);
         engine.TimeChanged += () => Dispatcher.UIThread.Post(OnTimeChanged);
     }
@@ -388,6 +389,7 @@ public partial class MainViewModel : ObservableObject
         settings.PlaylistStamp = Playlist.Stamp;
         settings.PlaylistHeld = Playlist.Held.ToList();
         settings.OutputDevice = OutputDevice;
+        KeepSound(settings);
         settings.RememberRecent = RememberRecent;
         settings.Recent = Library.Recent.ToList();
         // Where it is this moment, which the last report of the time may be behind.
@@ -421,6 +423,7 @@ public partial class MainViewModel : ObservableObject
 
         RememberRecent = settings.RememberRecent;
         OutputDevice = settings.OutputDevice ?? "";
+        RestoreSound(settings);
         Library.Recent = RememberRecent
             ? (settings.Recent ?? []).Where(e => !string.IsNullOrEmpty(e?.Path) && e.Title is not null).Take(ReconMediaPlayer.Core.Library.Recent.Most).ToList()
             : [];
@@ -607,6 +610,7 @@ public partial class MainViewModel : ObservableObject
 
         if (item.Problem == QueueProblem.None)
         {
+            ApplySound(item);
             Engine.Open(item.Path, _droppedSubtitles, start);
             _droppedSubtitles = [];
             ReadTags(item, played: true);

@@ -447,3 +447,49 @@ Show every change	Mostrar todos los cambios	Afficher tous les changements	Alle �
 Show the short list	Mostrar la lista corta	Afficher la liste courte	Kurze Liste zeigen
 Show every change or the short list	Mostrar todos los cambios o la lista corta	Afficher tous les changements ou la liste courte	Alle Änderungen oder die kurze Liste zeigen
 Close What's new	Cerrar las novedades	Fermer les nouveautés	Neuigkeiten schließen
+Equaliser - RT Media Player	Ecualizador - RT Media Player	Égaliseur - RT Media Player	Equalizer - RT Media Player
+Equaliser on	Ecualizador activado	Égaliseur activé	Equalizer ein
+Preset	Ajuste	Préréglage	Voreinstellung
+Equaliser preset	Ajuste del ecualizador	Préréglage de l'égaliseur	Equalizer-Voreinstellung
+Only for this file	Solo para este archivo	Seulement pour ce fichier	Nur für diese Datei
+Preamp	Previo	Préampli	Vorverstärkung
+Close the equaliser	Cerrar el ecualizador	Fermer l'égaliseur	Equalizer schließen
+Flat	Plano	Plat	Linear
+Set every slider to zero	Poner todos los controles a cero	Mettre tous les curseurs à zéro	Alle Regler auf null setzen
+Even volume	Volumen parejo	Volume égal	Gleiche Lautstärke
+Plays quiet and loud files at about the same loudness, from their ReplayGain tags or the player's own measurement. Your files are not changed.	Reproduce los archivos suaves y fuertes con un volumen parecido, según sus etiquetas ReplayGain o la medición del reproductor. Sus archivos no se modifican.	Lit les fichiers faibles et forts à un volume comparable, d'après leurs balises ReplayGain ou la mesure du lecteur. Vos fichiers ne sont pas modifiés.	Spielt leise und laute Dateien etwa gleich laut, nach ihren ReplayGain-Angaben oder der Messung des Players. Ihre Dateien werden nicht geändert.
+Leave as recorded	Como están grabados	Comme enregistrés	Wie aufgenommen
+Each track	Cada pista	Chaque piste	Jeder Titel
+Each album	Cada álbum	Chaque album	Jedes Album
+Equaliser…	Ecualizador…	Égaliseur…	Equalizer…
+Open the equaliser	Abrir el ecualizador	Ouvrir l'égaliseur	Equalizer öffnen
+E_qualiser…	_Ecualizador…	É_galiseur…	E_qualizer…
+Measure a folder…	Medir una carpeta…	Mesurer un dossier…	Ordner messen…
+Measure the loudness of a folder	Medir el volumen de una carpeta	Mesurer le volume d'un dossier	Lautheit eines Ordners messen
+Measure _loudness of a folder…	_Medir el volumen de una carpeta…	Mesurer le vo_lume d'un dossier…	_Lautheit eines Ordners messen…
+Stop measuring	Dejar de medir	Arrêter la mesure	Messen beenden
+Stop measuring loudness	Dejar de medir el volumen	Arrêter la mesure du volume	Messen der Lautheit beenden
+Stop measuring _loudness	Dejar de _medir el volumen	Arrêter la mesure du vo_lume	Messen der _Lautheit beenden
+Measuring loudness…	Midiendo el volumen…	Mesure du volume…	Lautheit wird gemessen…
+Measuring loudness: {0} of {1}	Midiendo el volumen: {0} de {1}	Mesure du volume : {0} sur {1}	Lautheit wird gemessen: {0} von {1}
+Loudness measured for {0} files.	Volumen medido en {0} archivos.	Volume mesuré pour {0} fichiers.	Lautheit für {0} Dateien gemessen.
+Loudness measured for {0} files; {1} could not be read.	Volumen medido en {0} archivos; {1} no se pudieron leer.	Volume mesuré pour {0} fichiers ; {1} illisibles.	Lautheit für {0} Dateien gemessen; {1} konnten nicht gelesen werden.
+Measuring stopped. {0} files were measured.	Medición detenida. Se midieron {0} archivos.	Mesure arrêtée. {0} fichiers mesurés.	Messung beendet. {0} Dateien wurden gemessen.
+That folder could not be read.	No se pudo leer esa carpeta.	Impossible de lire ce dossier.	Dieser Ordner konnte nicht gelesen werden.
+Classical	Clásica	Classique	Klassik
+Club	Club	Club	Club
+Dance	Baile	Danse	Dance
+Full bass	Graves al máximo	Basses à fond	Volle Bässe
+Full bass and treble	Graves y agudos al máximo	Basses et aigus à fond	Volle Bässe und Höhen
+Full treble	Agudos al máximo	Aigus à fond	Volle Höhen
+Headphones	Auriculares	Casque	Kopfhörer
+Large Hall	Sala grande	Grande salle	Großer Saal
+Live	En directo	Concert	Live
+Party	Fiesta	Fête	Party
+Pop	Pop	Pop	Pop
+Reggae	Reggae	Reggae	Reggae
+Rock	Rock	Rock	Rock
+Ska	Ska	Ska	Ska
+Soft	Suave	Doux	Sanft
+Soft rock	Rock suave	Rock doux	Soft Rock
+Techno	Techno	Techno	Techno

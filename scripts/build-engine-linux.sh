@@ -133,7 +133,7 @@ bad=$(grep -rlE "$marker|libavcodec license: GPL|libavutil license: GPL" "$out/l
 # What must be there for a player to be worth shipping.
 for needed in demux/libmp4_plugin demux/libmkv_plugin demux/libts_plugin demux/libogg_plugin codec/libavcodec_plugin \
               codec/libsubsdec_plugin codec/liblibass_plugin text_renderer/libfreetype_plugin audio_output/libpulse_plugin \
-              audio_output/libalsa_plugin video_output/libvmem_plugin access/libfilesystem_plugin access/libhttps_plugin access/libcdda_plugin; do
+              audio_output/libalsa_plugin audio_output/libamem_plugin audio_filter/libequalizer_plugin video_output/libvmem_plugin access/libfilesystem_plugin access/libhttps_plugin access/libcdda_plugin; do
   [ -f "$plugins/$needed.so" ] || { echo "No $needed"; exit 1; }
 done
 grep -q "libavcodec license: LGPL" "$out"/lib/libavcodec.so.* || { echo "FFmpeg does not say LGPL"; exit 1; }

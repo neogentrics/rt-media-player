@@ -10,6 +10,11 @@ public sealed record MediaTags(string? Title, string? Artist, string? Album, byt
     public int Year { get; init; }
     public int Track { get; init; }
     public int Disc { get; init; }
+    // ReplayGain, in decibels and as a part of full scale; null when the file says nothing.
+    public double? TrackGain { get; init; }
+    public double? TrackPeak { get; init; }
+    public double? AlbumGain { get; init; }
+    public double? AlbumPeak { get; init; }
 
     private const int MaxText = 300;
     private const int MaxCover = 16 * 1024 * 1024;
@@ -34,7 +39,11 @@ public sealed record MediaTags(string? Title, string? Artist, string? Album, byt
                 Genre = Text(tag.FirstGenre),
                 Year = (int)Math.Min(tag.Year, 9999u),
                 Track = (int)Math.Min(tag.Track, 9999u),
-                Disc = (int)Math.Min(tag.Disc, 999u)
+                Disc = (int)Math.Min(tag.Disc, 999u),
+                TrackGain = Number(tag.ReplayGainTrackGain),
+                TrackPeak = Number(tag.ReplayGainTrackPeak),
+                AlbumGain = Number(tag.ReplayGainAlbumGain),
+                AlbumPeak = Number(tag.ReplayGainAlbumPeak)
             };
         }
         // The reader meets files from anywhere, and a bad one can fail in many ways.
@@ -84,6 +93,8 @@ public sealed record MediaTags(string? Title, string? Artist, string? Album, byt
         }
         return null;
     }
+
+    private static double? Number(double value) => double.IsFinite(value) ? value : null;
 
     private static string? Text(string? value)
     {
