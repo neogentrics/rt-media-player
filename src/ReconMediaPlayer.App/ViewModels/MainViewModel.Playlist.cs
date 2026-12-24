@@ -28,7 +28,11 @@ public partial class MainViewModel
         };
 
     /// <summary>The window has closed: read nothing more.</summary>
-    public void Close() => _closed = true;
+    public void Close()
+    {
+        _closed = true;
+        StopMeasuring();
+    }
 
     // One file at a time, away from the window's thread.
     private async void ReadNext()

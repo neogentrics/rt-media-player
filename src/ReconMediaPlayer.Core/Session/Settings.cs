@@ -43,6 +43,11 @@ public sealed class Settings
     public double CompactHeight { get; set; }
     /// <summary>The newest version whose What's new has been dealt with; empty before 1.8.0.</summary>
     public string SeenVersion { get; set; } = "";
+    public bool EqualiserOn { get; set; }
+    /// <summary>The equaliser for every file that has none of its own.</summary>
+    public ReconMediaPlayer.Core.Sound.EqualiserChoice? Equaliser { get; set; }
+    /// <summary>"off", "track" or "album".</summary>
+    public string EvenVolume { get; set; } = "off";
     public SavedQueue? Queue { get; set; }
     // The playlist file the queue belongs to, and the entries that needed no saving (see
     // Queue/PlaylistFile.cs). Null in settings written before 1.4.1.

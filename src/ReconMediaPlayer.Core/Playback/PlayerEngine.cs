@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using LibVLCSharp.Shared;
 using ReconMediaPlayer.Core.Discs;
+using ReconMediaPlayer.Core.Sound;
 
 namespace ReconMediaPlayer.Core.Playback;
 
@@ -46,6 +47,8 @@ public sealed class PlayerEngine : IDisposable
     private TimeSpan? _heading;
     private volatile bool _disposed;
     private bool _onDisc;
+    private EqualiserChoice? _equaliser;
+    private double _level;
     private readonly object _shutdown = new();
 
     public VideoFrames Video { get; } = new();
@@ -85,6 +88,9 @@ public sealed class PlayerEngine : IDisposable
         var player = _player = new MediaPlayer(_vlc);
         _player.SetVideoFormatCallbacks(SetFormat, CleanUpFormat);
         _player.SetVideoCallbacks(LockFrame, UnlockFrame, DisplayFrame);
+        // A new player starts plain: give it what was chosen.
+        if (_output.Length > 0) _player.SetOutputDevice(_output);
+        if (_equaliser is not null || _level != 0) ApplyEqualiser();
 
         // A player given up on (see StopPlayer) may still speak: it is not listened to.
         _player.Playing += (_, _) =>
@@ -239,6 +245,83 @@ public sealed class PlayerEngine : IDisposable
             _output = chosen;
             _player.SetOutputDevice(chosen);
         }
+    }
+
+    /// <summary>Null for the sound as it is. Takes effect at once.</summary>
+    public EqualiserChoice? Equaliser
+    {
+        get => _equaliser?.Copy();
+        set
+        {
+            if (_disposed) return;
+            _equaliser = value is null ? null : EqualiserChoice.Sound(value);
+            ApplyEqualiser();
+        }
+    }
+
+    /// <summary>Turns this file up or down, in decibels, apart from the person's volume.</summary>
+    public double Level
+    {
+        get => _level;
+        set
+        {
+            var level = double.IsFinite(value) ? value : 0;
+            if (_disposed || level == _level) return;
+            _level = level;
+            ApplyEqualiser();
+        }
+    }
+
+    // The engine's equaliser does both jobs: its preamp is exact in decibels, and 12 is "as it is".
+    private void ApplyEqualiser()
+    {
+        if (_equaliser is null && Math.Abs(_level) < 0.05)
+        {
+            _player.UnsetEqualizer();
+            return;
+        }
+        using var equaliser = new Equalizer();
+        equaliser.SetPreamp((float)Math.Clamp(12 + (_equaliser?.Preamp ?? 0) + _level, -20, 20));
+        for (var band = 0; band < EqualiserChoice.BandCount; band++)
+            equaliser.SetAmp(_equaliser?.Bands[band] ?? 0, (uint)band);
+        _player.SetEqualizer(equaliser);
+    }
+
+    /// <summary>The ready-made settings the engine brings.</summary>
+    public static IReadOnlyList<EqualiserPreset> EqualiserPresets()
+    {
+        List<EqualiserPreset> presets = [];
+        using var any = new Equalizer();
+        for (uint i = 0; i < any.PresetCount; i++)
+        {
+            using var preset = new Equalizer(i);
+            var choice = new EqualiserChoice { Preamp = preset.Preamp - 12 };
+            for (uint band = 0; band < EqualiserChoice.BandCount; band++) choice.Bands[band] = preset.Amp(band);
+            presets.Add(new EqualiserPreset(any.PresetName(i) ?? "", EqualiserChoice.Sound(choice)));
+        }
+        return presets;
+    }
+
+    /// <summary>The middle of each band, in hertz.</summary>
+    public static IReadOnlyList<float> EqualiserFrequencies()
+    {
+        using var any = new Equalizer();
+        return Enumerable.Range(0, EqualiserChoice.BandCount).Select(i => any.BandFrequency((uint)i)).ToList();
+    }
+
+    private MediaPlayer.LibVLCAudioPlayCb? _capture;
+
+    /// <summary>For tests: what would be heard goes here instead, as mono samples at 48 kHz.</summary>
+    internal void Capture(Action<short[]> heard)
+    {
+        _capture = (_, samples, count, _) =>
+        {
+            var buffer = new short[count];
+            Marshal.Copy(samples, buffer, 0, (int)count);
+            heard(buffer);
+        };
+        _player.SetAudioFormat("S16N", 48000, 1);
+        _player.SetAudioCallbacks(_capture, null!, null!, null!, null!);
     }
 
     /// <summary>0.5 to 3 times normal, with the pitch kept.</summary>
@@ -446,7 +529,6 @@ public sealed class PlayerEngine : IDisposable
         _media = null;
         _onDisc = false;
         Build();
-        if (_output.Length > 0) _player.SetOutputDevice(_output);
         _ = stopping.ContinueWith(_ =>
         {
             player.Dispose();

@@ -1,0 +1,44 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ReconMediaPlayer.App.ViewModels"
+        x:Class="ReconMediaPlayer.App.Views.EqualiserWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Equaliser - RT Media Player"
+        Icon="/icon.ico"
+        Width="660" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="20,14,20,16" Spacing="12">
+        <CheckBox Content="Equaliser on" IsChecked="{Binding EqualiserOn}" AutomationProperties.Name="Equaliser on"/>
+        <Grid ColumnDefinitions="Auto,12,240,*">
+            <TextBlock Text="Preset" VerticalAlignment="Center"/>
+            <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" AutomationProperties.Name="Equaliser preset"
+                      ItemsSource="{Binding PresetNames}" SelectedIndex="{Binding PresetIndex}"/>
+            <CheckBox Grid.Column="3" HorizontalAlignment="Right" Content="Only for this file"
+                      IsChecked="{Binding ThisFileOnly}" IsVisible="{Binding CanChooseForFile}"
+                      AutomationProperties.Name="Only for this file"/>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Bands}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="1"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BandViewModel">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Shown}" FontSize="12" HorizontalAlignment="Center"/>
+                        <Slider Orientation="Vertical" Height="180" HorizontalAlignment="Center"
+                                Minimum="{Binding Lowest}" Maximum="{Binding Highest}" Value="{Binding Value}"
+                                TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="3"
+                                AutomationProperties.Name="{Binding Name}"/>
+                        <TextBlock Text="{Binding Name}" FontSize="11" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <DockPanel>
+            <Button Name="CloseButton" DockPanel.Dock="Right" Content="Close" AutomationProperties.Name="Close the equaliser" IsCancel="True"/>
+            <Button Name="FlatButton" HorizontalAlignment="Left" Content="Flat" AutomationProperties.Name="Set every slider to zero"/>
+        </DockPanel>
+    </StackPanel>
+</Window>

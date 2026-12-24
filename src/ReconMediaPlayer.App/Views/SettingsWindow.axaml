@@ -64,6 +64,20 @@
                     <TextBlock Classes="label" Text="Play through"/>
                     <ComboBox Name="OutputBox" Grid.Column="1" AutomationProperties.Name="Audio output device"/>
                 </Grid>
+                <Grid ColumnDefinitions="110,*">
+                    <TextBlock Classes="label" Text="Even volume"/>
+                    <ComboBox Grid.Column="1" AutomationProperties.Name="Even volume"
+                              ItemsSource="{Binding EvenVolumeChoices}" SelectedIndex="{Binding EvenVolumeIndex}"/>
+                </Grid>
+                <TextBlock Classes="note" Text="Plays quiet and loud files at about the same loudness, from their ReplayGain tags or the player's own measurement. Your files are not changed."/>
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                    <Button Name="EqualiserButton" Content="Equaliser…" AutomationProperties.Name="Open the equaliser"/>
+                    <Button Name="MeasureButton" Content="Measure a folder…" AutomationProperties.Name="Measure the loudness of a folder"
+                            IsVisible="{Binding !IsMeasuring}"/>
+                    <Button Name="StopMeasureButton" Content="Stop measuring" AutomationProperties.Name="Stop measuring loudness"
+                            IsVisible="{Binding IsMeasuring}"/>
+                </WrapPanel>
+                <TextBlock Classes="note" Text="{Binding Message}" AutomationProperties.LiveSetting="Polite" IsVisible="{Binding IsMeasuring}"/>
 
                 <Separator/>
                 <TextBlock Classes="heading" Text="Subtitles"/>

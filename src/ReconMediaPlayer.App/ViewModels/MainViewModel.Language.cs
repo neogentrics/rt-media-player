@@ -48,6 +48,10 @@ public partial class MainViewModel
         RepeatChoices = Said("Repeat off", "Repeat all", "Repeat one");
         SubtitleSizes = Said("Small", "Normal", "Large", "Very large");
         SubtitleColours = Said("White", "Yellow", "Cyan", "Green");
+        var evenVolume = EvenVolumeIndex;
+        EvenVolumeChoices = Said("Leave as recorded", "Each track", "Each album");
+        EvenVolumeIndex = evenVolume;
+        RenameSound();
         SleepChoices = Said("No timer", "15 minutes", "30 minutes", "60 minutes", "End of chapter");
         ThemeChoices[0].Label = Words.T("Auto (follow the system)");
         TypefaceChoices = TypefaceNames();
