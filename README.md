@@ -64,7 +64,7 @@ On Windows, Mac and Linux, with the shared Recon Towers themes and looks.
 
 ### What's next
 
-Audio CDs play from 1.8.0 (not yet tried with a real disc on any system). Next is sound: an equaliser, gapless playback and volume levelling. Everything is in the [roadmap](ROADMAP.md).
+Audio CDs play from 1.8.0 (not yet tried with a real disc on any system). The equaliser and even volume are built for 1.9.0; gapless playback and crossfade come after. Everything is in the [roadmap](ROADMAP.md).
 
 | | |
 |---|---|

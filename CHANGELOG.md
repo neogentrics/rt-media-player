@@ -5,6 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.9.0]
+
+### In short
+- **Equaliser.** Ten bands and ready-made settings, for everything or for one file.
+- **Even volume.** Quiet and loud files can play at about the same loudness.
+
+### Added
+- **Equaliser:** a preamp and ten bands, with ready-made settings, for every file or only the one playing.
+- **Even volume:** uses a file's ReplayGain tags, per track or per album, and can measure the folders of files that have none. Your files are not changed.
+
+### Fixed
+- The chosen audio output device is kept when the graphics-card or subtitle settings change.
+
 ## [1.8.0]
 
 ### In short
