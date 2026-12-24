@@ -15,6 +15,7 @@ using ReconMediaPlayer.App.ViewModels;
 using ReconMediaPlayer.Core.Language;
 using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Skins;
+using SkiaSharp;
 
 namespace ReconMediaPlayer.App.Views;
 
@@ -389,19 +390,33 @@ public sealed class SkinWindow : Window
     // Mac does this by itself; on Linux the see-through parts still take clicks.
     private void CutToShape()
     {
-        if (!OperatingSystem.IsWindows() || _background is null || TryGetPlatformHandle()?.Handle is not { } window) return;
-        var width = _skin.Width;
-        var height = _skin.Height;
-        using var scaled = _background.CreateScaledBitmap(new PixelSize(width, height));
-        var pixels = new byte[width * height * 4];
-        unsafe
+        if (!OperatingSystem.IsWindows() || TryGetPlatformHandle()?.Handle is not { } window) return;
+        try
         {
-            fixed (byte* at = pixels)
-                scaled.CopyPixels(new PixelRect(0, 0, width, height), (IntPtr)at, pixels.Length, width * 4);
+            WindowShape.Cut(window, Outline(_skin, RenderScaling));
         }
+        catch (Exception)
+        {
+            // A window left whole still works; a player that stops doesn't.
+        }
+    }
+
+    /// <summary>
+    /// The window's outline as rows: where the background is drawn, and where a part is. Empty
+    /// for a skin without a background. The picture is read with Skia itself, so this gives the
+    /// same answer whatever the window is being drawn with.
+    /// </summary>
+    public static IReadOnlyList<(int Left, int Top, int Right, int Bottom)> Outline(ReconSkin skin, double scaling)
+    {
+        if (skin.Background is not { } name) return [];
+        using var picture = SKBitmap.Decode(skin.Pictures[name]);
+        if (picture is null) return [];
+        var width = skin.Width;
+        var height = skin.Height;
         // Parts drawn over a see-through place are part of the window too.
-        bool UnderAPart(int x, int y) => _skin.Parts.Any(p => x >= p.X && x < p.X + p.Width && y >= p.Y && y < p.Y + p.Height);
-        WindowShape.Cut(window, SkinShape.Rows(
-            (x, y) => pixels[(y * width + x) * 4 + 3] >= 16 || UnderAPart(x, y) ? (byte)255 : (byte)0, width, height, RenderScaling));
+        bool UnderAPart(int x, int y) => skin.Parts.Any(p => x >= p.X && x < p.X + p.Width && y >= p.Y && y < p.Y + p.Height);
+        return SkinShape.Rows(
+            (x, y) => UnderAPart(x, y) ? (byte)255 : picture.GetPixel(x * picture.Width / width, y * picture.Height / height).Alpha,
+            width, height, scaling);
     }
 }

@@ -7,6 +7,7 @@ using ReconMediaPlayer.App.ViewModels;
 using ReconMediaPlayer.App.Views;
 using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Session;
+using ReconMediaPlayer.Core.Skins;
 
 namespace ReconMediaPlayer.App.Tests;
 
@@ -73,6 +74,21 @@ public sealed class SkinWindowTests : IDisposable
         Assert.True(window.IsVisible);
         Assert.Equal("", Model(window).SkinChoice);
         Close(window);
+    }
+
+    // Run on every system, though only Windows cuts its window to it.
+    [Fact]
+    public void TheClassicOutlineLeavesItsCornersOut()
+    {
+        using var stream = typeof(MainWindow).Assembly.GetManifestResourceStream("skins/classic.reconskin")!;
+        var rows = SkinWindow.Outline(ReconSkin.Load(stream), 1);
+        bool Covered(int x, int y) => rows.Any(r => x >= r.Left && x < r.Right && y >= r.Top && y < r.Bottom);
+
+        Assert.True(Covered(260, 135)); // the middle
+        Assert.True(Covered(432, 6)); // the top of the speaker pod
+        Assert.False(Covered(2, 2)); // beside the pod, above the body
+        Assert.False(Covered(2, 267)); // a rounded corner
+        Assert.False(Covered(516, 2));
     }
 
     [AvaloniaFact]

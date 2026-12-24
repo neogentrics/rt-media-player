@@ -7,6 +7,13 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+# A newer push to a pull request replaces the run for the older one.
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# The pull request has already run everywhere, so the run after merging is Linux only: it keeps
+# the badge current without queuing for Mac and Windows runners a second time.
 jobs:
   build:
     name: build (${{ matrix.os }})
@@ -14,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ windows-latest, macos-latest, ubuntu-latest ]
+        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest"]' || '["windows-latest","macos-latest","ubuntu-latest"]') }}
 
     # These runners are Windows Server, which the app doesn't support: this lets it run here.
     # scripts/test-installer.ps1 also proves that without it the app says no.
@@ -96,7 +103,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ macos-latest, macos-15-intel, ubuntu-latest ]
+        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest"]' || '["macos-latest","macos-15-intel","ubuntu-latest"]') }}
 
     steps:
     - uses: actions/checkout@v7
