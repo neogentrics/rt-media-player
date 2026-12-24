@@ -1,0 +1,58 @@
+name: Try it for real
+
+# Uses the player as a person would, on a virtual screen and sound card (scripts/try-main-jobs.sh).
+# Push to a try/ branch to try that branch's code; start it by hand with a version number to try
+# the released Linux package instead.
+on:
+  push:
+    branches: [ 'try/**' ]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Released version to try (empty builds this branch)
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - name: Tools
+      run: sudo apt-get update && sudo apt-get install -y xvfb xdotool imagemagick ffmpeg pulseaudio pulseaudio-utils libvlc5 vlc-plugin-base
+
+    - name: Setup .NET
+      if: ${{ !inputs.version }}
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Build this branch
+      if: ${{ !inputs.version }}
+      run: |
+        dotnet build src/ReconMediaPlayer.App --configuration Release
+        echo "PLAYER=dotnet $PWD/src/ReconMediaPlayer.App/bin/Release/net10.0/RTMediaPlayer.dll" >> "$GITHUB_ENV"
+
+    - name: Install the released package
+      if: ${{ inputs.version }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        gh release download "v$VERSION" -p "rt-media-player_${VERSION}_amd64.deb" -D "$RUNNER_TEMP/deb"
+        sudo apt-get install -y "$RUNNER_TEMP/deb/rt-media-player_${VERSION}_amd64.deb"
+        echo "PLAYER=$(dpkg -L rt-media-player | grep -m1 '/bin/')" >> "$GITHUB_ENV"
+
+    - name: Try the main jobs
+      run: bash scripts/try-main-jobs.sh "$RUNNER_TEMP/tried" $PLAYER
+
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: tried
+        path: ${{ runner.temp }}/tried
