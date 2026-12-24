@@ -528,3 +528,15 @@ The skin is missing {0}	Al aspecto le falta {0}	Il manque {0} à l'habillage	Dem
 The skin's {0} can't be read.	No se puede leer {0} del aspecto.	Le fichier {0} de l'habillage est illisible.	{0} des Skins kann nicht gelesen werden.
 That skin isn't here any more.	Ese aspecto ya no está.	Cet habillage n'est plus là.	Dieser Skin ist nicht mehr da.
 The skin could not be kept.	No se pudo guardar el aspecto.	Impossible de conserver l'habillage.	Der Skin konnte nicht gespeichert werden.
+Bars	Barras	Barres	Balken
+Scope	Osciloscopio	Oscilloscope	Oszilloskop
+Flow	Flujo	Flux	Fluss
+Visualiser - RT Media Player	Visualizador - RT Media Player	Visualiseur - RT Media Player	Visualisierung - RT Media Player
+Visuali_ser…	Visuali_zador…	Visuali_seur…	Visuali_sierung…
+Visualiser…	Visualizador…	Visualiseur…	Visualisierung…
+Visualiser style	Estilo del visualizador	Style du visualiseur	Stil der Visualisierung
+Open the visualiser	Abrir el visualizador	Ouvrir le visualiseur	Visualisierung öffnen
+Calm mode	Modo tranquilo	Mode calme	Ruhiger Modus
+Calm mode: nothing moves	Modo tranquilo: nada se mueve	Mode calme : rien ne bouge	Ruhiger Modus: nichts bewegt sich
+Calm mode is on: nothing moves.	El modo tranquilo está activado: nada se mueve.	Le mode calme est activé : rien ne bouge.	Der ruhige Modus ist an: Nichts bewegt sich.
+The visualiser works with files, not with discs or web addresses.	El visualizador funciona con archivos, no con discos ni direcciones web.	Le visualiseur fonctionne avec des fichiers, pas avec des disques ni des adresses web.	Die Visualisierung funktioniert mit Dateien, nicht mit Discs oder Webadressen.

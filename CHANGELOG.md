@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.11.0]
+
+### In short
+- **Visualiser.** Bars, a scope or flowing rings that move with your music. View menu.
+- **Calm mode** stops the movement.
+
+### Added
+- **Visualiser window:** three styles, in the theme's colour. It reads the file a second time, unheard; what you hear is not changed.
+- A skin can place a visualiser; Classic has one in its display.
+- **Calm mode**, on by itself where Windows shows no animation effects.
+
 ## [1.10.0]
 
 ### In short

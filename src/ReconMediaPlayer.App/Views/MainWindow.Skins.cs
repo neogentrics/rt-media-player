@@ -29,7 +29,8 @@ public partial class MainWindow
     [
         "Play or pause", "Stop", "Next", "Previous", "Forward 5 seconds", "Back 5 seconds", "Forward 30 seconds",
         "Back 30 seconds", "Back 15 seconds", "Skip ahead 30 seconds", "Volume up", "Volume down", "Mute or unmute",
-        "Faster", "Slower", "Normal speed", "Subtitles on or off", "Next subtitle track", "Next sound track"
+        "Faster", "Slower", "Normal speed", "Subtitles on or off", "Next subtitle track", "Next sound track",
+        "Open the equaliser", "Open the visualiser"
     ];
 
     private void SetUpSkins(string? data)
@@ -86,6 +87,7 @@ public partial class MainWindow
         if (IsFullScreen) ToggleFullScreen();
         _settingsWindow?.Close();
         _equaliserWindow?.Close();
+        _visualiserWindow?.Close();
         if (_skinWindow is not null)
         {
             Show(); // never a moment with no window at all
@@ -93,7 +95,7 @@ public partial class MainWindow
         }
         var colours = new SkinColours(Solid(Skin.Accent), Solid(Skin.OnAccent), Solid(Skin.Page), Solid(Skin.Text), Solid(Skin.Text, 0.65));
         var window = _skinWindow = new SkinWindow(skin, Model, _engine, colours,
-            name => this.TryFindResource(name, out var found) ? found as Geometry : null, SkinDoes);
+            name => this.TryFindResource(name, out var found) ? found as Geometry : null, SkinDoes, _visuals);
         window.Icon = Icon;
         DressWindow(window, Skin);
         window.Background = Brushes.Transparent;
@@ -138,6 +140,7 @@ public partial class MainWindow
         _skinWindow = null;
         _closingSkin = true;
         _equaliserWindow?.Close();
+        _visualiserWindow?.Close();
         window.Close();
         _closingSkin = false;
     }

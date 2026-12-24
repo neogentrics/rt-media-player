@@ -64,7 +64,7 @@ On Windows, Mac and Linux, with the shared Recon Towers themes and looks.
 
 ### What's next
 
-Audio CDs play from 1.8.0 (not yet tried with a real disc on any system). The equaliser and even volume are built for 1.9.0, and skins with a mini-player for 1.10.0. Gapless playback and crossfade come after. Everything is in the [roadmap](ROADMAP.md).
+Audio CDs play from 1.8.0 (not yet tried with a real disc on any system). The equaliser and even volume are built for 1.9.0, and skins with a mini-player for 1.10.0. A visualiser is built for 1.11.0. Gapless playback and crossfade come after. Everything is in the [roadmap](ROADMAP.md).
 
 | | |
 |---|---|

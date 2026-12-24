@@ -42,6 +42,7 @@ public sealed class ReconSkin
         ["picture"] = [""],
         ["cover"] = [""],
         ["screen"] = [""],
+        ["visualiser"] = ["", "bars", "scope", "flow"],
         ["button"] = ["play", "stop", "previous", "next", "mute", "shuffle", "repeat", "open", "equaliser", "plain", "minimize", "close"],
         ["slider"] = ["position", "volume"],
         ["text"] = ["title", "details", "time", "position", "duration", "ticker"]

@@ -36,6 +36,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         Localizer.Follow(this);
         _engine = engine;
+        _visuals = new VisualFeed(engine);
         Model = new MainViewModel(engine, store?.Folder) { Updater = updater };
         DataContext = Model;
 
@@ -107,6 +108,7 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             CloseSkinWindow();
+            _visuals.Dispose();
             Model.Library.Close();
             Model.Close();
             _keep.Stop();

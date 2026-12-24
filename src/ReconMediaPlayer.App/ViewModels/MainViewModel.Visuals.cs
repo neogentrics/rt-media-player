@@ -1,0 +1,37 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using ReconMediaPlayer.Core.Language;
+
+namespace ReconMediaPlayer.App.ViewModels;
+
+// How the visualiser draws. Calm mode follows the system until the person chooses.
+public partial class MainViewModel
+{
+    [ObservableProperty] private int _visualStyleIndex;
+    [ObservableProperty] private bool _calmVisuals;
+    private bool? _calmChosen;
+    private bool _restoringCalm;
+
+    public IReadOnlyList<string> VisualStyles => [Words.T("Bars"), Words.T("Scope"), Words.T("Flow")];
+
+    private void RestoreVisuals(int style, bool? calm, bool systemCalm)
+    {
+        VisualStyleIndex = Math.Clamp(style, 0, 2);
+        _restoringCalm = true;
+        _calmChosen = calm;
+        CalmVisuals = calm ?? systemCalm;
+        _restoringCalm = false;
+    }
+
+    partial void OnCalmVisualsChanged(bool value)
+    {
+        if (!_restoringCalm) _calmChosen = value;
+    }
+
+    private void RenameVisuals()
+    {
+        var chosen = VisualStyleIndex;
+        OnPropertyChanged(nameof(VisualStyles));
+        VisualStyleIndex = -1;
+        VisualStyleIndex = chosen;
+    }
+}

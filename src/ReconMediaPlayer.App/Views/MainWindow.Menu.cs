@@ -40,6 +40,7 @@ public partial class MainWindow
                 i => Model.SelectedTheme = Model.ThemeChoices[i]),
             Choices("_Look", Model.LookChoices, Model.LookIndex, i => Model.LookIndex = i),
             Choices("Typefa_ce", Model.TypefaceChoices, Model.TypefaceIndex, i => Model.TypefaceIndex = i),
+            Run("Visuali_ser…", "Open the visualiser"),
             new Separator(),
             Choices("S_kin", Model.SkinNames, Model.SkinIndex, i => Model.SkinIndex = i),
             Run("_Add a skin…", "Add a skin"),
@@ -199,7 +200,7 @@ public partial class MainWindow
             return;
         }
         var window = _settingsWindow = new SettingsWindow(Model, RestartToUpdate, ShowTheme, () => PickLibraryFolder(_settingsWindow!),
-            ShowEqualiser, () => PickFolderToMeasure(_settingsWindow!),
+            ShowEqualiser, () => PickFolderToMeasure(_settingsWindow!), ShowVisualiser,
             () => PickSkin(_settingsWindow!), RemoveSkin);
         window.Closed += (_, _) => _settingsWindow = null;
         DressWindow(window, Skin);

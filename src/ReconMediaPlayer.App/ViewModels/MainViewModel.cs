@@ -391,6 +391,8 @@ public partial class MainViewModel : ObservableObject
         settings.OutputDevice = OutputDevice;
         settings.Skin = SkinChoice;
         KeepSound(settings);
+        settings.VisualiserStyle = VisualStyleIndex;
+        settings.CalmVisuals = _calmChosen;
         settings.RememberRecent = RememberRecent;
         settings.Recent = Library.Recent.ToList();
         // Where it is this moment, which the last report of the time may be behind.
@@ -426,6 +428,8 @@ public partial class MainViewModel : ObservableObject
         OutputDevice = settings.OutputDevice ?? "";
         SkinChoice = settings.Skin ?? "";
         RestoreSound(settings);
+        RestoreVisuals(settings.VisualiserStyle, settings.CalmVisuals,
+            OperatingSystem.IsWindows() && !Views.WindowShape.Animations());
         Library.Recent = RememberRecent
             ? (settings.Recent ?? []).Where(e => !string.IsNullOrEmpty(e?.Path) && e.Title is not null).Take(ReconMediaPlayer.Core.Library.Recent.Most).ToList()
             : [];

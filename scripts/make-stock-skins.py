@@ -104,6 +104,7 @@ def classic():
     parts = [part("text", 36, 74, 288, 26, "ticker", color=lit, size=17),
              part("text", 36, 102, 288, 20, "details", color="#FF4FBF86", size=12),
              part("text", 36, 126, 160, 22, "time", color=lit, size=14),
+             part("visualiser", 204, 124, 122, 26, "bars", color=lit),
              part("slider", 22, 164, 316, 28, "position", color="#FF1F6F4A"),
              button("previous", 24, 204, 38, ink, fill=key), button("play", 70, 198, 50, ink, fill=key),
              button("stop", 128, 204, 38, ink, fill=key), button("next", 174, 204, 38, ink, fill=key),

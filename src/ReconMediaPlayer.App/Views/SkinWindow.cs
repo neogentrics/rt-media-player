@@ -32,6 +32,7 @@ public sealed class SkinWindow : Window
     private readonly MainViewModel _model;
     private readonly SkinColours _colours;
     private readonly Func<string, Geometry?> _icon;
+    private readonly VisualFeed _visuals;
     private readonly List<Action> _undo = [];
     private readonly Canvas _canvas = new();
     private readonly Bitmap? _background;
@@ -41,9 +42,9 @@ public sealed class SkinWindow : Window
     /// <param name="icon">The player's own drawings by name (PlayIcon, ...).</param>
     /// <param name="does">A button that needs the window behind: open, equaliser, plain, minimize, close.</param>
     public SkinWindow(ReconSkin skin, MainViewModel model, PlayerEngine engine, SkinColours colours,
-        Func<string, Geometry?> icon, Action<string> does)
+        Func<string, Geometry?> icon, Action<string> does, VisualFeed visuals)
     {
-        (_skin, _model, _colours, _icon) = (skin, model, colours, icon);
+        (_skin, _model, _colours, _icon, _visuals) = (skin, model, colours, icon, visuals);
         Title = "RT Media Player";
         SystemDecorations = SystemDecorations.None;
         CanResize = false;
@@ -184,6 +185,13 @@ public sealed class SkinWindow : Window
                 }, nameof(MainViewModel.HasPicture));
                 view.FrameShown += () => _model.HasPicture = true;
                 Put(view, part.X, part.Y, part.Width, part.Height);
+                break;
+            case "visualiser":
+                // The skin may fix a style; otherwise it is the one chosen in the player.
+                var fixedStyle = Enum.TryParse<VisualStyle>(part.Does, ignoreCase: true, out var named) ? named : (VisualStyle?)null;
+                var lines = Colour(part.Color, _colours.Accent)!;
+                Put(new VisualiserView(_visuals, () => fixedStyle ?? (VisualStyle)_model.VisualStyleIndex, () => _model.CalmVisuals, () => lines),
+                    part.X, part.Y, part.Width, part.Height);
                 break;
             case "button":
                 AddButton(part, does);

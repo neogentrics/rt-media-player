@@ -89,6 +89,10 @@
                             IsVisible="{Binding IsMeasuring}"/>
                 </WrapPanel>
                 <TextBlock Classes="note" Text="{Binding Message}" AutomationProperties.LiveSetting="Polite" IsVisible="{Binding IsMeasuring}"/>
+                <WrapPanel ItemSpacing="14" LineSpacing="8">
+                    <Button Name="VisualiserButton" Content="Visualiser…" AutomationProperties.Name="Open the visualiser"/>
+                    <CheckBox Content="Calm mode" IsChecked="{Binding CalmVisuals}" AutomationProperties.Name="Calm mode: nothing moves"/>
+                </WrapPanel>
 
                 <Separator/>
                 <TextBlock Classes="heading" Text="Subtitles"/>

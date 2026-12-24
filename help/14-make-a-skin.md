@@ -42,6 +42,7 @@ Every part has `x`, `y`, `width` and `height`, inside the window. Later parts ar
 - `picture`: a PNG, named by `image`.
 - `cover`: the cover of what is playing.
 - `screen`: video, or the cover for a song.
+- `visualiser`: the sound, drawn. `does` can be `bars`, `scope` or `flow`, or be left out for the style chosen in the player. `color` for its lines.
 - `button`: `does` is `play`, `stop`, `previous`, `next`, `mute`, `shuffle`, `repeat`, `open`, `equaliser`, `plain`, `minimize` or `close`. Give it `image`, `over` and `down` pictures, or leave them out for the player's own mark in `color` on `fill`.
 - `slider`: `does` is `position` or `volume`. `color` for the filled part and the knob.
 - `text`: `does` is `title`, `details`, `time`, `position`, `duration` or `ticker` (moves when it doesn't fit). `size`, `color`, `align`.
