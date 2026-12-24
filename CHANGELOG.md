@@ -10,6 +10,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### In short
 - **Visualiser.** Bars, a scope or flowing rings that move with your music. View menu.
 - **Calm mode** stops the movement.
+- **Audio CDs, since 1.7.0.** Put a disc in to see and play its tracks. Not yet tried with a real disc.
+- **Equaliser and even volume, since 1.7.0.** In the Play menu and in Settings.
+- **Skins and a mini-player, since 1.7.0.** Settings or the View menu; Ctrl+M for the small one.
 
 ### Added
 - **Visualiser window:** three styles, in the theme's colour. It reads the file a second time, unheard; what you hear is not changed.
