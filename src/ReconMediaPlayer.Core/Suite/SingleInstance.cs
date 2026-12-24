@@ -119,24 +119,19 @@ public sealed class SingleInstance : IDisposable
 
     private async Task Serve(string name)
     {
+        NamedPipeServerStream? next = null;
         while (!_stop.IsCancellationRequested)
         {
             try
             {
-                await using var pipe = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte,
-                    PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
-                await pipe.WaitForConnectionAsync(_stop.Token);
-                using var limit = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
-                limit.CancelAfter(TimeSpan.FromSeconds(5));
-                if (await Read(pipe, limit.Token) is not { } paths) continue;
-                lock (_waiting)
-                {
-                    if (_given is null) _waiting.Add(paths);
-                    else _given(paths);
-                }
-                await pipe.WriteAsync("y"u8.ToArray(), limit.Token);
-                // Until the other end has read it and gone.
-                await pipe.ReadAtLeastAsync(new byte[1], 1, throwOnEndOfStream: false, limit.Token);
+                next ??= Door(name);
+                await next.WaitForConnectionAsync(_stop.Token);
+                await using var pipe = next;
+                next = null;
+                // Made before this one is let go: on Linux and a Mac, closing the last one drops
+                // the callers already waiting, as when several files are opened at once.
+                next = Door(name);
+                await Answer(pipe);
             }
             catch (OperationCanceledException)
             {
@@ -144,10 +139,32 @@ public sealed class SingleInstance : IDisposable
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
+                next?.Dispose();
+                next = null;
                 // Not to be had; try again, without spinning.
                 await Task.Delay(500);
             }
         }
+        next?.Dispose();
+    }
+
+    private static NamedPipeServerStream Door(string name) => new(name, PipeDirection.InOut,
+        NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Byte,
+        PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+
+    private async Task Answer(NamedPipeServerStream pipe)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
+        limit.CancelAfter(TimeSpan.FromSeconds(5));
+        if (await Read(pipe, limit.Token) is not { } paths) return;
+        lock (_waiting)
+        {
+            if (_given is null) _waiting.Add(paths);
+            else _given(paths);
+        }
+        await pipe.WriteAsync("y"u8.ToArray(), limit.Token);
+        // Until the other end has read it and gone.
+        await pipe.ReadAtLeastAsync(new byte[1], 1, throwOnEndOfStream: false, limit.Token);
     }
 
     // One line: a JSON list of full paths. Anything else is turned away.

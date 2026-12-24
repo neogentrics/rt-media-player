@@ -41,6 +41,25 @@ public sealed class SingleInstanceTests : IDisposable
     }
 
     [Fact]
+    public void ManyStartedAtOnceAreAllHeard()
+    {
+        Assert.True(SingleInstance.Claim(_folder, out var first));
+        using (first)
+        {
+            var got = new ConcurrentBag<string>();
+            first!.Listen(paths => { foreach (var path in paths) got.Add(Path.GetFileName(path)); });
+            var names = Enumerable.Range(0, 20).Select(i => $"{i:00}.mp3").ToArray();
+            var taken = new ConcurrentBag<bool>();
+            var copies = names.Select(n => new Thread(() => taken.Add(SingleInstance.HandOver(_folder, [n], Wait)))).ToList();
+            copies.ForEach(t => t.Start());
+            copies.ForEach(t => t.Join());
+
+            Assert.Equal(20, taken.Count(ok => ok));
+            Assert.Equal(names, got.Order());
+        }
+    }
+
+    [Fact]
     public void AnotherFolderIsAnotherPlayer()
     {
         var other = Path.Combine(_folder, "other");
