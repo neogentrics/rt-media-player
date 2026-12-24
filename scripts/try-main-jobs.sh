@@ -30,6 +30,7 @@ ffmpeg -v error -f lavfi -i sine=frequency=990 -t 60 "$work/songs/2 second.mp3"
 
 mkdir -p "$work/data"
 printf '{"TutorialSkipped":true,"SeenVersion":"9.0.0","Width":1100,"Height":720,"CalmVisuals":true}' > "$work/data/settings.json"
+export RMP_KEYLOG=1
 export RMP_DATA_DIR="$work/data" XDG_CONFIG_HOME="$work/config"
 
 app= win=
@@ -123,6 +124,9 @@ echo "      window manager keys with F1: $(grep -o 'key="[^"]*F1"' /etc/xdg/open
 xdotool key F1; sleep 3; shot 10b-f1-at-once
 check "F1 opens Help on a freshly opened player" [ -n "$(wmctrl -l | grep 'Help Center')" ]
 echo "      windows: $(wmctrl -l | cut -d' ' -f5- | tr '\n' '|')" | tee -a "$report"
+grep KEYLOG "$out/app.log" | tail -4 | tee -a "$report"
+click 249 17; click 274 51; sleep 2; shot 10c-help-menu
+check "The Help menu opens the Help Center" [ -n "$(wmctrl -l | grep 'Help Center')" ]
 [ -n "$(wmctrl -l | grep 'Help Center')" ] && { xdotool key Escape; sleep 1.5; }
 click 631 623
 check "Next plays the second" sounds 990
