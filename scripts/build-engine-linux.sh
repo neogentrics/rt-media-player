@@ -14,22 +14,23 @@ work=${ENGINE_WORK:-/tmp/engine}
 jobs=$(nproc)
 
 ffmpeg_version=4.4.5
-vlc_version=3.0.21
+vlc_version=3.0.23
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-# Only libraries under LGPL, BSD, MIT, ISC or similar licences are here. Don't add liba52, libmad,
+# Only libraries under LGPL, BSD, MIT, ISC or similar licences are here (SpeexDSP, BSD, is what keeps
+# the sound in step: with only VLC's crude resampler a track change dropped half a second). Don't add liba52, libmad,
 # libfaad, x264, x265 or libpostproc: they are GPL.
 apt-get install -y -qq --no-install-recommends build-essential pkg-config wget xz-utils ca-certificates \
   patchelf file nasm gettext \
   libasound2-dev libpulse-dev libfreetype-dev libfontconfig-dev libfribidi-dev libharfbuzz-dev \
   libass-dev libdvbpsi-dev libmatroska-dev libebml-dev libmpg123-dev libvorbis-dev libogg-dev libopus-dev \
-  libflac-dev libxml2-dev libgnutls28-dev libtag1-dev zlib1g-dev libdav1d-dev libgcrypt20-dev > /dev/null
+  libflac-dev libxml2-dev libgnutls28-dev libtag1-dev zlib1g-dev libdav1d-dev libgcrypt20-dev libspeexdsp-dev > /dev/null
 
 mkdir -p "$work" && cd "$work"
 fetch() { [ -f "$(basename "$1")" ] || wget -q "$1"; echo "$2  $(basename "$1")" | sha256sum -c -; }
 fetch "https://ffmpeg.org/releases/ffmpeg-$ffmpeg_version.tar.xz" "f9514e0d3515aee5a271283df71636e1d1ff7274b15853bcd84e144be416ab07"
-fetch "https://download.videolan.org/pub/videolan/vlc/$vlc_version/vlc-$vlc_version.tar.xz" "24dbbe1d7dfaeea0994d5def0bbde200177347136dbfe573f5b6a4cee25afbb0"
+fetch "https://download.videolan.org/pub/videolan/vlc/$vlc_version/vlc-$vlc_version.tar.xz" "e891cae6aa3ccda69bf94173d5105cbc55c7a7d9b1d21b9b21666e69eff3e7e0"
 
 prefix="$work/prefix"
 rm -rf "$prefix" "ffmpeg-$ffmpeg_version" "vlc-$vlc_version"
@@ -133,7 +134,7 @@ bad=$(grep -rlE "$marker|libavcodec license: GPL|libavutil license: GPL" "$out/l
 # What must be there for a player to be worth shipping.
 for needed in demux/libmp4_plugin demux/libmkv_plugin demux/libts_plugin demux/libogg_plugin codec/libavcodec_plugin \
               codec/libsubsdec_plugin codec/liblibass_plugin text_renderer/libfreetype_plugin audio_output/libpulse_plugin \
-              audio_output/libalsa_plugin audio_output/libamem_plugin audio_filter/libequalizer_plugin video_output/libvmem_plugin access/libfilesystem_plugin access/libhttps_plugin access/libcdda_plugin; do
+              audio_output/libalsa_plugin audio_output/libamem_plugin audio_filter/libequalizer_plugin audio_filter/libspeex_resampler_plugin video_output/libvmem_plugin access/libfilesystem_plugin access/libhttps_plugin access/libcdda_plugin; do
   [ -f "$plugins/$needed.so" ] || { echo "No $needed"; exit 1; }
 done
 grep -q "libavcodec license: LGPL" "$out"/lib/libavcodec.so.* || { echo "FFmpeg does not say LGPL"; exit 1; }
