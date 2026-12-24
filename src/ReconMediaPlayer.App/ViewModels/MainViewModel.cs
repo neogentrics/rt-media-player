@@ -421,6 +421,7 @@ public partial class MainViewModel : ObservableObject
         KeepSound(settings);
         settings.VisualiserStyle = VisualStyleIndex;
         settings.CalmVisuals = _calmChosen;
+        settings.VisualsOnStage = VisualsOnStage;
         settings.RememberRecent = RememberRecent;
         settings.AppLink = AppLinkOn;
         settings.Recent = Library.Recent.ToList();
@@ -458,6 +459,7 @@ public partial class MainViewModel : ObservableObject
         OutputDevice = settings.OutputDevice ?? "";
         SkinChoice = settings.Skin ?? "";
         RestoreSound(settings);
+        VisualsOnStage = settings.VisualsOnStage;
         RestoreVisuals(settings.VisualiserStyle, settings.CalmVisuals,
             OperatingSystem.IsWindows() && !Views.WindowShape.Animations());
         Library.Recent = RememberRecent
@@ -723,6 +725,8 @@ public partial class MainViewModel : ObservableObject
     private void OnStateChanged()
     {
         IsPlaying = Engine.State == PlayerState.Playing;
+        SoundToDraw = Engine.State is PlayerState.Playing or PlayerState.Paused && Engine.Path is { } now
+            && MediaFiles.IsSound(now) && !WebAddress.Is(now) && !IsDiscTrack(now);
         // The sleep timer turns the sound down: playing again, or pausing after it, brings it back.
         if (Engine.State is PlayerState.Paused or PlayerState.Playing && SleepIndex == 0) Engine.Fade = 1;
         switch (Engine.State)

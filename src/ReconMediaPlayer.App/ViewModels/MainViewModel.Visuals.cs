@@ -8,6 +8,9 @@ public partial class MainViewModel
 {
     [ObservableProperty] private int _visualStyleIndex;
     [ObservableProperty] private bool _calmVisuals;
+    [ObservableProperty] private bool _visualsOnStage = true;
+    /// <summary>A sound file on this computer is playing or paused, so its sound can be drawn.</summary>
+    [ObservableProperty] private bool _soundToDraw;
     private bool? _calmChosen;
     private bool _restoringCalm;
 

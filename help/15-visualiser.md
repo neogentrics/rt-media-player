@@ -1,6 +1,6 @@
 # Visualiser
 
-The sound, drawn. Open it from the **View** menu, or **Settings**, *Visualiser…*.
+The sound, drawn. While a sound file plays it moves behind the title in the main window. **View**, *Visualiser in the window* turns that off, and *Visualiser style* chooses the look. It also has a window of its own: **View** menu, or **Settings**, *Visualiser…*.
 
 - **Bars** shows how loud each part of the range is, low notes on the left.
 - **Scope** shows the shape of the sound.

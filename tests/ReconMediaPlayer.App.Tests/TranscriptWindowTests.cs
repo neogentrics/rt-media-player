@@ -63,4 +63,36 @@ public sealed class TranscriptWindowTests : IDisposable
         Assert.Equal("The words being said", window.Model.SpokenLine);
         window.Close();
     }
+
+    [AvaloniaFact]
+    public async Task TheVisualiserPlaysInTheMainWindowWhileSoundPlays()
+    {
+        var path = Recording();
+        var store = new SessionStore(Path.Combine(_folder, "data"));
+        store.Save(new Settings { TutorialSkipped = true, SeenVersion = "9.0.0", CalmVisuals = false });
+        var window = new MainWindow(new PlayerEngine("--aout=dummy"), store);
+        window.PickPlaylistPath = () => Task.FromResult<string?>(null);
+        window.OfferSaveAs = _ => Task.FromResult(false);
+        window.Show();
+        Assert.Null(window.StageView);
+
+        window.Model.Open([path]);
+        var end = DateTime.UtcNow.AddSeconds(20);
+        while (window.StageView is null)
+        {
+            Assert.True(DateTime.UtcNow < end, "Timed out");
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(20);
+        }
+
+        window.Model.CalmVisuals = true;
+        Assert.Null(window.StageView);
+        window.Model.CalmVisuals = false;
+        Assert.NotNull(window.StageView);
+
+        window.Commands.Single(c => c.Name == "Visualiser in the window").Run();
+        Assert.Null(window.StageView);
+        window.Close();
+        Assert.False(store.Load().VisualsOnStage);
+    }
 }

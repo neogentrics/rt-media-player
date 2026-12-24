@@ -37,6 +37,7 @@ public partial class MainWindow : Window
         Localizer.Follow(this);
         _engine = engine;
         _visuals = new VisualFeed(engine);
+        FollowStageVisual();
         Model = new MainViewModel(engine, store?.Folder) { Updater = updater };
         DataContext = Model;
 

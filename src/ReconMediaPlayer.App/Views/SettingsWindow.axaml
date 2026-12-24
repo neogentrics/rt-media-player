@@ -89,6 +89,14 @@
                             IsVisible="{Binding IsMeasuring}"/>
                 </WrapPanel>
                 <TextBlock Classes="note" Text="{Binding Message}" AutomationProperties.LiveSetting="Polite" IsVisible="{Binding IsMeasuring}"/>
+                <CheckBox IsChecked="{Binding VisualsOnStage}" AutomationProperties.Name="Visualiser in the window while music plays">
+                    <TextBlock Text="Visualiser in the window while music plays" TextWrapping="Wrap"/>
+                </CheckBox>
+                <Grid ColumnDefinitions="110,*">
+                    <TextBlock Classes="label" Text="Style"/>
+                    <ComboBox Grid.Column="1" AutomationProperties.Name="Visualiser style"
+                              ItemsSource="{Binding VisualStyles}" SelectedIndex="{Binding VisualStyleIndex}"/>
+                </Grid>
                 <WrapPanel ItemSpacing="14" LineSpacing="8">
                     <Button Name="VisualiserButton" Content="Visualiser…" AutomationProperties.Name="Open the visualiser"/>
                     <CheckBox Content="Calm mode" IsChecked="{Binding CalmVisuals}" AutomationProperties.Name="Calm mode: nothing moves"/>

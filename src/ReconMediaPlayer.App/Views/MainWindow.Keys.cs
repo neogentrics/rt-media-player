@@ -61,6 +61,7 @@ public partial class MainWindow
             new("Mute or unmute", "M", () => Model.Muted = !Model.Muted, Key.M),
             new("Open the equaliser", "", ShowEqualiser),
             new("Open the visualiser", "", ShowVisualiser),
+            new("Visualiser in the window", "", () => Model.VisualsOnStage = !Model.VisualsOnStage),
             new("Add a skin", "", () => _ = PickSkin(this)),
             new("Mini-player", "Ctrl+M", ToggleMiniPlayer, Key.M, ctrl),
             new("Plain window", "Esc in a skin", LeaveSkin),
