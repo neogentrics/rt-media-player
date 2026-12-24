@@ -56,6 +56,7 @@ public partial class MainWindow
         var depth = _depth = Depth.For(CurrentTheme, skin, look);
 
         DressWindow(this, skin);
+        DressShared(SharedButtons.For(CurrentTheme.Id, Model.ColourSafe));
         var flat = depth.Flat;
         var dark = skin.PanelDark;
 

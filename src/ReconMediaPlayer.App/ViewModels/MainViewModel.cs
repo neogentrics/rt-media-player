@@ -176,6 +176,9 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private int _layoutIndex;
 
+    /// <summary>Play, pause and stop in blue, orange and purple.</summary>
+    [ObservableProperty] private bool _colourSafe;
+
     public IReadOnlyList<double> Speeds { get; } = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0];
 
     [ObservableProperty] private IReadOnlyList<string> _repeatChoices = Said("Repeat off", "Repeat all", "Repeat one");
@@ -458,6 +461,7 @@ public partial class MainViewModel : ObservableObject
         KeepSound(settings);
         settings.VisualiserStyle = VisualStyleIndex;
         settings.CalmVisuals = _calmChosen;
+        settings.ColourSafe = ColourSafe;
         settings.VisualsOnStage = VisualsOnStage;
         settings.RememberRecent = RememberRecent;
         settings.AppLink = AppLinkOn;
@@ -497,6 +501,7 @@ public partial class MainViewModel : ObservableObject
         SkinChoice = settings.Skin ?? "";
         RestoreSound(settings);
         VisualsOnStage = settings.VisualsOnStage;
+        ColourSafe = settings.ColourSafe;
         RestoreVisuals(settings.VisualiserStyle, settings.CalmVisuals,
             OperatingSystem.IsWindows() && !Views.WindowShape.Animations());
         Library.Recent = RememberRecent

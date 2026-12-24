@@ -49,6 +49,9 @@ public sealed class Settings
     public int VisualiserStyle { get; set; }
     /// <summary>No movement in the visualiser. Null: as the system's animation setting says.</summary>
     public bool? CalmVisuals { get; set; }
+
+    /// <summary>The player buttons in colour-safe colours.</summary>
+    public bool ColourSafe { get; set; }
     /// <summary>The visualiser behind the title in the main window while a sound file plays.</summary>
     public bool VisualsOnStage { get; set; } = true;
     public bool EqualiserOn { get; set; }
