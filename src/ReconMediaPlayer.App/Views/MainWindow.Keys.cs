@@ -188,6 +188,11 @@ public partial class MainWindow
 
     private void ToggleSubtitles()
     {
+        if (Model.HasTranscript)
+        {
+            Flash(Words.T(Model.ToggleTranscript() ? "Subtitles on" : "Subtitles off"));
+            return;
+        }
         Model.RefreshTracks();
         if (Model.SubtitleTracks.Count == 0)
         {

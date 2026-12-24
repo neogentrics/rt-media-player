@@ -182,6 +182,9 @@
                             <TextBlock Name="DetailsText" Text="{Binding Details}" FontSize="14"
                                        TextAlignment="Center" TextWrapping="Wrap"
                                        IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                            <TextBlock Name="SpokenText" Text="{Binding SpokenLine}" FontSize="{Binding SpokenSize}"
+                                       TextAlignment="Center" TextWrapping="Wrap" MaxLines="5"
+                                       IsVisible="{Binding SpokenLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                             <StackPanel Name="BigClock" Orientation="Horizontal" Spacing="8">
                                 <TextBlock Name="BigTime" Text="{Binding PositionText}" FontSize="36" FontWeight="Light"/>
                                 <TextBlock Name="BigLength" Text="{Binding DurationText, StringFormat='of {0}'}" FontSize="13"

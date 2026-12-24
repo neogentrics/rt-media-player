@@ -338,7 +338,17 @@ public partial class MainViewModel : ObservableObject
             Message = Words.T("Play a video first, then add its subtitles.");
             return;
         }
-        foreach (var path in paths) Engine.AddSubtitleFile(path);
+        foreach (var path in paths)
+        {
+            // A sound file has no picture for the engine to draw on: the player shows the lines.
+            if (Engine.Path is { } playing && MediaFiles.IsSound(playing) && Transcript.Reads(path))
+            {
+                if (Transcript.Load(path) is not { } words) continue;
+                (_transcript, _transcriptFor, _transcriptHidden) = (words, _shown, false);
+                Speak();
+            }
+            else Engine.AddSubtitleFile(path);
+        }
     }
 
     /// <summary>Reads the tracks of what is playing, when the person asks to see them.</summary>
@@ -375,6 +385,7 @@ public partial class MainViewModel : ObservableObject
 
     private void ApplySubtitleStyle()
     {
+        OnPropertyChanged(nameof(SpokenSize));
         if (SubtitleSizeIndex < 0 || SubtitleColourIndex < 0) return;
         Engine.SubtitleStyle = new SubtitleStyle(Scales[SubtitleSizeIndex], Colours[SubtitleColourIndex]);
     }
@@ -637,6 +648,7 @@ public partial class MainViewModel : ObservableObject
         {
             ApplySound(item);
             Engine.Open(item.Path, _droppedSubtitles, start);
+            ReadTranscript(item, _droppedSubtitles);
             _droppedSubtitles = [];
             ReadTags(item, played: true);
             return;
@@ -653,7 +665,11 @@ public partial class MainViewModel : ObservableObject
 
     private void Show(QueueItem? item)
     {
-        if (item != _shown) LeaveBook();
+        if (item != _shown)
+        {
+            LeaveBook();
+            ForgetTranscript();
+        }
         _shown = item;
         Title = item?.Title ?? Nothing;
         Details = "";
@@ -737,6 +753,7 @@ public partial class MainViewModel : ObservableObject
         if (Engine.Position > TimeSpan.Zero) _failures = 0;
         SetTime(Engine.Position, Engine.Duration);
         FollowBook();
+        Speak();
     }
 
     private void SetTime(TimeSpan position, TimeSpan duration)

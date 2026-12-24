@@ -229,7 +229,7 @@ public partial class MainWindow
         Recess.BoxShadow = Shadows(d.Flat, "inset 0 6 22 0 #D9000000, inset 0 0 0 1 #FF000000");
         Recess.BorderThickness = new Thickness(d.Flat ? 1 : 0);
         Recess.BorderBrush = Brushes.White;
-        TitleText.Foreground = Brush(d.ScreenText);
+        TitleText.Foreground = SpokenText.Foreground = Brush(d.ScreenText);
         NowLabel.Foreground = BigTime.Foreground = Brush(d.ScreenAccent);
         DetailsText.Foreground = BigLength.Foreground = Brush(d.ScreenSoft);
     }

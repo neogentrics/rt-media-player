@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - **Linked apps** (off until you turn it on in Settings): other Recon Towers apps on this computer can link with the player, after you say yes, and ask it to play a file.
+- **Transcripts:** a `.srt` or `.vtt` file beside a sound file shows its lines as it plays. **V** hides them.
 - **Recon Towers apps**, the icon at the top right and in the Tools menu: which apps are on this computer and whether each is linked.
 
 ### Changed
