@@ -51,6 +51,10 @@ jobs:
     - name: Try the main jobs
       run: bash scripts/try-main-jobs.sh "$RUNNER_TEMP/tried" $PLAYER
 
+    - name: Photograph the looks
+      if: ${{ !cancelled() }}
+      run: bash scripts/look-shots.sh "$RUNNER_TEMP/tried/looks" $PLAYER
+
     - uses: actions/upload-artifact@v7
       if: always()
       with:
