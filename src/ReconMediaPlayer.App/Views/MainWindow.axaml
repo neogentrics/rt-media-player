@@ -286,10 +286,6 @@
                                    MinWidth="40" TextAlignment="Right"/>
                     </Grid>
                         <StackPanel Name="LeftGroup" Grid.Row="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left">
-                            <Button Theme="{StaticResource Round}" AutomationProperties.Name="Stop" ToolTip.Tip="Stop (S)"
-                                    Command="{Binding StopCommand}">
-                                <PathIcon Classes="mark" Data="{StaticResource StopIcon}"/>
-                            </Button>
                             <ToggleButton Name="ListButton" Theme="{StaticResource RoundToggle}" IsChecked="{Binding ShowQueue}"
                                           AutomationProperties.Name="Show the playlist" ToolTip.Tip="Show the playlist (Q)">
                                 <PathIcon Classes="mark" Data="{StaticResource ListIcon}"/>
@@ -309,9 +305,13 @@
                                         IsVisible="{Binding !IsPlaying}" Command="{Binding PlayPauseCommand}">
                                     <PathIcon Classes="mark big" Margin="3,0,0,0" Data="{StaticResource PlayIcon}"/>
                                 </Button>
-                                <Button Theme="{StaticResource Orb}" AutomationProperties.Name="Pause" ToolTip.Tip="Pause (Space)"
+                                <Button Name="PauseButton" Theme="{StaticResource Orb}" Classes="playing" AutomationProperties.Name="Pause" ToolTip.Tip="Pause (Space)"
                                         IsVisible="{Binding IsPlaying}" Command="{Binding PlayPauseCommand}">
                                     <PathIcon Classes="mark big" Data="{StaticResource PauseIcon}"/>
+                                </Button>
+                                <Button Name="StopButton" Theme="{StaticResource Round}" AutomationProperties.Name="Stop" ToolTip.Tip="Stop (S)"
+                                        Command="{Binding StopCommand}">
+                                    <PathIcon Classes="mark" Data="{StaticResource StopIcon}"/>
                                 </Button>
                                 <Button Theme="{StaticResource Round}" AutomationProperties.Name="Next" ToolTip.Tip="Next (N)"
                                         Command="{Binding NextCommand}">

@@ -14,18 +14,23 @@ public partial class VisualiserWindow : Window
     {
         Localizer.Follow(this);
         DataContext = model;
-        View = new VisualiserView(feed, () => (VisualStyle)model.VisualStyleIndex, () => model.CalmVisuals, colour);
+        View = new VisualiserView(feed, () => (VisualStyle)model.VisualStyleIndex, () => model.CalmVisuals, colour)
+        {
+            Preview = () => !model.IsPlaying
+        };
         Stage.Child = View;
         void Tell()
         {
             Note.Text = model.CalmVisuals ? Words.T("Calm mode is on: nothing moves.")
                 : !feed.Available ? Words.T("The visualiser works with files, not with discs or web addresses.")
+                : !model.IsPlaying ? Words.T("A preview. Play a sound file to see it move with the music.")
                 : "";
             Note.IsVisible = Note.Text.Length > 0;
         }
         void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            if (e.PropertyName is nameof(MainViewModel.CalmVisuals) or nameof(MainViewModel.Title) or nameof(MainViewModel.LanguageSetting)) Tell();
+            if (e.PropertyName is nameof(MainViewModel.CalmVisuals) or nameof(MainViewModel.Title) or nameof(MainViewModel.LanguageSetting)
+                or nameof(MainViewModel.IsPlaying)) Tell();
         }
         model.PropertyChanged += Changed;
         Closed += (_, _) => model.PropertyChanged -= Changed;

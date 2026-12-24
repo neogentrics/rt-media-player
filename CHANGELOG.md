@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Recon Towers apps.** The new icon at the top right shows what is on this computer.
 - **Transcripts.** A `.srt` or `.vtt` file next to a recording shows its words as it plays.
 - **Visualiser in the main window.** It moves behind the title while music plays. View menu turns it off.
+- **Play controls.** A Stop button in every layout, a different colour while playing, and buttons that answer the pointer.
 
 ### Added
 - **Linked apps** (off until you turn it on in Settings): other Recon Towers apps on this computer can link with the player, after you say yes, and ask it to play a file.

@@ -76,4 +76,44 @@ public sealed class VisualiserTests : IDisposable
         Assert.Equal(2, Store.Load().VisualiserStyle);
         Assert.False(Store.Load().CalmVisuals);
     }
+
+    [AvaloniaFact]
+    public void WithNoMusicTheWindowPreviewsEachStyle()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "rmp-preview-" + Guid.NewGuid().ToString("N"));
+        var store = new SessionStore(folder);
+        store.Save(new Settings { TutorialSkipped = true, SeenVersion = "9.0.0", CalmVisuals = false });
+        var window = new MainWindow(new PlayerEngine("--aout=dummy"), store);
+        window.Show();
+        window.ShowVisualiser();
+        var view = window.OpenVisualiser!.View;
+
+        view.Tick();
+        var first = view.Shown.ToArray();
+        for (var i = 0; i < 12; i++) view.Tick();
+        Assert.Contains(view.Shown, b => b > 100);
+        Assert.NotEqual(first, view.Shown);
+
+        window.Model.CalmVisuals = true;
+        view.Tick();
+        Assert.All(view.Shown, b => Assert.Equal(0, b));
+        window.Close();
+        Directory.Delete(folder, true);
+    }
+
+    [AvaloniaFact]
+    public void TheUsualLayoutHasAStopButtonAndPauseLooksDifferentFromPlay()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "rmp-stop-" + Guid.NewGuid().ToString("N"));
+        var store = new SessionStore(folder);
+        store.Save(new Settings { TutorialSkipped = true, SeenVersion = "9.0.0" });
+        var window = new MainWindow(new PlayerEngine("--aout=dummy"), store);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(window.FindControl<Button>("StopButton")!.IsEffectivelyVisible);
+        Assert.Contains("playing", window.FindControl<Button>("PauseButton")!.Classes);
+        window.Close();
+        Directory.Delete(folder, true);
+    }
 }

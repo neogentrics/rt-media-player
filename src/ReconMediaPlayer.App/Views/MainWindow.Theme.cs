@@ -134,6 +134,7 @@ public partial class MainWindow
         Resources["PickedText"] = Brush(depth.PickedText);
         Resources["PickedShadow"] = Shadows(flat, "inset 0 1 0 0 #66FFFFFF, 0 2 5 0 #80000000");
         Resources["OrbMark"] = Brush(depth.OrbMark);
+        Resources["HoverRing"] = Brush(depth.OrbMiddle);
         Resources["OrbFill"] = crystal is not null ? Conic(crystal.PlayRim, Crystal.PlayFrom)
             : flat ? Brush(depth.OrbMiddle) : Radial(depth.OrbLight, depth.OrbMiddle, depth.OrbDark, 0.5, 0.78);
         Resources["OrbCentre"] = crystal is null ? Brushes.Transparent : Brush(crystal.PlayCentre);
