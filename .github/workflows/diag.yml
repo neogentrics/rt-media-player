@@ -1,0 +1,37 @@
+name: diag
+on:
+  push:
+    branches: [ 'diag/win-tests' ]
+permissions:
+  contents: read
+jobs:
+  win:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [ solution, core-alone ]
+    env:
+      RMP_ALLOW_UNSUPPORTED_OS: '1'
+      RMP_REQUIRE_FFMPEG: '1'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - run: choco install ffmpeg -y --no-progress
+    - run: dotnet build ReconMediaPlayer.sln --configuration Release
+    - name: Test six times
+      shell: bash
+      run: |
+        target=ReconMediaPlayer.sln
+        if [ "${{ matrix.what }}" = core-alone ]; then target=tests/ReconMediaPlayer.Core.Tests; fi
+        failed=0
+        for i in 1 2 3 4 5 6; do
+          echo "== run $i"
+          dotnet test $target --configuration Release --no-build --blame-hang-timeout 5m > log$i.txt 2>&1 || failed=$((failed+1))
+          grep -E -A2 "\[FAIL\]|Error Message|Passed!|Failed!" log$i.txt || true
+        done
+        echo "FAILED RUNS: $failed of 6"

@@ -155,12 +155,19 @@ public sealed class PlayerEngineTests : IDisposable
         return null;
     }
 
-    private static async Task Until(Func<bool> condition)
+    private async Task Until(Func<bool> condition)
     {
-        var end = DateTime.UtcNow.AddSeconds(20);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var (last, gap) = (TimeSpan.Zero, TimeSpan.Zero);
+        var seen = new List<string>();
         while (!condition())
         {
-            Assert.True(DateTime.UtcNow < end, "Timed out");
+            var now = clock.Elapsed;
+            if (now - last > gap) gap = now - last;
+            last = now;
+            var at = $"{Colour() ?? "-"}@{(int)_engine.Position.TotalSeconds}";
+            if (seen.Count == 0 || seen[^1] != at) seen.Add(at);
+            Assert.True(clock.Elapsed.TotalSeconds < 20, $"DIAG state {_engine.State} at {_engine.Position} of {_engine.Duration}, decoded {_engine.Decoded}, longest gap {gap.TotalMilliseconds:0} ms, seen {string.Join(' ', seen)}");
             await Task.Delay(20);
         }
     }
