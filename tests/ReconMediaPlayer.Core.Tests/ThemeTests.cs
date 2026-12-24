@@ -13,7 +13,7 @@ public class ThemeTests
         using var theLock = JsonDocument.Parse(ReconThemes.Text("theme.lock"));
         var files = theLock.RootElement.GetProperty("files").EnumerateObject().ToList();
 
-        Assert.Equal(["theme.css", "themes.json", "crystal.json", "crystal-colors.json", "fonts.json"], files.Select(f => f.Name));
+        Assert.Equal(["theme.css", "themes.json", "crystal.json", "crystal-colors.json", "fonts.json", "shell-colors.json"], files.Select(f => f.Name));
         foreach (var file in files)
         {
             var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(ReconThemes.Text(file.Name))));

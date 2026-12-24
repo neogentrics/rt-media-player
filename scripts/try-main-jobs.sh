@@ -124,9 +124,8 @@ check "The close button closes the player" quit
 start "$@" "$work/songs/1 first.mp3" "$work/songs/2 second.mp3"
 shot 10-songs
 check "Opening two songs plays the first" sounds 660
-# A modifier left down by an earlier key would make this Alt+F1.
-xdotool keyup alt keyup ctrl keyup super; xdotool key --clearmodifiers F1; sleep 3; shot 10b-f1
-front "Help Center" || echo "      keys held down: $(xinput query-state 'Virtual core keyboard' 2>/dev/null | grep -o 'key\[[0-9]*\]=down' | tr '\n' ' ')" | tee -a "$report"
+# F1 by its key number (67): asked for by name, xdotool presses Alt first on some keyboard maps.
+xdotool key 67; sleep 3; shot 10b-f1
 check "F1 opens Help on a freshly opened player" front "Help Center"
 front "Help Center" && { xdotool key Escape; sleep 1.5; }
 click 631 623
@@ -145,7 +144,7 @@ click 994 16; sleep 1; shot 13-preferences
 check "The gear opens Preferences" front "Preferences"
 xdotool key Escape; sleep 1.5
 check "Esc closes Preferences" back
-xdotool keyup alt keyup ctrl keyup super; xdotool key --clearmodifiers F1; sleep 2; shot 14-help
+xdotool key 67; sleep 2; shot 14-help
 check "F1 opens Help" front "Help Center"
 xdotool key Escape; sleep 1.5
 check "Esc closes Help" back
@@ -165,6 +164,14 @@ start "$@"
 shot 17-reopened
 xdotool key space; sleep 2
 check "Play after reopening plays what was there" sounds
+quit >/dev/null
+
+# --- the colour-safe buttons, to be looked at
+sed -i 's/"ColourSafe": *false/"ColourSafe": true/' "$work/data/settings.json"
+grep -q '"ColourSafe": *true' "$work/data/settings.json" || echo "      colour-safe could not be set" | tee -a "$report"
+start "$@"
+xdotool key space; sleep 2; shot 18-colour-safe-playing
+xdotool key space; sleep 1.5; shot 19-colour-safe-paused
 quit >/dev/null
 
 cp "$work/data/settings.json" "$out/settings-after.json" 2>/dev/null

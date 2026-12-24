@@ -185,6 +185,8 @@
                     <StackPanel Classes="section" Spacing="8">
                 <TextBlock Classes="heading" Text="Accessibility"/>
                 <CheckBox Content="Calm mode" IsChecked="{Binding CalmVisuals}" AutomationProperties.Name="Calm mode: nothing moves"/>
+                <CheckBox Content="Colour-safe buttons" IsChecked="{Binding ColourSafe}" AutomationProperties.Name="Colour-safe buttons"/>
+                <TextBlock Classes="note" Text="Play, pause and stop turn blue, orange and purple."/>
                 <TextBlock Classes="note" Text="Calm mode stops the visualiser and other movement. High Contrast and typefaces that are easier to read are under Theme."/>
                 <Button Name="AccessThemeButton" Content="Theme" AutomationProperties.Name="Theme"/>
                     </StackPanel>
