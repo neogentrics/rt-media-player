@@ -183,6 +183,9 @@ start "$@"
 shot 20-drive-entry
 # Its place: under Playlists.
 click 60 213; sleep 2; shot 21-drive-page
+# The window is still maximised from earlier, so Play all is here.
+click 240 101
+check "Play all plays the disc in the drive" sounds 550
 quit >/dev/null
 unset RMP_DISC_VOLUMES
 
