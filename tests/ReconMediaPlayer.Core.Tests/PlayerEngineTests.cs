@@ -4,8 +4,10 @@ using ReconMediaPlayer.TestMedia;
 
 namespace ReconMediaPlayer.Core.Tests;
 
-public sealed class PlayerEngineTests : IDisposable
+public class PlayerEngineTests : IDisposable
 {
+    public static IEnumerable<object[]> Times => Enumerable.Range(1, 40).Select(n => new object[] { n });
+
     private readonly string _folder = Directory.CreateTempSubdirectory("rmp-test-").FullName;
     private readonly PlayerEngine _engine = new("--aout=dummy");
 
@@ -39,8 +41,9 @@ public sealed class PlayerEngineTests : IDisposable
         Assert.InRange(_engine.Duration.TotalSeconds, 7.5, 8.5);
     }
 
-    [Fact]
-    public async Task ThePictureFollowsASeek()
+    [Theory]
+    [MemberData(nameof(Times))]
+    public async Task ThePictureFollowsASeek(int time)
     {
         _engine.Open(Make("clip.avi", seconds: 8));
         await Until(() => Colour() == "red");
@@ -54,8 +57,9 @@ public sealed class PlayerEngineTests : IDisposable
     [Fact]
     public void HardwareDecodingIsOffUntilChosen() => Assert.False(_engine.HardwareDecoding);
 
-    [Fact]
-    public async Task VideoStillPlaysWithHardwareDecodingOnAndSwitchesWhilePlaying()
+    [Theory]
+    [MemberData(nameof(Times))]
+    public async Task VideoStillPlaysWithHardwareDecodingOnAndSwitchesWhilePlaying(int time)
     {
         // No graphics card here, so the engine falls back to software: this proves the switch
         // does not break playing, not that a card is used.
@@ -172,3 +176,10 @@ public sealed class PlayerEngineTests : IDisposable
         }
     }
 }
+
+public class Stress1 : PlayerEngineTests;
+public class Stress2 : PlayerEngineTests;
+public class Stress3 : PlayerEngineTests;
+public class Stress4 : PlayerEngineTests;
+public class Stress5 : PlayerEngineTests;
+public class Stress6 : PlayerEngineTests;

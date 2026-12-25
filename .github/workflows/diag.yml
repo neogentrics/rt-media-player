@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [ one, two, three ]
+        what: [ one, two ]
     env:
       RMP_ALLOW_UNSUPPORTED_OS: '1'
       RMP_REQUIRE_FFMPEG: '1'
@@ -23,14 +23,9 @@ jobs:
         dotnet-version: 10.0.x
     - run: choco install ffmpeg -y --no-progress
     - run: dotnet build ReconMediaPlayer.sln --configuration Release
-    - name: Playback tests twenty times
+    - name: The two video tests, many times at once
       shell: bash
       run: |
-        failed=0
-        for i in $(seq 1 20); do
-          dotnet test tests/ReconMediaPlayer.Core.Tests --configuration Release --no-build --blame-hang-timeout 5m --logger "console;verbosity=normal" > log.txt 2>&1 || failed=$((failed+1))
-          echo "== run $i"
-          grep -E -A6 "\[FAIL\]|DIAG|^  Failed |Error Message" log.txt || true
-          grep -E "AListenerThatFailed|Total tests|^ +Failed:" log.txt || true
-        done
-        echo "FAILED RUNS: $failed of 20"
+        dotnet test tests/ReconMediaPlayer.Core.Tests --configuration Release --no-build --blame-hang-timeout 5m --filter "FullyQualifiedName~Stress&(FullyQualifiedName~SwitchesWhilePlaying|FullyQualifiedName~ThePictureFollowsASeek)" > log.txt 2>&1 || true
+        grep -E -A6 "DIAG|Error Message" log.txt | head -150 || true
+        grep -E "Passed!|Failed!|Total tests" log.txt || true
