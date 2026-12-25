@@ -18,6 +18,7 @@ public partial class MainWindow
 {
     private Skin? _skin;
     private Depth? _depth;
+    private PopupSurface? _surface;
 
     public Skin Skin => _skin!;
 
@@ -61,6 +62,7 @@ public partial class MainWindow
         var look = strong ? Look.Solid : (Look)Model.LookIndex;
         var skin = _skin = Skin.For(CurrentTheme, look);
         var depth = _depth = Depth.For(CurrentTheme, skin, look);
+        _surface = PopupSurface.For(CurrentTheme, skin, depth, look);
 
         DressWindow(this, skin);
         var corners = skin.Corners;
@@ -279,8 +281,9 @@ public partial class MainWindow
         });
     }
 
-    private static void DressWindow(Window window, Skin skin)
+    private void DressWindow(Window window, Skin skin)
     {
+        LaySurface(window);
         window.RequestedThemeVariant = Variant(skin.PageDark);
         window.Background = skin.Desk is { } desk ? Brush(desk) : Brush(skin.Page);
         window.Foreground = Brush(skin.Text);
@@ -289,6 +292,31 @@ public partial class MainWindow
         window.Resources["OverlayCornerRadius"] = new CornerRadius(skin.Corners.Box);
         Dress(window.Resources, skin.Text, skin.Accent, skin.OnAccent, skin.Selection, skin.Border,
             Brush(skin.Page), Brush(skin.Selection), Brush(skin.Selection));
+    }
+
+    // The look's texture, behind what a pop-up holds.
+    private void LaySurface(Window window)
+    {
+        if (window == this || window.Content is not Control content) return;
+        if (content is not Panel { Name: "PopupSurface" } surface)
+        {
+            window.Content = null;
+            var wash = new Border { IsHitTestVisible = false };
+            wash.SizeChanged += (_, _) => Facet(wash);
+            surface = new Panel
+            {
+                Name = "PopupSurface",
+                Children = { new Border { IsHitTestVisible = false }, wash, new Border { IsHitTestVisible = false }, content }
+            };
+            window.Content = surface;
+        }
+        var layers = surface.Children.OfType<Border>().Take(3).ToList();
+        var layer = _surface?.Layer;
+        layers[0].Background = layer is null ? null : Brush(layer.Tint);
+        layers[1].Tag = layer?.Wash;
+        layers[1].Background = null;
+        Facet(layers[1]);
+        layers[2].Background = layer is null ? null : Pattern(layer);
     }
 
     // The glass screen: black behind a picture, otherwise lit from within, with a slant of glare.
