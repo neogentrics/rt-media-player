@@ -9,6 +9,6 @@ Choose File, Open web address (Ctrl+L), paste a link to a video, a sound file or
 
 ## When it is fetched
 
-Only when you press Play here. Nothing is fetched in the background, and a playlist or the playlist saved from last time never reaches out by itself.
+Only when you press Play here. Nothing is fetched in the background, and a playlist never reaches out by itself.
 
 [[button: Open web address | web-address]]

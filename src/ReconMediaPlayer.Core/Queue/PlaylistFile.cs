@@ -28,14 +28,6 @@ public sealed class PlaylistFile
         Stamp = Path is null ? null : StampOf(Path);
     }
 
-    /// <summary>Brings back what <see cref="Path"/>, <see cref="Stamp"/> and <see cref="Held"/> said last time.</summary>
-    public void Restore(string? path, string? stamp, IEnumerable<string> held)
-    {
-        _held = held.ToList();
-        Path = path;
-        Stamp = stamp;
-    }
-
     /// <summary>The same file under a new name.</summary>
     public void Moved(string path) => Path = System.IO.Path.GetFullPath(path);
 

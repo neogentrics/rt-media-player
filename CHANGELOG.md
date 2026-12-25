@@ -9,11 +9,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### In short
 
+- The play queue now starts empty. Saved playlists are kept.
 - Mute and the volume now count from the first moment of a song.
 - A DVD, Blu-ray or data disc is named for what it is, and any disc can be ejected.
 - About, Theme, Preferences and the other windows show the look's texture.
 
 ### Fixed
+- **Play queue:** it came back every time the player started. It is now empty at each start, including a queue saved by an earlier version. Saved playlists, settings, Recent and your place in audiobooks are kept, and closing still asks about a playlist you built and never saved. ([#128](https://github.com/neogentrics/rt-media-player/issues/128))
 - **Mute:** pressing mute, or starting the player muted, could be let go by for a moment as a song started. ([#124](https://github.com/neogentrics/rt-media-player/issues/124))
 - **Discs:** a DVD or Blu-ray was reported as "No Audio CD in the drive". The drive's page now shows the disc's own name and says what kind it is, and "No disc in the drive" is only for an empty drive. ([#123](https://github.com/neogentrics/rt-media-player/issues/123))
 - **Eject:** there was no way to eject a disc that was not an Audio CD. There is now a button beside each drive in the side bar, the button on its page and File, Eject the disc. ([#122](https://github.com/neogentrics/rt-media-player/issues/122))

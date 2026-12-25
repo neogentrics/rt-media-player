@@ -56,7 +56,7 @@ public partial class App : Application
             var updater = LooseUpdater.Marked(AppContext.BaseDirectory)
                 ?? LooseUpdater.ForThisCopy(installed.Version, Environment.GetEnvironmentVariable("APPIMAGE")) ?? (IUpdater)installed;
             if (unsupported is not null) updater = new NoUpdates(updater.Version, Words.T(unsupported));
-            var window = new MainWindow(engine, store, restoreQueue: args.Length == 0, updater: updater);
+            var window = new MainWindow(engine, store, updater: updater);
             // Only the one player listens for linked apps: a second one has no place of its own to.
             if (Program.Running is not null)
             {

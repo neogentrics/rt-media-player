@@ -188,14 +188,14 @@ quit >/dev/null
 start "$@"
 shot 17-reopened
 xdotool key space; sleep 2
-check "Play after reopening plays what was there" sounds
+check "The play queue is empty after reopening" silent
 quit >/dev/null
 
 # --- the colour-safe buttons, to be looked at
 sed -i 's/"ColourSafe": *false/"ColourSafe": true/' "$work/data/settings.json"
 grep -q '"ColourSafe": *true' "$work/data/settings.json" || echo "      colour-safe could not be set" | tee -a "$report"
-start "$@"
-xdotool key space; sleep 2; shot 18-colour-safe-playing
+start "$@" "$work/songs/1 first.mp3"
+shot 18-colour-safe-playing
 xdotool key space; sleep 1.5; shot 19-colour-safe-paused
 quit >/dev/null
 
