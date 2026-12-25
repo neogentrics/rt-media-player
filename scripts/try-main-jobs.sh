@@ -220,13 +220,14 @@ unset RMP_DISC_VOLUMES
 export RMP_DISC_VOLUMES="$work/dvd"
 start "$@"
 click 60 213; sleep 2; shot 27-dvd-page
-click 240 101; sleep 3; shot 28-dvd-playing
+# Under the disc's name, so lower than a CD's Play all.
+click 240 129; sleep 3; shot 28-dvd-playing
 check "Play the DVD plays the main video" sounds 440
 sleep 19; shot 29-dvd-second-part
 check "The DVD plays on into its second part" sounds 550
-click 800 662; sleep 2; shot 30-dvd-jumped
+click 911 848; sleep 2; shot 30-dvd-jumped
 check "Jumping forward on the time bar reaches the third part" sounds 660
-click 300 662; sleep 2; shot 31-dvd-jumped-back
+click 454 848; sleep 2; shot 31-dvd-jumped-back
 check "Jumping back on the time bar reaches the first part" sounds 440
 quit >/dev/null
 unset RMP_DISC_VOLUMES

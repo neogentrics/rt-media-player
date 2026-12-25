@@ -8,7 +8,8 @@ public sealed record DvdCell(long FirstSector, long LastSector, TimeSpan Length)
     public long Sectors => LastSector - FirstSector + 1;
 }
 
-/// <summary>A video on a DVD. Audio and subtitle entries are two-letter language codes, empty when the disc gives none.</summary>
+/// <summary>A video on a DVD. Audio and subtitle entries are two-letter language codes, empty when the
+/// disc gives none, each at the number of its stream inside the video.</summary>
 public sealed record DvdTitle(int Number, int TitleSet, TimeSpan Length, IReadOnlyList<TimeSpan> Chapters,
     IReadOnlyList<DvdCell> Cells, IReadOnlyList<string> Audio, IReadOnlyList<string> Subtitles)
 {
@@ -157,7 +158,10 @@ public sealed record DvdDisc(string Folder, IReadOnlyList<DvdTitle> Titles)
         }
 
         return new DvdTitle(number, set, length, chapters, cells,
-            Languages(ifo, 0x202, 0x204, 8, 8), Languages(ifo, 0x254, 0x256, 6, 32))
+            ByStream(Languages(ifo, 0x202, 0x204, 8, 8), i => ifo[pgc + 0x0C + i * 2] is var b && b >= 0x80 ? [b & 7] : []),
+            // A subtitle track can have a different stream for each shape of screen.
+            ByStream(Languages(ifo, 0x254, 0x256, 6, 32), i => ifo[pgc + 0x1C + i * 4] >= 0x80
+                ? [.. Enumerable.Range(0, 4).Select(n => ifo[pgc + 0x1C + i * 4 + n] & 0x1F)] : []))
         {
             Marks = Marks(cells, length, TimeMap(ifo, chain))
         };
@@ -217,6 +221,23 @@ public sealed record DvdDisc(string Folder, IReadOnlyList<DvdTitle> Titles)
         return result;
     }
 
+    // The chain of parts says which stream inside the video each of the disc's tracks is. Where it
+    // says nothing, they are taken to be in the same order.
+    private static string[] ByStream(string[] tracks, Func<int, int[]> streams)
+    {
+        var result = new List<string>();
+        for (var i = 0; i < tracks.Length; i++)
+        {
+            var mine = streams(i);
+            foreach (var stream in mine.Length > 0 ? mine : [i])
+            {
+                while (result.Count <= stream) result.Add("");
+                if (result[stream].Length == 0) result[stream] = tracks[i];
+            }
+        }
+        return [.. result];
+    }
+
     // Hours, minutes, seconds and frames, each written as two decimal digits; the frame byte's
     // top two bits give the frame rate.
     private static TimeSpan Time(byte[] data, int at)
@@ -244,6 +265,7 @@ public sealed class DvdTitleStream : Stream
     private bool _looked;
     private volatile DvdTitle? _title;
     private volatile bool _cantPlay;
+    private volatile int[] _sound = [], _subtitles = [];
 
     public DvdTitleStream(DvdDisc disc, DvdTitle title) : this(() => (disc, title)) { }
 
@@ -258,6 +280,11 @@ public sealed class DvdTitleStream : Stream
     /// <summary>The disc couldn't be read, or what is on it is scrambled by copy protection, which
     /// this player does not undo. It is only to be told apart from a video that played to its end.</summary>
     public bool CantPlay => _cantPlay;
+
+    /// <summary>The numbers of the sound and subtitle streams met so far in the video, in the order
+    /// they were met, which is the order the engine lists them in.</summary>
+    public IReadOnlyList<int> SoundStreams => _sound;
+    public IReadOnlyList<int> SubtitleStreams => _subtitles;
 
     private void EnsureOpen()
     {
@@ -349,28 +376,53 @@ public sealed class DvdTitleStream : Stream
             // Where the system hands the sectors over still scrambled, they say so themselves.
             var sector = (int)((DvdDisc.SectorSize - from % DvdDisc.SectorSize) % DvdDisc.SectorSize);
             for (; sector + 64 <= read; sector += DvdDisc.SectorSize)
-                if (IsScrambled(buffer.AsSpan(offset + sector, 64)))
+            {
+                var data = buffer.AsSpan(offset + sector, Math.Min(DvdDisc.SectorSize, read - sector));
+                if (IsScrambled(data))
                 {
                     _cantPlay = true;
                     return 0;
                 }
+                Note(data);
+            }
             _position += read;
             return read;
         }
         return 0;
     }
 
-    // A sector is a "pack" header, sometimes a system header, then a packet of sound or picture
-    // whose flags say whether its contents are scrambled.
-    internal static bool IsScrambled(ReadOnlySpan<byte> sector)
+    // A sector is a "pack" header, sometimes a system header, then a packet of sound or picture.
+    // Where that packet starts, or -1.
+    private static int Packet(ReadOnlySpan<byte> sector)
     {
-        if (!sector.StartsWith<byte>([0, 0, 1, 0xBA]) || (sector[4] & 0xC0) != 0x40) return false;
+        if (!sector.StartsWith<byte>([0, 0, 1, 0xBA]) || (sector[4] & 0xC0) != 0x40) return -1;
         var at = 14 + (sector[13] & 7);
         if (at + 6 <= sector.Length && sector[at..].StartsWith<byte>([0, 0, 1, 0xBB])) at += 6 + (sector[at + 4] << 8 | sector[at + 5]);
-        if (at + 7 > sector.Length || !sector[at..].StartsWith<byte>([0, 0, 1])) return false;
-        var id = sector[at + 3];
-        if (id is not (0xBD or (>= 0xC0 and <= 0xEF))) return false;
+        return at + 9 <= sector.Length && sector[at..].StartsWith<byte>([0, 0, 1]) ? at : -1;
+    }
+
+    // The packet's flags say whether its contents are scrambled.
+    internal static bool IsScrambled(ReadOnlySpan<byte> sector)
+    {
+        if (Packet(sector) is not (>= 0 and var at) || sector[at + 3] is not (0xBD or (>= 0xC0 and <= 0xEF))) return false;
         return (sector[at + 6] & 0xC0) == 0x80 && (sector[at + 6] & 0x30) != 0;
+    }
+
+    // Which sound or subtitle stream the sector carries. MPEG sound has its own packet numbers; the
+    // other kinds share one, and say which they are in the first byte of what they carry.
+    private void Note(ReadOnlySpan<byte> sector)
+    {
+        if (Packet(sector) is not (>= 0 and var at)) return;
+        int id = sector[at + 3];
+        if (id is >= 0xC0 and <= 0xC7) _sound = With(_sound, id - 0xC0);
+        if (id != 0xBD) return;
+        var data = at + 9 + sector[at + 8];
+        if (data >= sector.Length) return;
+        int kind = sector[data];
+        if (kind is >= 0x80 and <= 0x8F or >= 0xA0 and <= 0xA7) _sound = With(_sound, kind & 7);
+        else if (kind is >= 0x20 and <= 0x3F) _subtitles = With(_subtitles, kind - 0x20);
+
+        static int[] With(int[] streams, int stream) => streams.Contains(stream) ? streams : [.. streams, stream];
     }
 
     public override long Seek(long offset, SeekOrigin origin) =>

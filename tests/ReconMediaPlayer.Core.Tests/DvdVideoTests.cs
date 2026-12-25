@@ -108,6 +108,39 @@ public sealed class DvdVideoTests : IDisposable
     }
 
     [Fact]
+    public void TheDiscsOwnTableSaysWhichStreamEachLanguageIs()
+    {
+        TestDvd.Write(_videos, [new Cell(0, 1, 5)]);
+        TestDvd.WriteSoundStreams(_videos, 1, 0);
+
+        Assert.Equal(["fr", "en"], DvdDisc.Read(_folder)!.Main.Audio);
+    }
+
+    [Fact]
+    public void SoundAndSubtitleStreamsAreNotedInTheOrderTheyAreMet()
+    {
+        // The second sound stream comes before the first, then a subtitle, then the first again.
+        TestDvd.Write(_videos, [new Cell(0, 3, 5)]);
+        File.WriteAllBytes(Path.Combine(_videos, "VTS_01_1.VOB"), [.. Carrying(0x81), .. Carrying(0x80), .. Carrying(0x20), .. Carrying(0x81)]);
+        using var stream = new DvdTitleStream(_folder, 1);
+
+        stream.CopyTo(Stream.Null);
+
+        Assert.Equal([1, 0], stream.SoundStreams);
+        Assert.Equal([0], stream.SubtitleStreams);
+
+        static byte[] Carrying(byte kind)
+        {
+            // A pack header, then a private packet whose first byte says which stream it is.
+            var sector = new byte[Sector];
+            new byte[] { 0, 0, 1, 0xBA, 0x44 }.CopyTo(sector, 0);
+            new byte[] { 0, 0, 1, 0xBD, 0x07, 0xEC, 0x80, 0x80, 0x05 }.CopyTo(sector, 14);
+            sector[14 + 9 + 5] = kind;
+            return sector;
+        }
+    }
+
+    [Fact]
     public void AScrambledVideoIsNotPassedOnAndSaysItCantPlay()
     {
         TestDvd.Write(_videos, [new Cell(0, 1, 5)]);

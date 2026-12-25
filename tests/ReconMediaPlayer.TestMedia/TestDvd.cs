@@ -45,6 +45,16 @@ public static class TestDvd
         File.WriteAllBytes(path, ifo);
     }
 
+    /// <summary>Says which stream inside the first title set's video each of its sound tracks is.</summary>
+    public static void WriteSoundStreams(string videos, params int[] streams)
+    {
+        var path = Path.Combine(videos, "VTS_01_0.IFO");
+        var ifo = File.ReadAllBytes(path);
+        var pgc = Sector * 2 + 16;
+        for (var i = 0; i < streams.Length; i++) ifo[pgc + 0x0C + i * 2] = (byte)(0x80 | streams[i]);
+        File.WriteAllBytes(path, ifo);
+    }
+
     private static byte[] TitleSet(Cell[] cells)
     {
         var ifo = new byte[Sector * 3];

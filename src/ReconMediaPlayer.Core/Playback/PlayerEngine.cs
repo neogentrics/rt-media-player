@@ -369,18 +369,19 @@ public sealed class PlayerEngine : IDisposable
         Start(from);
     }
 
-    public IReadOnlyList<TrackInfo> SoundTracks => Named(Tracks(p => p.AudioTrackDescription), title => title.Audio, 0x07);
+    public IReadOnlyList<TrackInfo> SoundTracks => Named(Tracks(p => p.AudioTrackDescription), title => title.Audio, _dvd?.Stream.SoundStreams);
 
-    public IReadOnlyList<TrackInfo> SubtitleTracks => Named(Tracks(p => p.SpuDescription), title => title.Subtitles, 0x1F);
+    public IReadOnlyList<TrackInfo> SubtitleTracks => Named(Tracks(p => p.SpuDescription), title => title.Subtitles, _dvd?.Stream.SubtitleStreams);
 
     // A DVD's tracks have no names in the video itself; the disc's index gives their languages.
-    // The low bits of a track's number say which of the disc's tracks it is.
-    private IReadOnlyList<TrackInfo> Named(IReadOnlyList<TrackInfo> tracks, Func<DvdTitle, IReadOnlyList<string>> languages, int bits)
+    // The engine numbers them in the order it meets them in the video.
+    private IReadOnlyList<TrackInfo> Named(IReadOnlyList<TrackInfo> tracks, Func<DvdTitle, IReadOnlyList<string>> languages, IReadOnlyList<int>? streams)
     {
-        if (_dvd?.Stream.Title is not { } title) return tracks;
+        if (_dvd?.Stream.Title is not { } title || streams is null) return tracks;
         var codes = languages(title);
-        return tracks.Select(track => (track.Id & bits) is var at && at < codes.Count && LanguageName(codes[at]) is { } name
-            ? track with { Name = name } : track).ToList();
+        var order = tracks.Select(track => track.Id).Order().ToList();
+        return tracks.Select(track => order.IndexOf(track.Id) is var at && at < streams.Count && streams[at] < codes.Count
+            && LanguageName(codes[streams[at]]) is { } name ? track with { Name = name } : track).ToList();
     }
 
     private static string? LanguageName(string code)
