@@ -25,8 +25,10 @@
                         IsVisible="{Binding CanPlay}"/>
                 <Button Name="ShuffleDiscButton" Content="Shuffle and play" AutomationProperties.Name="Shuffle and play the disc"
                         IsVisible="{Binding CanPlay}"/>
+                <Button Name="PlayDvdButton" Content="Play the DVD" AutomationProperties.Name="Play the DVD"
+                        IsVisible="{Binding CanPlayDvd}"/>
                 <Button Name="QueueDiscButton" Content="Add to the play queue" AutomationProperties.Name="Add the disc to the play queue"
-                        IsVisible="{Binding CanPlay}"/>
+                        IsVisible="{Binding CanQueue}"/>
                 <Button Name="EjectButton" Content="Eject" AutomationProperties.Name="Eject the disc" IsVisible="{Binding CanEject}"/>
                 <Button Name="BackToDiscButton" Content="Back to the disc in the drive" AutomationProperties.Name="Back to the disc in the drive"
                         IsVisible="{Binding ShowBack}"/>
@@ -66,8 +68,23 @@
                     </ListBox.ItemTemplate>
                 </ListBox>
             </DockPanel>
+            <Panel>
+            <DockPanel IsVisible="{Binding CanPlayDvd}">
+                <TextBlock DockPanel.Dock="Top" Text="Videos on this disc" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <ListBox Name="VideoList" Classes="rows" AutomationProperties.Name="Videos on this disc" Background="Transparent"
+                         ItemsSource="{Binding Videos}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DvdRow">
+                            <Grid ColumnDefinitions="*,70" ColumnSpacing="10" Margin="10,0" Background="Transparent">
+                                <TextBlock Classes="cell" Text="{Binding Name}"/>
+                                <TextBlock Grid.Column="1" Classes="cell" FontSize="12" Text="{Binding Time}" TextAlignment="Right"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
             <ListBox Name="TrackList" Classes="rows" AutomationProperties.Name="Tracks on the disc" Background="Transparent"
-                     ItemsSource="{Binding Rows}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                     ItemsSource="{Binding Rows}" IsVisible="{Binding ShowTracks}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:DiscRow">
                         <Grid ColumnDefinitions="36,2*,1.5*,56" ColumnSpacing="10" Margin="10,0" Background="Transparent">
@@ -79,6 +96,7 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
+            </Panel>
         </DockPanel>
     </DockPanel>
 </UserControl>

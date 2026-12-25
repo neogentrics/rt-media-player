@@ -67,7 +67,8 @@ On a Mac the engine showed the picture but drew no subtitles on ordinary H.264 v
 
 ## Discs (for v1.8)
 
-- **DVD menus are not in the licence-safe package.** `libdvdnav` and `libdvdread` are GPL and VideoLAN removes them. Without them the engine can't open a DVD as a disc. The video files on an unprotected DVD (`.VOB`) can still be played one by one as ordinary files, which is untested. So v1.8's DVD part shrinks to that or is dropped, as the roadmap said it might.
+- **DVD menus are not in the licence-safe package.** `libdvdnav` and `libdvdread` are GPL and VideoLAN removes them. Without them the engine can't open a DVD as a disc.
+- **DVD video is read by our own code (1.17.0).** `DvdVideo.cs` reads the disc's index (the IFO files, from public descriptions of the format) and hands the engine the title's parts as one stream. Two things the engine gets wrong on such a stream: its clock starts again at every join, so the time comes from its place in the file and the index; and it numbers sound and subtitle tracks in the order it meets them, so the reader notes that order to give each its language. Nothing undoes copy protection: a scrambled or refused sector is "can't play".
 - **Blu-ray is in the package** (`access/liblibbluray_plugin.dll`, LGPL). It is left out of the alpha and can be added for v1.8.
 
 ## Linux: built from source

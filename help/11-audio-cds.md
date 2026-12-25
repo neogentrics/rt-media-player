@@ -1,4 +1,4 @@
-# Audio CDs
+# CDs and DVDs
 
 The side bar of the Library has one entry for each disc drive: *CD drive*, *DVD drive* or *Blu-ray drive*. Put an Audio CD in and choose its drive to see the tracks; a disc that carries its name is listed under it. A computer with no drive has no entry. On a Mac the entry is there only while a CD is in. In the other layouts, use File, *Play audio CD*.
 
@@ -9,6 +9,16 @@ The side bar of the Library has one entry for each disc drive: *CD drive*, *DVD 
 - **Eject** opens the drive, stopping the disc first if it is playing. The button beside the drive in the side bar does the same, whatever disc is in.
 
 Some discs also carry files, such as a video or extra songs. They are listed under the tracks.
+
+## DVDs
+
+Put a DVD in and choose its drive. The page shows the disc's name.
+
+- **Play the DVD** plays the main video, with one time bar for the whole of it. Its chapters and sound languages are where they are for any video.
+- The disc's other videos are listed under it: double-click one (or press Enter on it).
+- The disc's own menu is not shown yet.
+
+A copy-protected DVD, as most shop-bought films are, is not opened: the player says it can't play it. It does not undo copy protection.
 
 ## Track names
 
@@ -22,4 +32,4 @@ The page keeps a list of the discs you have put in, with the names seen on them.
 
 A scratched or dirty disc can take a long time to read, or skip. Wipe it from the middle outwards and try again. You can press Stop or choose something else while it struggles.
 
-Only Audio CDs are played this way. DVDs, Blu-rays and Video CDs are not yet, and discs that are copy-protected are not opened.
+Audio CDs and unprotected DVDs are played this way. Blu-rays and Video CDs are not yet, and discs that are copy-protected are not opened.

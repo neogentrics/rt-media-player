@@ -19,7 +19,7 @@ public sealed class VisualFeed(PlayerEngine engine) : IDisposable
     private bool _closed;
 
     /// <summary>False for a disc or a web address.</summary>
-    public bool Available => engine.Path is not { Length: > 0 } path || !WebAddress.Is(path) && !AudioCd.Is(path);
+    public bool Available => engine.Path is not { Length: > 0 } path || !WebAddress.Is(path) && !DiscAddress.Is(path);
 
     public void Watch() => _watching++;
 

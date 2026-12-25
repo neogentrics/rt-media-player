@@ -12,6 +12,9 @@ public sealed record DiscRow(int Number, string Title, string Artist, string Tim
 /// <summary>A media file that is on the disc beside its tracks.</summary>
 public sealed record DiscFileRow(string Name, string Path);
 
+/// <summary>A video on the DVD in the drive.</summary>
+public sealed record DvdRow(int Number, string Name, string Time);
+
 /// <summary>A disc seen before.</summary>
 public sealed record SeenRow(SeenDisc Disc, string Title, string Detail);
 
@@ -29,6 +32,10 @@ public sealed partial class DiscViewModel : ObservableObject
     private IReadOnlyList<(string Drive, DriveKind Kind, string? Mark)> _units = [];
     // A disc that is in but isn't an Audio CD: its drive, and what could be read of it.
     private (string Drive, DiscContents? Contents)? _other;
+    // The videos of the DVD in a drive, where they could be read.
+    private (string Drive, DvdDisc Disc)? _dvd;
+    // Discs and USB sticks are full of clips a few seconds long; they aren't listed.
+    private static readonly TimeSpan ShortestListed = TimeSpan.FromSeconds(10);
     // The name of the disc last read in each drive, while that disc is still in it.
     private readonly Dictionary<string, (string Mark, string Name)> _named = [];
 
@@ -57,8 +64,11 @@ public sealed partial class DiscViewModel : ObservableObject
 
     public event Action<Disc>? Inserted;
 
+    public event Action? DvdInserted;
+
     [ObservableProperty] private IReadOnlyList<DiscRow> _rows = [];
     [ObservableProperty] private IReadOnlyList<DiscFileRow> _files = [];
+    [ObservableProperty] private IReadOnlyList<DvdRow> _videos = [];
     [ObservableProperty] private IReadOnlyList<SeenRow> _seen = [];
     [ObservableProperty] private string _title = "";
     [ObservableProperty] private string _status = "";
@@ -78,6 +88,32 @@ public sealed partial class DiscViewModel : ObservableObject
     public string Heading => DriveEntries.FirstOrDefault(e => e.Drive == Current)?.Name ?? Words.T("Audio CD");
 
     public bool HasDisc => Disc is not null;
+
+    /// <summary>The DVD on the page can be played.</summary>
+    public bool CanPlayDvd => _dvd is not null && Looking is null && Disc is null;
+
+    public bool CanQueue => CanPlay || CanPlayDvd;
+
+    public bool ShowTracks => !CanPlayDvd;
+
+    private string DvdName => _other?.Contents?.Name ?? Words.T("DVD");
+
+    private string VideoName(DvdDisc dvd, DvdTitle title) =>
+        title.Number == dvd.Main.Number ? Words.T("Main video") : Words.F("Video {0}", title.Number);
+
+    /// <summary>One of the DVD's videos as a queue entry, the main one unless another is named.</summary>
+    public QueueItem? DvdEntry(int? number = null)
+    {
+        if (_dvd is not { } dvd || _other?.Contents is not { } contents) return null;
+        var title = number is null ? dvd.Disc.Main : dvd.Disc.Titles.FirstOrDefault(t => t.Number == number);
+        if (title is null) return null;
+        var details = DvdDetails(dvd.Disc, title);
+        return new QueueItem(DvdAddress.Address(contents.Root, title.Number), details.Title) { Details = details };
+    }
+
+    // The main video goes by the disc's own name.
+    private TrackDetails DvdDetails(DvdDisc dvd, DvdTitle title) => new(
+        title.Number == dvd.Main.Number ? DvdName : $"{DvdName} — {VideoName(dvd, title)}", null, Words.T("DVD"), title.Length);
 
     /// <summary>A drive can be opened whatever is in it, unless the page is about a disc seen before.</summary>
     public bool CanEject => HasDrive && Looking is null;
@@ -132,10 +168,14 @@ public sealed partial class DiscViewModel : ObservableObject
         _other = disc is null && there.Count > 0
             ? (there[0].Drive, await Task.Run(() => drives.Contents(there[0].Drive)))
             : null;
+        _dvd = null;
+        if (_other is { Contents: { Kind: DiscKind.Dvd } video } other && await Task.Run(() => DvdDisc.Read(video.Root)) is { } found)
+            _dvd = (other.Drive, found);
         OnPropertyChanged(nameof(Heading));
         if (disc?.Id == Disc?.Id && disc?.Drive == Disc?.Drive)
         {
             Show();
+            if (!first && _dvd is { } put && there.Any(u => u.Drive == put.Drive && !known.Contains(u))) DvdInserted?.Invoke();
             return;
         }
         Disc = disc;
@@ -207,6 +247,7 @@ public sealed partial class DiscViewModel : ObservableObject
             _names = [];
         }
         if (_other?.Drive == at) _other = null;
+        if (_dvd?.Drive == at) _dvd = null;
         _at = null;
         ListSeen();
         Show();
@@ -232,6 +273,9 @@ public sealed partial class DiscViewModel : ObservableObject
     /// <summary>What is known about a track of the disc in the drive.</summary>
     public TrackDetails? DetailsOf(string location)
     {
+        if (DvdAddress.TryParse(location, out var root, out var number))
+            return _dvd is { } dvd && _other?.Contents?.Root == root && dvd.Disc.Titles.FirstOrDefault(t => t.Number == number) is { } video
+                ? DvdDetails(dvd.Disc, video) : null;
         if (Disc?.Songs.FirstOrDefault(s => s.Location == location) is not { } song) return null;
         var (title, artist, album) = NameOf(Disc, song);
         return new TrackDetails(title ?? Words.F("Track {0}", song.Number), artist, album ?? Words.T("Audio CD"), song.Length);
@@ -283,6 +327,11 @@ public sealed partial class DiscViewModel : ObservableObject
     /// <summary>Makes the page again from what is known.</summary>
     public void Show()
     {
+        Videos = _dvd is { } shown && CanPlayDvd
+            ? shown.Disc.Titles.Where(t => t.Number == shown.Disc.Main.Number || t.Length >= ShortestListed)
+                .OrderByDescending(t => t.Number == shown.Disc.Main.Number).ThenBy(t => t.Number)
+                .Select(t => new DvdRow(t.Number, VideoName(shown.Disc, t), MainViewModel.Clock(t.Length))).ToList()
+            : [];
         if (Looking is { } old)
         {
             Title = old.Title ?? "";
@@ -309,7 +358,7 @@ public sealed partial class DiscViewModel : ObservableObject
             Files = [];
             Status = Words.T(_other is not { } other ? "No disc in the drive." : other.Contents?.Kind switch
             {
-                DiscKind.Dvd => "This is a DVD. DVDs can't be played from this page yet.",
+                DiscKind.Dvd => _dvd is null ? "This DVD can't be played." : "This is a DVD.",
                 DiscKind.BluRay => "This is a Blu-ray. Blu-rays can't be played yet.",
                 DiscKind.Data => "This is a data disc. Open its files with Open file.",
                 _ => "The disc in the drive can't be read."
@@ -318,7 +367,7 @@ public sealed partial class DiscViewModel : ObservableObject
         foreach (var name in new[]
                  {
                      nameof(HasDisc), nameof(CanPlay), nameof(HasFiles), nameof(HasSeen), nameof(ShowBack), nameof(Available),
-                     nameof(Heading), nameof(CanEject)
+                     nameof(Heading), nameof(CanEject), nameof(CanPlayDvd), nameof(CanQueue), nameof(ShowTracks)
                  })
             OnPropertyChanged(name);
     }

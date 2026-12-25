@@ -24,7 +24,7 @@ jobs:
         persist-credentials: false
 
     - name: Tools
-      run: sudo apt-get update && sudo apt-get install -y xvfb openbox wmctrl xdotool xinput imagemagick ffmpeg pulseaudio pulseaudio-utils libvlc5 vlc-plugin-base
+      run: sudo apt-get update && sudo apt-get install -y xvfb openbox wmctrl xdotool xinput imagemagick ffmpeg dvdauthor pulseaudio pulseaudio-utils libvlc5 vlc-plugin-base
 
     - name: Setup .NET
       if: ${{ !inputs.version }}

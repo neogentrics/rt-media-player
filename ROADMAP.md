@@ -290,6 +290,10 @@ Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and ar
 
 **1.16.0 (24 December).** A **Support us on Patreon** button in About, as every Recon Towers app is getting. It opens the page in your browser. ([#117](https://github.com/neogentrics/rt-media-player/issues/117))
 
+**1.16.1 (25 December).** The play queue starts empty ([#128](https://github.com/neogentrics/rt-media-player/issues/128)), mute counts from the first moment of a song ([#124](https://github.com/neogentrics/rt-media-player/issues/124)), a DVD, Blu-ray or data disc is named for what it is ([#123](https://github.com/neogentrics/rt-media-player/issues/123)), any disc can be ejected ([#122](https://github.com/neogentrics/rt-media-player/issues/122)) and pop-up windows show the look's texture ([#119](https://github.com/neogentrics/rt-media-player/issues/119)).
+
+**1.17.0 (25 December).** An unprotected DVD plays from its drive in one press: the main video as one piece, with its chapters and sound languages, and the disc's other videos listed. The player reads the disc's own index itself. A protected disc gets a "can't play" message. The disc's menu, DVD folders and images, and Blu-rays are not in it. ([#126](https://github.com/neogentrics/rt-media-player/issues/126))
+
 ## v1.17 — Copying CDs
 
 🛡️ Copying your own Audio CDs to files. The code that reads raw sectors is different on each system and can't use the common free CD libraries, which are GPL. 🙋 **Plan, 9 December:** our own raw-sector reading, as planned. The owner chose to stay proprietary, so no GPL ripping code is read, ported or pasted.

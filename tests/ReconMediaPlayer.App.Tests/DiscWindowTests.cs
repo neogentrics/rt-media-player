@@ -222,7 +222,7 @@ public sealed class DiscWindowTests : IDisposable
     }
 
     [AvaloniaTheory]
-    [InlineData(DiscKind.Dvd, "This is a DVD. DVDs can't be played from this page yet.")]
+    [InlineData(DiscKind.Dvd, "This DVD can't be played.")]
     [InlineData(DiscKind.BluRay, "This is a Blu-ray. Blu-rays can't be played yet.")]
     [InlineData(DiscKind.Data, "This is a data disc. Open its files with Open file.")]
     public async Task ADiscThatIsNotAnAudioCdIsNamedAndCanBeEjected(DiscKind kind, string said)
@@ -245,6 +245,43 @@ public sealed class DiscWindowTests : IDisposable
         await Until(() => discs.Status == "No disc in the drive.");
         Assert.Equal(["E:"], drives.Ejected);
         Assert.Equal("", discs.Title);
+        Close(window);
+    }
+
+    [AvaloniaFact]
+    public async Task ADvdIsNamedPlaysWithOnePressAndStopsWhenEjected()
+    {
+        // A short clip, the film and an extra: the film is the longest.
+        TestDvd.Write(Path.Combine(_folder, "VIDEO_TS"),
+            [new TestDvd.Cell(0, 1, 5)], [new TestDvd.Cell(0, 1, 90)], [new TestDvd.Cell(0, 1, 30)]);
+        var drives = new Other(new DiscContents(DiscKind.Dvd, "HOLIDAY_FILM", _folder));
+        _drives = drives;
+        var window = Open();
+        var model = (MainViewModel)window.DataContext!;
+        var discs = model.Discs;
+        await Until(() => discs.CanPlayDvd);
+
+        Assert.Equal("HOLIDAY_FILM", discs.Title);
+        Assert.Equal("This is a DVD.", discs.Status);
+        Assert.Equal(["Main video", "Video 3"], discs.Videos.Select(v => v.Name));
+        var view = window.FindControl<LibraryView>("LibraryPages")!.FindControl<DiscView>("DiscPage")!;
+        var play = view.FindControl<Button>("PlayDvdButton")!;
+        Assert.True(play.IsVisible);
+        Assert.False(view.FindControl<Button>("PlayDiscButton")!.IsVisible);
+
+        play.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+
+        var item = Assert.Single(model.Queue.Items);
+        Assert.Equal(DvdAddress.Address(_folder, 2), item.Path);
+        Assert.Equal("HOLIDAY_FILM", item.Title);
+        Assert.Empty(model.Library.Recent);
+
+        await model.EjectDisc();
+
+        Assert.Equal(["E:"], drives.Ejected);
+        Assert.Equal(PlayerState.Stopped, model.Engine.State);
+        await Until(() => !discs.CanPlayDvd);
+        Assert.Empty(discs.Videos);
         Close(window);
     }
 
