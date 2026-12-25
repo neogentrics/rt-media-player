@@ -58,9 +58,6 @@ public sealed class FormatTests : IDisposable
         }
 
         Assert.Equal(PlayerState.Ended, engine.State);
-        // A short file can end between two readings, so the count is read once more.
-        var last = engine.Decoded;
-        (sound, pictures) = (Math.Max(sound, last.Sound), Math.Max(pictures, last.Pictures));
         // A bare AC-3 file needs a part of the engine that is GPL, so Windows doesn't ship it.
         if (name == "a.ac3" && OperatingSystem.IsWindows())
         {
