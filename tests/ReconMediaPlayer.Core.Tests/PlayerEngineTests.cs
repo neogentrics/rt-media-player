@@ -45,6 +45,7 @@ public class PlayerEngineTests : IDisposable
     [MemberData(nameof(Times))]
     public async Task ThePictureFollowsASeek(int time)
     {
+        _ = time;
         _engine.Open(Make("clip.avi", seconds: 8));
         await Until(() => Colour() == "red");
 
@@ -61,6 +62,7 @@ public class PlayerEngineTests : IDisposable
     [MemberData(nameof(Times))]
     public async Task VideoStillPlaysWithHardwareDecodingOnAndSwitchesWhilePlaying(int time)
     {
+        _ = time;
         // No graphics card here, so the engine falls back to software: this proves the switch
         // does not break playing, not that a card is used.
         _engine.HardwareDecoding = true;
