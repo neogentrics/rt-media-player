@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [ solution, core-alone ]
+        what: [ one, two, three ]
     env:
       RMP_ALLOW_UNSUPPORTED_OS: '1'
       RMP_REQUIRE_FFMPEG: '1'
@@ -23,15 +23,14 @@ jobs:
         dotnet-version: 10.0.x
     - run: choco install ffmpeg -y --no-progress
     - run: dotnet build ReconMediaPlayer.sln --configuration Release
-    - name: Test six times
+    - name: Playback tests twenty times
       shell: bash
       run: |
-        target=ReconMediaPlayer.sln
-        if [ "${{ matrix.what }}" = core-alone ]; then target=tests/ReconMediaPlayer.Core.Tests; fi
         failed=0
-        for i in 1 2 3 4 5 6; do
+        for i in $(seq 1 20); do
+          dotnet test tests/ReconMediaPlayer.Core.Tests --configuration Release --no-build --blame-hang-timeout 5m --logger "console;verbosity=normal" > log.txt 2>&1 || failed=$((failed+1))
           echo "== run $i"
-          dotnet test $target --configuration Release --no-build --blame-hang-timeout 5m > log$i.txt 2>&1 || failed=$((failed+1))
-          grep -E -A2 "\[FAIL\]|Error Message|Passed!|Failed!" log$i.txt || true
+          grep -E -A6 "\[FAIL\]|DIAG|^  Failed |Error Message" log.txt || true
+          grep -E "AListenerThatFailed|Total tests|^ +Failed:" log.txt || true
         done
-        echo "FAILED RUNS: $failed of 6"
+        echo "FAILED RUNS: $failed of 20"

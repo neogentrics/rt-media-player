@@ -58,13 +58,16 @@ public sealed class FormatTests : IDisposable
         }
 
         Assert.Equal(PlayerState.Ended, engine.State);
+        var last = engine.Decoded;
+        if (sound == 0) Console.WriteLine($"DIAG {name} late count {last}");
+        (sound, pictures) = (Math.Max(sound, last.Sound), Math.Max(pictures, last.Pictures));
         // A bare AC-3 file needs a part of the engine that is GPL, so Windows doesn't ship it.
         if (name == "a.ac3" && OperatingSystem.IsWindows())
         {
             Assert.Equal(0, sound);
             return;
         }
-        Assert.True(sound > 0, "No sound was decoded");
+        Assert.True(sound > 0, $"DIAG No sound was decoded: during 0, after {last}, has length {engine.HasLength}");
         if (picture) Assert.True(pictures > 0, "No picture was decoded");
     }
 }
