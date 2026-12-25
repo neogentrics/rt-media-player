@@ -215,6 +215,22 @@ check "Play all plays the disc in the drive" sounds 550
 quit >/dev/null
 unset RMP_DISC_VOLUMES
 
+# --- a home-made DVD in the drive: one press plays the whole main video
+"$(dirname "$0")/make-test-dvd.sh" "$work/dvd/HOME_MADE_FILM"
+export RMP_DISC_VOLUMES="$work/dvd"
+start "$@"
+click 60 213; sleep 2; shot 27-dvd-page
+click 240 101; sleep 3; shot 28-dvd-playing
+check "Play the DVD plays the main video" sounds 440
+sleep 19; shot 29-dvd-second-part
+check "The DVD plays on into its second part" sounds 550
+click 800 662; sleep 2; shot 30-dvd-jumped
+check "Jumping forward on the time bar reaches the third part" sounds 660
+click 300 662; sleep 2; shot 31-dvd-jumped-back
+check "Jumping back on the time bar reaches the first part" sounds 440
+quit >/dev/null
+unset RMP_DISC_VOLUMES
+
 # --- a made-up USB stick: its entry, playing from it, and taking it out
 mkdir -p "$work/usb/CAR STICK/Music"
 ffmpeg -v error -f lavfi -i sine=frequency=770 -t 40 "$work/usb/CAR STICK/Music/Road Song.mp3"
