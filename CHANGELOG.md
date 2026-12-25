@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.16.1] - 2026-12-24
+
+### In short
+
+- Mute and the volume now count from the first moment of a song.
+- A DVD, Blu-ray or data disc is named for what it is, and any disc can be ejected.
+- About, Theme, Preferences and the other windows show the look's texture.
+
+### Fixed
+- **Mute:** pressing mute, or starting the player muted, could be let go by for a moment as a song started. ([#124](https://github.com/neogentrics/rt-media-player/issues/124))
+- **Discs:** a DVD or Blu-ray was reported as "No Audio CD in the drive". The drive's page now shows the disc's own name and says what kind it is, and "No disc in the drive" is only for an empty drive. ([#123](https://github.com/neogentrics/rt-media-player/issues/123))
+- **Eject:** there was no way to eject a disc that was not an Audio CD. There is now a button beside each drive in the side bar, the button on its page and File, Eject the disc. ([#122](https://github.com/neogentrics/rt-media-player/issues/122))
+- **Looks:** About, Theme, Preferences and the other windows took a look's colours but not its texture. The texture is weakened where it would make words hard to read. ([#119](https://github.com/neogentrics/rt-media-player/issues/119))
+
 ## [1.16.0] - 2026-12-24
 
 ### In short
