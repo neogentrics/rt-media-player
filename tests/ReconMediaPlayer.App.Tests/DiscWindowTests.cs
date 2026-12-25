@@ -168,7 +168,8 @@ public sealed class DiscWindowTests : IDisposable
     }
 
     private static List<string?> Entries(MainWindow window) =>
-        window.FindControl<StackPanel>("DriveButtons")!.Children.Select(AutomationProperties.GetName).ToList();
+        window.FindControl<StackPanel>("DriveButtons")!.Children.OfType<Grid>()
+            .Select(row => AutomationProperties.GetName(row.Children[0])).ToList();
 
     // Two drives, of the kinds given; a disc can be in either.
     private sealed class Pair(string first, string second) : IDiscDrives
@@ -200,6 +201,68 @@ public sealed class DiscWindowTests : IDisposable
         await discs.Choose(full);
         Assert.Equal(3, discs.Rows.Count);
         await Until(() => model.Library.Heading == "Made Up Songs");
+        Close(window);
+    }
+
+    // A drive with something in it that is not an Audio CD, or with nothing.
+    private sealed class Other(DiscContents? contents, bool empty = false) : IDiscDrives
+    {
+        public List<string> Ejected { get; } = [];
+        public IReadOnlyList<string> Drives() => ["E:"];
+        public DriveKind Kind(string drive) => DriveKind.BluRay;
+        public string? Signature(string drive) => empty || Ejected.Count > 0 ? null : "1";
+        public Disc? Read(string drive) => null;
+        public DiscContents? Contents(string drive) => contents;
+
+        public bool Eject(string drive)
+        {
+            Ejected.Add(drive);
+            return true;
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(DiscKind.Dvd, "This is a DVD. DVDs can't be played from this page yet.")]
+    [InlineData(DiscKind.BluRay, "This is a Blu-ray. Blu-rays can't be played yet.")]
+    [InlineData(DiscKind.Data, "This is a data disc. Open its files with Open file.")]
+    public async Task ADiscThatIsNotAnAudioCdIsNamedAndCanBeEjected(DiscKind kind, string said)
+    {
+        var drives = new Other(new DiscContents(kind, "HOLIDAY_FILM", _folder));
+        _drives = drives;
+        var window = Open();
+        var discs = ((MainViewModel)window.DataContext!).Discs;
+
+        await Until(() => discs.Status == said);
+        Assert.Equal("HOLIDAY_FILM", discs.Title);
+        // The drive keeps its own name, so the two are not taken for each other.
+        Assert.Equal(["Blu-ray drive"], Entries(window));
+        Assert.True(discs.CanEject);
+        var eject = (Button)window.FindControl<StackPanel>("DriveButtons")!.Children.OfType<Grid>().Single().Children[1];
+        Assert.Equal("Eject Blu-ray drive", AutomationProperties.GetName(eject));
+
+        eject.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+
+        await Until(() => discs.Status == "No disc in the drive.");
+        Assert.Equal(["E:"], drives.Ejected);
+        Assert.Equal("", discs.Title);
+        Close(window);
+    }
+
+    [AvaloniaFact]
+    public async Task AnEmptyDriveSaysSoAndAnUnreadableDiscIsNotCalledEmpty()
+    {
+        _drives = new Other(null, empty: true);
+        var window = Open();
+        var discs = ((MainViewModel)window.DataContext!).Discs;
+        await Until(() => discs.HasDrive);
+        await discs.Check();
+        Assert.Equal("No disc in the drive.", discs.Status);
+        Close(window);
+
+        _drives = new Other(null);
+        window = Open();
+        discs = ((MainViewModel)window.DataContext!).Discs;
+        await Until(() => discs.Status == "The disc in the drive can't be read.");
         Close(window);
     }
 

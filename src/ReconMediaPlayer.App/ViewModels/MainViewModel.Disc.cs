@@ -29,13 +29,15 @@ public partial class MainViewModel
 
     public void QueueDisc() => QueueEntries(Discs.Entries());
 
-    public async Task EjectDisc()
+    public async Task EjectDisc(string? drive = null)
     {
-        if (Discs.Disc is not { } disc) return;
+        if ((drive ?? Discs.Current) is not { } at) return;
         // The drive can't let go of a disc that is being read.
-        if (Engine.Path is { } playing && OnDisc(disc, playing) && Engine.State is not Core.Playback.PlayerState.Stopped)
+        if (Engine.Path is { } playing && Engine.State is not Core.Playback.PlayerState.Stopped &&
+            (Discs.Disc is { } disc && disc.Drive == at && OnDisc(disc, playing) ||
+             Discs.FolderOf(at) is { } folder && playing.StartsWith(System.IO.Path.TrimEndingDirectorySeparator(folder) + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
             Engine.Stop();
-        if (!await Discs.Eject()) Message = Words.T("The disc couldn't be ejected.");
+        if (!await Discs.Eject(at)) Message = Words.T("The disc couldn't be ejected.");
     }
 
     private static bool OnDisc(Disc disc, string path) =>

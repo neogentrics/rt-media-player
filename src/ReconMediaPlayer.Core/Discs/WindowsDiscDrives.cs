@@ -57,6 +57,19 @@ public sealed class WindowsDiscDrives : IDiscDrives
         return DiscDrives.FromToc(drive, DiscToc.FromWindows(table), drive + @"\");
     }
 
+    public DiscContents? Contents(string drive)
+    {
+        try
+        {
+            var disc = new DriveInfo(drive);
+            return disc.IsReady ? DiscDrives.ContentsOf(drive + @"\", disc.VolumeLabel) : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
     public bool Eject(string drive)
     {
         using var handle = OpenDrive(drive);

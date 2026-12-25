@@ -6,7 +6,7 @@ The side bar of the Library has one entry for each disc drive: *CD drive*, *DVD 
 
 - **Play all** plays the disc from the first track. Double-click a track (or press Enter on it) to start there.
 - **Add to the play queue** puts the tracks after what is already listed.
-- **Eject** stops the disc and opens the drive.
+- **Eject** opens the drive, stopping the disc first if it is playing. The button beside the drive in the side bar does the same, whatever disc is in.
 
 Some discs also carry files, such as a video or extra songs. They are listed under the tracks.
 

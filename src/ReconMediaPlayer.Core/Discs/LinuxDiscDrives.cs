@@ -61,6 +61,10 @@ public sealed class LinuxDiscDrives : IDiscDrives
         return DiscDrives.FromToc(drive, toc, MountedAt(drive));
     }
 
+    // A disc the system hasn't mounted can't be looked into.
+    public DiscContents? Contents(string drive) =>
+        MountedAt(drive) is { } folder ? DiscDrives.ContentsOf(folder, Path.GetFileName(folder)) : null;
+
     public bool Eject(string drive) => With(drive, handle =>
     {
         _ = ioctl(handle, UnlockDoor, 0);

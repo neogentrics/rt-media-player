@@ -27,6 +27,8 @@ public sealed partial class DiscViewModel : ObservableObject
     private Task _check = Task.CompletedTask;
     private bool _looked;
     private IReadOnlyList<(string Drive, DriveKind Kind, string? Mark)> _units = [];
+    // A disc that is in but isn't an Audio CD: its drive, and what could be read of it.
+    private (string Drive, DiscContents? Contents)? _other;
     // The name of the disc last read in each drive, while that disc is still in it.
     private readonly Dictionary<string, (string Mark, string Name)> _named = [];
 
@@ -70,12 +72,20 @@ public sealed partial class DiscViewModel : ObservableObject
     public string? Chosen { get; private set; }
 
     /// <summary>The drive the page is about.</summary>
-    public string? Current => Chosen ?? Disc?.Drive ?? DriveEntries.FirstOrDefault()?.Drive;
+    public string? Current => Chosen ?? Disc?.Drive ?? _other?.Drive ?? DriveEntries.FirstOrDefault()?.Drive;
 
     /// <summary>What the page is headed: the drive's entry, or plainly "Audio CD" where there is no drive.</summary>
     public string Heading => DriveEntries.FirstOrDefault(e => e.Drive == Current)?.Name ?? Words.T("Audio CD");
 
     public bool HasDisc => Disc is not null;
+
+    /// <summary>A drive can be opened whatever is in it, unless the page is about a disc seen before.</summary>
+    public bool CanEject => HasDrive && Looking is null;
+
+    /// <summary>The folder of the disc in a drive, where it is known: for stopping what plays from it.</summary>
+    public string? FolderOf(string drive) =>
+        _other is { } other && other.Drive == drive ? other.Contents?.Root
+        : drive.EndsWith(':') ? drive + @"\" : null;
 
     /// <summary>The disc in the drive is the one on the page.</summary>
     public bool CanPlay => Disc is not null && Looking is null;
@@ -119,6 +129,10 @@ public sealed partial class DiscViewModel : ObservableObject
 
         if (there.Count > 0) Status = Words.T("Reading the disc…");
         var disc = await Task.Run(() => there.Select(f => drives.Read(f.Drive)).FirstOrDefault(d => d is not null));
+        _other = disc is null && there.Count > 0
+            ? (there[0].Drive, await Task.Run(() => drives.Contents(there[0].Drive)))
+            : null;
+        OnPropertyChanged(nameof(Heading));
         if (disc?.Id == Disc?.Id && disc?.Drive == Disc?.Drive)
         {
             Show();
@@ -177,17 +191,22 @@ public sealed partial class DiscViewModel : ObservableObject
         OnPropertyChanged(nameof(Heading));
     }
 
-    public async Task<bool> Eject()
+    /// <summary>Opens a drive, the page's own unless another is named.</summary>
+    public async Task<bool> Eject(string? drive = null)
     {
-        if (Disc is not { } disc) return false;
+        if ((drive ?? Current) is not { } at) return false;
         var drives = Drives;
-        if (!await Task.Run(() => drives.Eject(disc.Drive)))
+        if (!await Task.Run(() => drives.Eject(at)))
         {
             Status = Words.T("The disc couldn't be ejected.");
             return false;
         }
-        Disc = null;
-        _names = [];
+        if (Disc?.Drive == at)
+        {
+            Disc = null;
+            _names = [];
+        }
+        if (_other?.Drive == at) _other = null;
         _at = null;
         ListSeen();
         Show();
@@ -284,15 +303,22 @@ public sealed partial class DiscViewModel : ObservableObject
         }
         else
         {
-            Title = "";
+            // The disc's own name stands above the line about it, apart from the drive's name.
+            Title = _other?.Contents?.Name ?? "";
             Rows = [];
             Files = [];
-            Status = Words.T("No Audio CD in the drive.");
+            Status = Words.T(_other is not { } other ? "No disc in the drive." : other.Contents?.Kind switch
+            {
+                DiscKind.Dvd => "This is a DVD. DVDs can't be played from this page yet.",
+                DiscKind.BluRay => "This is a Blu-ray. Blu-rays can't be played yet.",
+                DiscKind.Data => "This is a data disc. Open its files with Open file.",
+                _ => "The disc in the drive can't be read."
+            });
         }
         foreach (var name in new[]
                  {
                      nameof(HasDisc), nameof(CanPlay), nameof(HasFiles), nameof(HasSeen), nameof(ShowBack), nameof(Available),
-                     nameof(Heading)
+                     nameof(Heading), nameof(CanEject)
                  })
             OnPropertyChanged(name);
     }

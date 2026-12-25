@@ -1,9 +1,11 @@
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using ReconMediaPlayer.App.ViewModels;
+using ReconMediaPlayer.Core.Language;
 
 namespace ReconMediaPlayer.App.Views;
 
@@ -76,10 +78,32 @@ public partial class MainWindow
                 ShowPage(LibraryPageKind.Discs);
                 await Model.Discs.Choose(entry.Drive);
             };
-            DriveButtons.Children.Add(button);
+            var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 2 };
+            var eject = EjectFor(entry);
+            Grid.SetColumn(eject, 1);
+            row.Children.Add(button);
+            row.Children.Add(eject);
+            DriveButtons.Children.Add(row);
         }
         DriveButtons.IsVisible = DriveButtons.Children.Count > 0;
         MarkDriveButtons();
+    }
+
+    // Beside each drive: opens it whatever disc is in.
+    private Button EjectFor(DriveEntry entry)
+    {
+        var button = new Button
+        {
+            Theme = (ControlTheme)this.FindResource("Nav")!,
+            Content = new PathIcon { Width = 13, Height = 13, Data = Geometry.Parse("M12,3 L22,15 L2,15 Z M2,18 L22,18 L22,21 L2,21 Z") },
+            Padding = new Thickness(10, 0),
+            Tag = entry.Drive
+        };
+        var name = Words.F("Eject {0}", entry.Name);
+        AutomationProperties.SetName(button, name);
+        ToolTip.SetTip(button, name);
+        button.Click += async (_, _) => await Model.EjectDisc(entry.Drive);
+        return button;
     }
 
     private void ListUsbButtons()
@@ -117,7 +141,7 @@ public partial class MainWindow
     private void MarkDriveButtons()
     {
         var up = LibraryPages.IsVisible && Model.Library.Page == LibraryPageKind.Discs;
-        foreach (var button in DriveButtons.Children.OfType<Button>())
+        foreach (var button in DriveButtons.Children.OfType<Grid>().Select(g => (Button)g.Children[0]))
             button.Classes.Set("on", up && (string?)button.Tag == Model.Discs.Current);
         var usb = LibraryPages.IsVisible && Model.Library.Page == LibraryPageKind.Drive;
         foreach (var button in UsbButtons.Children.OfType<Button>())
@@ -133,7 +157,7 @@ public partial class MainWindow
 
     private async void EjectOrShow()
     {
-        if (Model.Discs.Disc is null) ShowPage(LibraryPageKind.Discs);
+        if (!Model.Discs.HasDrive) ShowPage(LibraryPageKind.Discs);
         else await Model.EjectDisc();
     }
 }

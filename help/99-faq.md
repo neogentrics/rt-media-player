@@ -2,7 +2,7 @@
 
 ## Does it play DVDs or CDs?
 
-Not yet. See the roadmap on the project's page.
+It plays Audio CDs: put one in and open its drive in the side bar. DVDs can't be played from their drive yet, and neither can Blu-rays. The drive's page says which kind of disc is in, and the roadmap on the project's page says what is coming.
 
 ## Does it send anything about me?
 
