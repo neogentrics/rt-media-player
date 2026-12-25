@@ -8,7 +8,7 @@ public class PopupSurfaceTests
     public void EveryTexturedLookShowsItInPopupsAndTheirWordsStillRead()
     {
         var failures = new List<string>();
-        var weakest = new Dictionary<Look, double>();
+        var faint = new List<string>();
         foreach (var theme in ReconThemes.All)
         foreach (var look in Enum.GetValues<Look>())
         {
@@ -19,7 +19,7 @@ public class PopupSurfaceTests
 
             if (textured != surface.Layer is not null) failures.Add($"{theme.Id} {look}: textured {textured}, strength {surface.Strength}");
             if (surface.Layer is not { } layer) continue;
-            weakest[look] = Math.Min(weakest.GetValueOrDefault(look, 1), surface.Strength);
+            if (surface.Strength < .25) faint.Add($"{theme.Id} {look}: as weak as {surface.Strength}");
             foreach (var on in PopupSurface.Shown(PopupSurface.Under(skin), layer))
                 if (!PopupSurface.Readable(skin, on))
                 {
@@ -28,7 +28,7 @@ public class PopupSurfaceTests
                 }
         }
         // Strong enough to be seen, not only there.
-        failures.AddRange(weakest.Where(w => w.Value < .25).Select(w => $"{w.Key}: as weak as {w.Value}"));
+        failures.AddRange(faint);
         Assert.True(failures.Count == 0, string.Join("\n", failures.Take(60)));
     }
 }

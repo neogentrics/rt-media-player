@@ -91,8 +91,7 @@ public sealed class MainWindowTests : IDisposable
         Assert.Contains("web address in a playlist", window.Model.Message);
         window.Close();
 
-        // A pasted address is kept in the queue, and a new start only reads it back: no request,
-        // no tags, until the person plays.
+        // A pasted address that was played is not asked for again by the next start.
         window = OpenRemembering();
         window.Model.AddressText = server.Address("radio.wav");
         window.Model.OpenAddress();
@@ -103,7 +102,7 @@ public sealed class MainWindowTests : IDisposable
 
         var again = OpenRemembering();
         await Task.Delay(1500);
-        Assert.Equal(server.Address("radio.wav"), again.Model.Queue.Items.Single().Path);
+        Assert.Empty(again.Model.Queue.Items);
         Assert.Equal(before, server.Requests);
         again.Close();
     }
