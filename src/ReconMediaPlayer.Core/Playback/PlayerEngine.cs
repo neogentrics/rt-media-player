@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.InteropServices;
 using LibVLCSharp.Shared;
 using ReconMediaPlayer.Core.Discs;
@@ -47,6 +48,9 @@ public sealed class PlayerEngine : IDisposable
     private TimeSpan? _heading;
     private volatile bool _disposed;
     private bool _onDisc;
+    // A DVD video being played, and where a start part way through is still to jump to.
+    private (DvdTitleStream Stream, StreamMediaInput Input)? _dvd;
+    private TimeSpan? _dvdStart;
     private EqualiserChoice? _equaliser;
     private double _level;
     private readonly object _shutdown = new();
@@ -111,7 +115,8 @@ public sealed class PlayerEngine : IDisposable
         };
         _player.EndReached += (_, _) =>
         {
-            if (player == _player) Change(PlayerState.Ended);
+            // A DVD that stopped because it couldn't be read didn't come to its end.
+            if (player == _player) Change(_dvd is { Stream.CantPlay: true } ? PlayerState.Failed : PlayerState.Ended);
         };
         _player.EncounteredError += (_, _) =>
         {
@@ -120,7 +125,7 @@ public sealed class PlayerEngine : IDisposable
         _player.TimeChanged += (_, e) =>
         {
             if (player != _player) return;
-            if (e.Time > 0) _heading = null;
+            if (e.Time > 0 && _dvdStart is null) _heading = null;
             TimeChanged?.Invoke();
         };
         _player.LengthChanged += (_, e) =>
@@ -151,9 +156,13 @@ public sealed class PlayerEngine : IDisposable
     /// </summary>
     public bool HasLength { get; private set; }
 
-    public TimeSpan Position => _disposed ? TimeSpan.Zero : _heading ?? FromMilliseconds(_player.Time);
+    // The engine's own clock is wrong on a DVD, where the time inside the video starts again at
+    // every join. Its place in the file is right, and the disc's index says what time that is.
+    public TimeSpan Position => _disposed ? TimeSpan.Zero
+        : _heading ?? (_dvd is { } dvd ? dvd.Stream.Title?.TimeAt(_player.Position) ?? TimeSpan.Zero : FromMilliseconds(_player.Time));
 
-    public TimeSpan Duration => _disposed ? TimeSpan.Zero : FromMilliseconds(_player.Length);
+    public TimeSpan Duration => _disposed ? TimeSpan.Zero
+        : _dvd is { } dvd ? dvd.Stream.Title?.Length ?? TimeSpan.Zero : FromMilliseconds(_player.Length);
 
     /// <summary>How many blocks of sound and pictures have been decoded from the current file.</summary>
     public (int Sound, int Pictures) Decoded
@@ -212,7 +221,10 @@ public sealed class PlayerEngine : IDisposable
     {
         get
         {
-            if (_disposed || State is not (PlayerState.Playing or PlayerState.Paused) || _player.ChapterCount < 2) return [];
+            if (_disposed || State is not (PlayerState.Playing or PlayerState.Paused)) return [];
+            if (_dvd is { } dvd)
+                return dvd.Stream.Title is { Chapters.Count: > 1 } title ? title.Chapters.Select(start => new Chapter("", start)).ToList() : [];
+            if (_player.ChapterCount < 2) return [];
             return _player.FullChapterDescriptions()
                 .Select(c => new Chapter(c.Name ?? "", TimeSpan.FromMilliseconds(Math.Max(0, c.TimeOffset))))
                 .OrderBy(c => c.Start)
@@ -344,7 +356,7 @@ public sealed class PlayerEngine : IDisposable
     public void Open(string path, IEnumerable<string>? subtitles = null, TimeSpan from = default)
     {
         if (_disposed) return;
-        var full = WebAddress.Is(path) || AudioCd.Is(path) ? path : System.IO.Path.GetFullPath(path);
+        var full = WebAddress.Is(path) || DiscAddress.Is(path) ? path : System.IO.Path.GetFullPath(path);
         if (full != Path)
         {
             // Playing the same file again keeps what was chosen for it.
@@ -357,9 +369,33 @@ public sealed class PlayerEngine : IDisposable
         Start(from);
     }
 
-    public IReadOnlyList<TrackInfo> SoundTracks => Tracks(p => p.AudioTrackDescription);
+    public IReadOnlyList<TrackInfo> SoundTracks => Named(Tracks(p => p.AudioTrackDescription), title => title.Audio, 0x07);
 
-    public IReadOnlyList<TrackInfo> SubtitleTracks => Tracks(p => p.SpuDescription);
+    public IReadOnlyList<TrackInfo> SubtitleTracks => Named(Tracks(p => p.SpuDescription), title => title.Subtitles, 0x1F);
+
+    // A DVD's tracks have no names in the video itself; the disc's index gives their languages.
+    // The low bits of a track's number say which of the disc's tracks it is.
+    private IReadOnlyList<TrackInfo> Named(IReadOnlyList<TrackInfo> tracks, Func<DvdTitle, IReadOnlyList<string>> languages, int bits)
+    {
+        if (_dvd?.Stream.Title is not { } title) return tracks;
+        var codes = languages(title);
+        return tracks.Select(track => (track.Id & bits) is var at && at < codes.Count && LanguageName(codes[at]) is { } name
+            ? track with { Name = name } : track).ToList();
+    }
+
+    private static string? LanguageName(string code)
+    {
+        if (code.Length == 0) return null;
+        try
+        {
+            var name = CultureInfo.GetCultureInfo(code).NativeName;
+            return name.Length == 0 || name.StartsWith("Unknown", StringComparison.Ordinal) ? null : char.ToUpper(name[0], CultureInfo.CurrentCulture) + name[1..];
+        }
+        catch (CultureNotFoundException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>The number of the sound track being heard.</summary>
     public int SoundTrack
@@ -454,7 +490,16 @@ public sealed class PlayerEngine : IDisposable
         if (_disposed) return;
         if (position < TimeSpan.Zero) position = TimeSpan.Zero;
         _heading = null;
-        if (State is PlayerState.Playing or PlayerState.Paused) _player.Time = (long)position.TotalMilliseconds;
+        if (State is PlayerState.Playing or PlayerState.Paused)
+        {
+            if (_dvd is not { } dvd) _player.Time = (long)position.TotalMilliseconds;
+            else if (dvd.Stream.Title is { } title)
+            {
+                // The new place is told only once the video moves again.
+                if (State == PlayerState.Paused) _heading = position;
+                _player.Position = (float)title.FractionAt(position);
+            }
+        }
         else if (State == PlayerState.Ended) Start(position);
     }
 
@@ -494,9 +539,20 @@ public sealed class PlayerEngine : IDisposable
         HasLength = false;
         Change(PlayerState.Opening);
         _media?.Dispose();
+        DropDvd();
         var web = WebAddress.Is(Path);
         _onDisc = AudioCd.TryParse(Path, out var drive, out var track);
-        if (_onDisc)
+        var dvdTitle = 0;
+        if (!_onDisc && DvdAddress.TryParse(Path, out var root, out dvdTitle))
+        {
+            _onDisc = true;
+            var stream = new DvdTitleStream(root, dvdTitle);
+            _dvd = (stream, new StreamMediaInput(stream));
+            _media = new Media(_vlc, _dvd.Value.Input);
+            _media.AddOption(":no-ps-trust-timestamps");
+            _dvdStart = from > TimeSpan.Zero ? from : null;
+        }
+        else if (_onDisc)
         {
             _media = new Media(_vlc, AudioCd.EngineAddress(drive), FromType.FromLocation);
             _media.AddOption(FormattableString.Invariant($":cdda-track={track}"));
@@ -506,14 +562,14 @@ public sealed class PlayerEngine : IDisposable
         else _media = web ? new Media(_vlc, new Uri(Path!)) : new Media(_vlc, Path!, FromType.FromPath);
         foreach (var subtitle in AllSubtitles())
             _media.AddSlave(MediaSlaveType.Subtitle, 4, SubtitleFiles.Address(subtitle));
-        if (from > TimeSpan.Zero)
+        if (from > TimeSpan.Zero && dvdTitle == 0)
             _media.AddOption(FormattableString.Invariant($":start-time={from.TotalSeconds:F3}"));
         if (!(web || _onDisc || File.Exists(Path)) || !_player.Play(_media)) Change(PlayerState.Failed);
     }
 
     // A file found beside the video may also have been picked by hand.
     private IEnumerable<string> AllSubtitles() =>
-        (WebAddress.Is(Path) || AudioCd.Is(Path) ? [] : SubtitleFiles.Beside(Path!)).Concat(_addedSubtitles).Distinct(FileNames);
+        (WebAddress.Is(Path) || DiscAddress.Is(Path) ? [] : SubtitleFiles.Beside(Path!)).Concat(_addedSubtitles).Distinct(FileNames);
 
     private static StringComparer FileNames =>
         OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
@@ -527,16 +583,19 @@ public sealed class PlayerEngine : IDisposable
             _player.Stop();
             return;
         }
-        var (vlc, player, media) = (_vlc, _player, _media);
+        var (vlc, player, media, dvd) = (_vlc, _player, _media, _dvd);
         var stopping = Task.Run(player.Stop);
         if (stopping.Wait(DiscStopWait)) return;
         _media = null;
+        _dvd = null;
         _onDisc = false;
         Build();
         _ = stopping.ContinueWith(_ =>
         {
             player.Dispose();
             media?.Dispose();
+            dvd?.Input.Dispose();
+            dvd?.Stream.Dispose();
             vlc.Dispose();
         }, TaskScheduler.Default);
     }
@@ -547,7 +606,17 @@ public sealed class PlayerEngine : IDisposable
         _player.Dispose();
         _media?.Dispose();
         _media = null;
+        DropDvd();
         _vlc.Dispose();
+    }
+
+    private void DropDvd()
+    {
+        _dvdStart = null;
+        if (_dvd is not { } dvd) return;
+        _dvd = null;
+        dvd.Input.Dispose();
+        dvd.Stream.Dispose();
     }
 
     private void ApplySettings(int start)
@@ -566,6 +635,15 @@ public sealed class PlayerEngine : IDisposable
                 if (Math.Abs(_player.Rate - (float)_speed) > 0.001f) _player.SetRate((float)_speed);
 
                 var done = true;
+                if (_dvdStart is { } jump)
+                {
+                    if (_dvd?.Stream.Title is { } title && _player.IsSeekable)
+                    {
+                        _player.Position = (float)title.FractionAt(jump);
+                        _dvdStart = null;
+                    }
+                    else done = false;
+                }
                 if (_soundChoice is { } sound && _player.AudioTrack != sound) done &= _player.SetAudioTrack(sound);
                 if (_subtitleChoice is { } subtitle && _player.Spu != subtitle) done &= _player.SetSpu(subtitle);
                 if (done && clock.Elapsed > TimeSpan.FromSeconds(2)) return;

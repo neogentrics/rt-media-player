@@ -2,7 +2,7 @@
 
 ## Does it play DVDs or CDs?
 
-It plays Audio CDs: put one in and open its drive in the side bar. DVDs can't be played from their drive yet, and neither can Blu-rays. The drive's page says which kind of disc is in, and the roadmap on the project's page says what is coming.
+Yes. It plays Audio CDs, and DVDs that aren't copy-protected: put one in and open its drive in the side bar. Most shop-bought films are protected and are not opened. A DVD's own menu is not shown yet, and Blu-rays can't be played yet.
 
 ## Does it send anything about me?
 

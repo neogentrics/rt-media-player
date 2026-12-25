@@ -1,9 +1,9 @@
-using System.Buffers.Binary;
 using ReconMediaPlayer.Core.Discs;
+using ReconMediaPlayer.TestMedia;
+using Cell = ReconMediaPlayer.TestMedia.TestDvd.Cell;
 
 namespace ReconMediaPlayer.Core.Tests;
 
-/// <summary>Home-made DVD indexes, built byte by byte. No real disc's data is used.</summary>
 public sealed class DvdVideoTests : IDisposable
 {
     private const int Sector = DvdDisc.SectorSize;
@@ -14,14 +14,12 @@ public sealed class DvdVideoTests : IDisposable
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
-    private sealed record Cell(int First, int Last, byte Minutes, byte Seconds, byte Kind = 0);
-
     [Fact]
     public void TheLongestTitleIsTheMainOneWithItsChaptersAndSoundTracks()
     {
-        WriteDisc(
-            [new Cell(0, 1, 0, 0x05)],
-            [new Cell(0, 2, 0x01, 0x00), new Cell(3, 3, 0, 0x30), new Cell(4, 6, 0x02, 0x00)]);
+        TestDvd.Write(_videos,
+            [new Cell(0, 1, 5)],
+            [new Cell(0, 2, 60), new Cell(3, 3, 30), new Cell(4, 6, 120)]);
 
         var disc = DvdDisc.Read(_folder)!;
 
@@ -36,7 +34,7 @@ public sealed class DvdVideoTests : IDisposable
     [Fact]
     public void TheDriveTheVideoFolderAndALowerCaseFolderAllRead()
     {
-        WriteDisc([new Cell(0, 1, 0, 0x05)]);
+        TestDvd.Write(_videos, [new Cell(0, 1, 5)]);
         Assert.NotNull(DvdDisc.Read(_videos));
 
         Directory.Move(_videos, Path.Combine(_folder, "video_ts"));
@@ -48,8 +46,8 @@ public sealed class DvdVideoTests : IDisposable
     [Fact]
     public void OnlyTheFirstCameraAngleIsPlayed()
     {
-        // 0x50, 0x90 and 0xD0 are the first, a middle and the last cell of an angle block.
-        WriteDisc([new Cell(0, 0, 0, 0x10), new Cell(1, 1, 0, 0x20, 0x50), new Cell(2, 2, 0, 0x20, 0x90), new Cell(3, 3, 0, 0x20, 0xD0), new Cell(4, 4, 0, 0x10)]);
+        // 0x50, 0x90 and 0xD0 are the first, a middle and the last part of an angle block.
+        TestDvd.Write(_videos, [new Cell(0, 0, 10), new Cell(1, 1, 20, 0x50), new Cell(2, 2, 20, 0x90), new Cell(3, 3, 20, 0xD0), new Cell(4, 4, 10)]);
 
         var title = DvdDisc.Read(_folder)!.Main;
 
@@ -58,13 +56,40 @@ public sealed class DvdVideoTests : IDisposable
     }
 
     [Fact]
+    public void TimeFollowsEachPartsOwnLength()
+    {
+        // 100 sectors play for 60 seconds, then 300 for another 60.
+        TestDvd.Write(_videos, [new Cell(0, 99, 60), new Cell(100, 399, 60)]);
+        var title = DvdDisc.Read(_folder)!.Main;
+
+        Assert.Equal(30, title.TimeAt(0.125).TotalSeconds, 0.01);
+        Assert.Equal(90, title.TimeAt(0.625).TotalSeconds, 0.01);
+        Assert.Equal(0.25, title.FractionAt(TimeSpan.FromSeconds(60)), 0.001);
+        Assert.Equal(0.625, title.FractionAt(TimeSpan.FromSeconds(90)), 0.001);
+        Assert.Equal(TimeSpan.FromSeconds(120), title.TimeAt(2));
+        Assert.Equal(1, title.FractionAt(TimeSpan.FromHours(1)));
+    }
+
+    [Fact]
+    public void TheDiscsTimeMapMakesTheClockExact()
+    {
+        TestDvd.Write(_videos, [new Cell(0, 99, 60)]);
+        TestDvd.WriteTimeMap(_videos, 20, 50, 80);
+        var title = DvdDisc.Read(_folder)!.Main;
+
+        Assert.Equal(20, title.TimeAt(0.50).TotalSeconds, 0.01);
+        Assert.Equal(40, title.TimeAt(0.80).TotalSeconds, 0.01);
+        Assert.Equal(0.65, title.FractionAt(TimeSpan.FromSeconds(30)), 0.001);
+    }
+
+    [Fact]
     public void TheTitleReadsAsOneFileAcrossTheDiscsFilesAndCanBeSearched()
     {
         // The title takes sectors 0-1 and 4-6, leaving 2-3 out, over three files.
-        WriteDisc([new Cell(0, 1, 0, 0x05), new Cell(4, 6, 0, 0x05)]);
-        Vob(1, 0, 1, 2);
-        Vob(2, 3, 4, 5);
-        Vob(3, 6);
+        TestDvd.Write(_videos, [new Cell(0, 1, 5), new Cell(4, 6, 5)]);
+        Vob(1, 10, 11, 12);
+        Vob(2, 13, 14, 15);
+        Vob(3, 16);
         var disc = DvdDisc.Read(_folder)!;
 
         using var stream = new DvdTitleStream(disc, disc.Main);
@@ -72,13 +97,42 @@ public sealed class DvdVideoTests : IDisposable
         Assert.Equal(5 * Sector, stream.Length);
         var all = new MemoryStream();
         stream.CopyTo(all, 700);
-        Assert.Equal(new byte[] { 0, 1, 4, 5, 6 }, Enumerable.Range(0, 5).Select(i => all.ToArray()[i * Sector]));
+        Assert.Equal(new byte[] { 10, 11, 14, 15, 16 }, Enumerable.Range(0, 5).Select(i => all.ToArray()[i * Sector]));
 
         stream.Position = 3 * Sector + 10;
-        Assert.Equal(5, stream.ReadByte());
+        Assert.Equal(15, stream.ReadByte());
         stream.Seek(-1, SeekOrigin.End);
-        Assert.Equal(6, stream.ReadByte());
+        Assert.Equal(16, stream.ReadByte());
         Assert.Equal(-1, stream.ReadByte());
+        Assert.False(stream.CantPlay);
+    }
+
+    [Fact]
+    public void AScrambledVideoIsNotPassedOnAndSaysItCantPlay()
+    {
+        TestDvd.Write(_videos, [new Cell(0, 1, 5)]);
+        // A pack header, then a video packet whose flags say it is scrambled.
+        var sector = new byte[Sector];
+        new byte[] { 0, 0, 1, 0xBA, 0x44 }.CopyTo(sector, 0);
+        new byte[] { 0, 0, 1, 0xE0, 0x07, 0xEC, 0x90 }.CopyTo(sector, 14);
+        File.WriteAllBytes(Path.Combine(_videos, "VTS_01_1.VOB"), [.. sector, .. sector]);
+
+        using var stream = new DvdTitleStream(_folder, 1);
+
+        Assert.Equal(0, stream.Read(new byte[Sector * 2], 0, Sector * 2));
+        Assert.True(stream.CantPlay);
+    }
+
+    [Fact]
+    public void ADiscWithNoVideoFilesOrNoSuchTitleCantPlay()
+    {
+        TestDvd.Write(_videos, [new Cell(0, 1, 5)]);
+        using var noFiles = new DvdTitleStream(_folder, 1);
+        using var noTitle = new DvdTitleStream(_folder, 9);
+
+        Assert.Equal(0, noFiles.Length);
+        Assert.Equal(0, noTitle.Length);
+        Assert.True(noFiles.CantPlay && noTitle.CantPlay);
     }
 
     [Theory]
@@ -88,7 +142,7 @@ public sealed class DvdVideoTests : IDisposable
     [InlineData(3)]
     public void ADamagedDiscIsNotReadAndNothingIsThrown(int damage)
     {
-        WriteDisc([new Cell(0, 1, 0, 0x05)]);
+        TestDvd.Write(_videos, [new Cell(0, 1, 5)]);
         var index = Path.Combine(_videos, "VIDEO_TS.IFO");
         var title = Path.Combine(_videos, "VTS_01_0.IFO");
         if (damage == 0) File.WriteAllBytes(index, new byte[Sector * 2]);
@@ -97,7 +151,7 @@ public sealed class DvdVideoTests : IDisposable
         if (damage == 3)
         {
             var bytes = File.ReadAllBytes(index);
-            Put32(bytes, 0xC4, 0x00FFFFFF);
+            bytes[0xC5] = 0xFF;
             File.WriteAllBytes(index, bytes);
         }
 
@@ -105,65 +159,17 @@ public sealed class DvdVideoTests : IDisposable
         Assert.Null(DvdDisc.Read(Path.Combine(_folder, "nothing")));
     }
 
+    [Fact]
+    public void AnAddressNamesAFolderOnThisComputerAndATitle()
+    {
+        var address = DvdAddress.Address(_folder, 2);
+
+        Assert.True(DvdAddress.TryParse(address, out var root, out var title));
+        Assert.Equal((_folder, 2), (root, title));
+        foreach (var other in new[] { "dvd:#1", "dvd:film#1", @"dvd:\\server\share#1", "dvd://server/share#1", $"dvd:{_folder}#0", $"dvd:{_folder}", _folder })
+            Assert.False(DvdAddress.Is(other), other);
+    }
+
     private void Vob(int part, params byte[] marks) =>
         File.WriteAllBytes(Path.Combine(_videos, $"VTS_01_{part}.VOB"), marks.SelectMany(mark => Enumerable.Repeat(mark, Sector)).ToArray());
-
-    /// <summary>One title set for each list of cells, each with one title of one chapter per cell.</summary>
-    private void WriteDisc(params Cell[][] titles)
-    {
-        var index = new byte[Sector * 2];
-        "DVDVIDEO-VMG"u8.CopyTo(index);
-        Put32(index, 0xC4, 1);
-        Put16(index, Sector, titles.Length);
-        for (var t = 0; t < titles.Length; t++)
-        {
-            var entry = Sector + 8 + t * 12;
-            index[entry + 6] = (byte)(t + 1);
-            index[entry + 7] = 1;
-            WriteTitleSet(t + 1, titles[t]);
-        }
-        File.WriteAllBytes(Path.Combine(_videos, "VIDEO_TS.IFO"), index);
-    }
-
-    private void WriteTitleSet(int number, Cell[] cells)
-    {
-        var ifo = new byte[Sector * 3];
-        "DVDVIDEO-VTS"u8.CopyTo(ifo);
-        Put32(ifo, 0xC8, 1);
-        Put32(ifo, 0xCC, 2);
-        Put16(ifo, 0x202, 2);
-        "en"u8.CopyTo(ifo.AsSpan(0x206));
-        "fr"u8.CopyTo(ifo.AsSpan(0x20E));
-        Put16(ifo, 0x254, 1);
-        "es"u8.CopyTo(ifo.AsSpan(0x258));
-
-        Put16(ifo, Sector, 1);
-        Put32(ifo, Sector + 8, 12);
-        Put16(ifo, Sector + 12, 1);
-
-        var chains = Sector * 2;
-        Put16(ifo, chains, 1);
-        Put32(ifo, chains + 12, 16);
-        var pgc = chains + 16;
-        ifo[pgc + 2] = (byte)cells.Length;
-        ifo[pgc + 3] = (byte)cells.Length;
-        const int map = 0xEC, playback = 0x100;
-        Put16(ifo, pgc + 0xE6, map);
-        Put16(ifo, pgc + 0xE8, playback);
-        for (var i = 0; i < cells.Length; i++)
-        {
-            ifo[pgc + map + i] = (byte)(i + 1);
-            var at = pgc + playback + i * 24;
-            ifo[at] = cells[i].Kind;
-            ifo[at + 5] = cells[i].Minutes;
-            ifo[at + 6] = cells[i].Seconds;
-            ifo[at + 7] = 0xC0;
-            Put32(ifo, at + 8, cells[i].First);
-            Put32(ifo, at + 20, cells[i].Last);
-        }
-        File.WriteAllBytes(Path.Combine(_videos, $"VTS_{number:00}_0.IFO"), ifo);
-    }
-
-    private static void Put16(byte[] data, int at, int value) => BinaryPrimitives.WriteUInt16BigEndian(data.AsSpan(at, 2), (ushort)value);
-    private static void Put32(byte[] data, int at, int value) => BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(at, 4), (uint)value);
 }

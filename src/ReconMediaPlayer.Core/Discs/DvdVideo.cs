@@ -13,6 +13,37 @@ public sealed record DvdTitle(int Number, int TitleSet, TimeSpan Length, IReadOn
     IReadOnlyList<DvdCell> Cells, IReadOnlyList<string> Audio, IReadOnlyList<string> Subtitles)
 {
     public long Sectors => Cells.Sum(cell => cell.Sectors);
+
+    /// <summary>Where each known moment is in the title read as one file: from the start of each part,
+    /// and from the disc's time map where it has one. In order of both.</summary>
+    public IReadOnlyList<(long Sector, TimeSpan Time)> Marks { get; init; } = [];
+
+    /// <summary>The time at a place in the file, given as a part of the whole from 0 to 1.</summary>
+    public TimeSpan TimeAt(double fraction)
+    {
+        var sector = Math.Clamp(fraction, 0, 1) * Sectors;
+        var (from, to) = Around(mark => mark.Sector <= sector);
+        var part = to.Sector > from.Sector ? (sector - from.Sector) / (to.Sector - from.Sector) : 0;
+        return from.Time + (to.Time - from.Time) * Math.Clamp(part, 0, 1);
+    }
+
+    /// <summary>Where a time is in the file, as a part of the whole from 0 to 1.</summary>
+    public double FractionAt(TimeSpan time)
+    {
+        if (Sectors <= 0) return 0;
+        var (from, to) = Around(mark => mark.Time <= time);
+        var part = to.Time > from.Time ? (time - from.Time) / (to.Time - from.Time) : 0;
+        return (from.Sector + (to.Sector - from.Sector) * Math.Clamp(part, 0, 1)) / Sectors;
+    }
+
+    // The mark at or before what is looked for, and the one after it.
+    private ((long Sector, TimeSpan Time) From, (long Sector, TimeSpan Time) To) Around(Func<(long Sector, TimeSpan Time), bool> before)
+    {
+        var marks = Marks.Count > 0 ? Marks : [(0L, TimeSpan.Zero), (Sectors, Length)];
+        var next = 1;
+        while (next < marks.Count - 1 && before(marks[next])) next++;
+        return (marks[next - 1], marks[next]);
+    }
 }
 
 /// <summary>
@@ -126,7 +157,53 @@ public sealed record DvdDisc(string Folder, IReadOnlyList<DvdTitle> Titles)
         }
 
         return new DvdTitle(number, set, length, chapters, cells,
-            Languages(ifo, 0x202, 0x204, 8, 8), Languages(ifo, 0x254, 0x256, 6, 32));
+            Languages(ifo, 0x202, 0x204, 8, 8), Languages(ifo, 0x254, 0x256, 6, 32))
+        {
+            Marks = Marks(cells, length, TimeMap(ifo, chain))
+        };
+    }
+
+    // The disc's own list of where every few seconds begin: sector in the title set's files.
+    private static List<(long Sector, TimeSpan Time)> TimeMap(byte[] ifo, int chain)
+    {
+        var map = new List<(long, TimeSpan)>();
+        try
+        {
+            var table = Sector(ifo, 0xD4);
+            if (table == 0 || chain > Word(ifo, table)) return map;
+            var mine = table + Offset(ifo, table + 8 + (chain - 1) * 4);
+            var seconds = ifo[mine];
+            if (seconds == 0) return map;
+            for (var i = 0; i < Word(ifo, mine + 2); i++)
+                map.Add((Long(ifo, mine + 4 + i * 4) & 0x7FFFFFFF, TimeSpan.FromSeconds((i + 1) * seconds)));
+        }
+        // The map only makes the clock more exact: without it the parts' own lengths are used.
+        catch (Exception error) when (IsBadData(error)) { map.Clear(); }
+        return map;
+    }
+
+    private static List<(long Sector, TimeSpan Time)> Marks(List<DvdCell> cells, TimeSpan length, List<(long Sector, TimeSpan Time)> map)
+    {
+        var marks = new List<(long Sector, TimeSpan Time)>();
+        long before = 0;
+        var time = TimeSpan.Zero;
+        var next = 0;
+        foreach (var cell in cells)
+        {
+            marks.Add((before, time));
+            var end = time + cell.Length;
+            for (; next < map.Count && map[next].Time < end; next++)
+            {
+                var at = before + map[next].Sector - cell.FirstSector;
+                // One that doesn't fall inside its part, or goes backwards, is left out.
+                if (map[next].Time > time && map[next].Sector >= cell.FirstSector && map[next].Sector <= cell.LastSector && at >= marks[^1].Sector)
+                    marks.Add((at, map[next].Time));
+            }
+            before += cell.Sectors;
+            time = end;
+        }
+        marks.Add((before, length));
+        return marks;
     }
 
     private static string[] Languages(byte[] ifo, int countAt, int first, int size, int most)
@@ -151,51 +228,100 @@ public sealed record DvdDisc(string Folder, IReadOnlyList<DvdTitle> Titles)
     }
 }
 
-/// <summary>A title's parts read as one file, across the VOB files the disc splits it into.</summary>
+/// <summary>
+/// A title's parts read as one file, across the VOB files the disc splits it into. The disc is
+/// first read when the engine first asks for something, on the engine's own thread, so a slow or
+/// worn disc doesn't stop the window.
+/// </summary>
 public sealed class DvdTitleStream : Stream
 {
     private readonly List<(long Start, long Length)> _runs = [];
     private readonly List<(long Start, long Length, string Path)> _files = [];
+    private readonly Func<(DvdDisc Disc, DvdTitle Title)?> _find;
+    private readonly object _opening = new();
     private FileStream? _open;
-    private long _position;
+    private long _position, _total;
+    private bool _looked;
+    private volatile DvdTitle? _title;
+    private volatile bool _cantPlay;
 
-    public DvdTitleStream(DvdDisc disc, DvdTitle title)
+    public DvdTitleStream(DvdDisc disc, DvdTitle title) : this(() => (disc, title)) { }
+
+    public DvdTitleStream(string root, int title) : this(() =>
+        DvdDisc.Read(root) is { } disc && disc.Titles.FirstOrDefault(t => t.Number == title) is { } found ? (disc, found) : null) { }
+
+    private DvdTitleStream(Func<(DvdDisc, DvdTitle)?> find) => _find = find;
+
+    /// <summary>The video being read, once the disc has been looked at; null before, or if it can't be.</summary>
+    public DvdTitle? Title => _title;
+
+    /// <summary>The disc couldn't be read, or what is on it is scrambled by copy protection, which
+    /// this player does not undo. It is only to be told apart from a video that played to its end.</summary>
+    public bool CantPlay => _cantPlay;
+
+    private void EnsureOpen()
     {
-        long start = 0;
-        for (var part = 1; part <= 9; part++)
+        lock (_opening)
         {
-            if (DvdDisc.FindFile(disc.Folder, $"VTS_{title.TitleSet:00}_{part}.VOB") is not { } path) break;
-            var size = new FileInfo(path).Length;
-            _files.Add((start, size, path));
-            start += size;
-        }
-        if (_files.Count == 0) throw new FileNotFoundException("The video's files are not on the disc.");
-
-        foreach (var cell in title.Cells)
-        {
-            var from = cell.FirstSector * DvdDisc.SectorSize;
-            var length = Math.Min(cell.Sectors * DvdDisc.SectorSize, start - from);
-            if (length <= 0) continue;
-            _runs.Add((from, length));
-            Total += length;
+            if (_looked) return;
+            _looked = true;
+            try
+            {
+                if (_find() is not { } found)
+                {
+                    _cantPlay = true;
+                    return;
+                }
+                var (disc, title) = found;
+                long start = 0;
+                for (var part = 1; part <= 9; part++)
+                {
+                    if (DvdDisc.FindFile(disc.Folder, $"VTS_{title.TitleSet:00}_{part}.VOB") is not { } path) break;
+                    var size = new FileInfo(path).Length;
+                    _files.Add((start, size, path));
+                    start += size;
+                }
+                foreach (var cell in title.Cells)
+                {
+                    var from = cell.FirstSector * DvdDisc.SectorSize;
+                    var length = Math.Min(cell.Sectors * DvdDisc.SectorSize, start - from);
+                    if (length <= 0) continue;
+                    _runs.Add((from, length));
+                    _total += length;
+                }
+                _title = title;
+                if (_total == 0) _cantPlay = true;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                _cantPlay = true;
+            }
         }
     }
-
-    private long Total { get; }
 
     public override bool CanRead => true;
     public override bool CanSeek => true;
     public override bool CanWrite => false;
-    public override long Length => Total;
+
+    public override long Length
+    {
+        get
+        {
+            EnsureOpen();
+            return _total;
+        }
+    }
 
     public override long Position
     {
         get => _position;
-        set => _position = Math.Clamp(value, 0, Total);
+        set => _position = Math.Clamp(value, 0, Length);
     }
 
     public override int Read(byte[] buffer, int offset, int count)
     {
+        EnsureOpen();
+        if (_cantPlay) return 0;
         var at = _position;
         foreach (var run in _runs)
         {
@@ -203,21 +329,52 @@ public sealed class DvdTitleStream : Stream
             var from = run.Start + at;
             var file = _files.Last(f => f.Start <= from);
             var wanted = (int)Math.Min(count, Math.Min(run.Length - at, file.Start + file.Length - from));
-            if (_open?.Name != file.Path)
+            int read;
+            try
             {
-                _open?.Dispose();
-                _open = new FileStream(file.Path, FileMode.Open, FileAccess.Read, FileShare.Read, 64 * 1024);
+                if (_open?.Name != file.Path)
+                {
+                    _open?.Dispose();
+                    _open = new FileStream(file.Path, FileMode.Open, FileAccess.Read, FileShare.Read, 64 * 1024);
+                }
+                _open.Position = from - file.Start;
+                read = _open.Read(buffer, offset, wanted);
             }
-            _open.Position = from - file.Start;
-            var read = _open.Read(buffer, offset, wanted);
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                // Windows refuses to read a protected sector at all.
+                _cantPlay = true;
+                return 0;
+            }
+            // Where the system hands the sectors over still scrambled, they say so themselves.
+            var sector = (int)((DvdDisc.SectorSize - from % DvdDisc.SectorSize) % DvdDisc.SectorSize);
+            for (; sector + 64 <= read; sector += DvdDisc.SectorSize)
+                if (IsScrambled(buffer.AsSpan(offset + sector, 64)))
+                {
+                    _cantPlay = true;
+                    return 0;
+                }
             _position += read;
             return read;
         }
         return 0;
     }
 
+    // A sector is a "pack" header, sometimes a system header, then a packet of sound or picture
+    // whose flags say whether its contents are scrambled.
+    internal static bool IsScrambled(ReadOnlySpan<byte> sector)
+    {
+        if (!sector.StartsWith<byte>([0, 0, 1, 0xBA]) || (sector[4] & 0xC0) != 0x40) return false;
+        var at = 14 + (sector[13] & 7);
+        if (at + 6 <= sector.Length && sector[at..].StartsWith<byte>([0, 0, 1, 0xBB])) at += 6 + (sector[at + 4] << 8 | sector[at + 5]);
+        if (at + 7 > sector.Length || !sector[at..].StartsWith<byte>([0, 0, 1])) return false;
+        var id = sector[at + 3];
+        if (id is not (0xBD or (>= 0xC0 and <= 0xEF))) return false;
+        return (sector[at + 6] & 0xC0) == 0x80 && (sector[at + 6] & 0x30) != 0;
+    }
+
     public override long Seek(long offset, SeekOrigin origin) =>
-        Position = origin switch { SeekOrigin.Begin => offset, SeekOrigin.Current => _position + offset, _ => Total + offset };
+        Position = origin switch { SeekOrigin.Begin => offset, SeekOrigin.Current => _position + offset, _ => Length + offset };
 
     public override void Flush() { }
     public override void SetLength(long value) => throw new NotSupportedException();

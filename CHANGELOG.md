@@ -5,6 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-25
+
+### In short
+
+- DVDs play: put one in, open its drive and press Play the DVD.
+- The video's parts play as one, with its own clock, chapters and the disc's sound languages.
+- A copy-protected DVD gets an ordinary "can't play" message. The player does not undo copy protection.
+- The disc's own menu is not shown yet.
+
+### Added
+- **DVDs from the drive:** the drive's page shows the disc's name, plays the main video with one press and lists the disc's other videos. The player reads the disc's own index to join the video's parts into one, keep the time and find the chapters and the languages of its sound tracks and subtitles. No DVD library is used. ([#126](https://github.com/neogentrics/rt-media-player/issues/126))
+
 ## [1.16.1] - 2026-12-24
 
 ### In short

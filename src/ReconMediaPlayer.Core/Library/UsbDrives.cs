@@ -20,9 +20,9 @@ public static class UsbDrives
                     .Select(d => new UsbDrive(d.Name, d.VolumeLabel is { Length: > 0 } label ? $"{label} ({d.Name[..2]})" : d.Name[..2]))
                     .ToList();
             if (OperatingSystem.IsLinux()) return FromMounts(File.ReadLines("/proc/mounts"));
-            // A Mac lists everything it has mounted here; its own disk is a link, and an Audio CD says so.
+            // A Mac lists everything it has mounted here; its own disk is a link, and a CD or DVD shows what it is.
             if (OperatingSystem.IsMacOS())
-                return In("/Volumes").Where(d => !File.Exists(Path.Combine(d.Root, ".TOC.plist"))).ToList();
+                return In("/Volumes").Where(d => !File.Exists(Path.Combine(d.Root, ".TOC.plist")) && !Directory.Exists(Path.Combine(d.Root, "VIDEO_TS"))).ToList();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

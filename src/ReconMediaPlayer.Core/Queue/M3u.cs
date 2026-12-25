@@ -177,7 +177,7 @@ public static class M3u
     internal static (string Path, QueueProblem Problem, string? Computer) Resolve(string value, string folder)
     {
         // A disc track names a drive and a number, nothing that could be opened elsewhere.
-        if (AudioCd.Is(value)) return (value, QueueProblem.None, null);
+        if (DiscAddress.Is(value)) return (value, QueueProblem.None, null);
 
         var entry = value;
         if (value.Contains("://"))
@@ -239,7 +239,7 @@ public static class M3u
     private static string PathToWrite(QueueItem item, string folder)
     {
         // An address the person pasted is written as it is. Read back, it is not played (see Resolve).
-        if (item.Problem == QueueProblem.None && (WebAddress.Is(item.Path) || AudioCd.Is(item.Path))) return item.Path;
+        if (item.Problem == QueueProblem.None && (WebAddress.Is(item.Path) || DiscAddress.Is(item.Path))) return item.Path;
         if (item.Written is not null)
         {
             // As it was written, if it still means the same file from where we save.

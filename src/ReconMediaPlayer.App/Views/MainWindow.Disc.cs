@@ -22,6 +22,8 @@ public partial class MainWindow
 
         Named("PlayDiscButton").Click += (_, _) => Model.PlayDisc();
         Named("ShuffleDiscButton").Click += (_, _) => Model.PlayDisc(shuffle: true);
+        Named("PlayDvdButton").Click += (_, _) => Model.PlayDvd();
+        OnChosen(view.FindControl<ListBox>("VideoList")!, row => Model.PlayDvd(((DvdRow)row).Number));
         Named("QueueDiscButton").Click += (_, _) => Model.QueueDisc();
         Named("EjectButton").Click += async (_, _) => await Model.EjectDisc();
         Named("BackToDiscButton").Click += (_, _) => discs.Look(null);
@@ -151,8 +153,9 @@ public partial class MainWindow
     /// <summary>Plays the disc that is in, or shows the page that says there is none.</summary>
     private void PlayDiscOrShow()
     {
-        if (Model.Discs.Disc is null) ShowPage(LibraryPageKind.Discs);
-        else Model.PlayDisc();
+        if (Model.Discs.Disc is not null) Model.PlayDisc();
+        else if (Model.Discs.CanPlayDvd) Model.PlayDvd();
+        else ShowPage(LibraryPageKind.Discs);
     }
 
     private async void EjectOrShow()

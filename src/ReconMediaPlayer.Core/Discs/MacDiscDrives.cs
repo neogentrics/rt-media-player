@@ -5,8 +5,8 @@ namespace ReconMediaPlayer.Core.Discs;
 
 /// <summary>
 /// A Mac mounts an Audio CD as a volume with one AIFF file a track, and a .TOC.plist beside
-/// them, so the tracks are played as files. A "drive" here is that volume's folder.
-/// Not yet tried with a real Mac drive.
+/// them, so the tracks are played as files. A DVD is a volume with a VIDEO_TS folder. A "drive"
+/// here is that volume's folder. Not yet tried with a real Mac drive.
 /// </summary>
 public sealed class MacDiscDrives : IDiscDrives
 {
@@ -18,7 +18,7 @@ public sealed class MacDiscDrives : IDiscDrives
     {
         try
         {
-            return Directory.GetDirectories(_volumes).Where(v => File.Exists(Path.Combine(v, ".TOC.plist")))
+            return Directory.GetDirectories(_volumes).Where(v => File.Exists(Path.Combine(v, ".TOC.plist")) || IsVideo(v))
                 .Order(StringComparer.Ordinal).ToList();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -27,9 +27,25 @@ public sealed class MacDiscDrives : IDiscDrives
         }
     }
 
+    public DriveKind Kind(string drive) => IsVideo(drive) ? DriveKind.Dvd : DriveKind.Cd;
+
     public string? Signature(string drive) => Tracks(drive) is { Count: > 0 } tracks
         ? DiscNaming.Of(string.Join(' ', tracks.Select(t => t.Length)))
-        : null;
+        : IsVideo(drive) ? Path.GetFileName(drive) : null;
+
+    public DiscContents? Contents(string drive) => IsVideo(drive) ? DiscDrives.ContentsOf(drive, Path.GetFileName(drive)) : null;
+
+    private static bool IsVideo(string volume)
+    {
+        try
+        {
+            return Directory.Exists(Path.Combine(volume, "VIDEO_TS"));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
 
     public Disc? Read(string drive)
     {
