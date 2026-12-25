@@ -66,6 +66,11 @@ public sealed record PopupSurface(LookLayer? Layer, double Strength)
         var wash = look is Look.Metallic or Look.Holographic && page.Base is { } material
             ? material with { Stops = material.Stops.Select(s => s with { Colour = s.Colour.WithAlpha(skin.PageDark ? .14 : .6) }).ToList() }
             : page.Wash;
-        return page with { Tint = page.Tint.WithAlpha(page.Tint.A * .4), Base = null, Wash = wash };
+        var laid = page with { Tint = page.Tint.WithAlpha(page.Tint.A * .4), Base = null, Wash = wash };
+        // Foil's white creases glare on a dark page: unless they are toned down here, keeping the
+        // words readable takes the whole surface down with them until none of it can be seen.
+        return look == Look.Holographic && skin.PageDark
+            ? laid with { Tint = laid.Tint.WithAlpha(laid.Tint.A * .5), TextureA = laid.TextureA.WithAlpha(.16) }
+            : laid;
     }
 }
