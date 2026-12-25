@@ -29,6 +29,8 @@ public sealed class DvdPlayingTests : IDisposable
         Assert.Equal(TimeSpan.FromSeconds(12), _engine.Duration);
         Assert.Equal(["English", "Français"], _engine.SoundTracks.Select(t => t.Name));
         Assert.Equal(2, _engine.FileChapters.Count);
+        // A widescreen DVD stores its picture squeezed: 720 across stands for a 16:9 screen.
+        await Until(() => _engine.PixelAspect is > 1.1 and < 1.3);
 
         // The second part begins its own clock at nothing; the disc's clock goes on.
         await Until(() => Colour() == "green" && _engine.Position > TimeSpan.FromSeconds(6));
@@ -70,7 +72,7 @@ public sealed class DvdPlayingTests : IDisposable
         {
             var path = Path.Combine(_folder, colour + ".mpg");
             if (!Ffmpeg.TryMake(path, $"-f lavfi -i color=c={colour}:s=720x480:r=30000/1001:d=6 -f lavfi -i sine=frequency=440:sample_rate=48000:d=6 " +
-                    "-f lavfi -i sine=frequency=880:sample_rate=48000:d=6 -map 0:v -map 1:a -map 2:a -target ntsc-dvd -b:v 3M"))
+                    "-f lavfi -i sine=frequency=880:sample_rate=48000:d=6 -map 0:v -map 1:a -map 2:a -target ntsc-dvd -aspect 16:9 -b:v 3M"))
                 return null;
             parts.Add(File.ReadAllBytes(path));
         }
