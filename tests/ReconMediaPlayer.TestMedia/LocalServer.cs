@@ -5,7 +5,7 @@ namespace ReconMediaPlayer.TestMedia;
 /// <summary>A web server on this computer only, serving one folder, counting what is asked of it.</summary>
 public sealed class LocalServer : IDisposable
 {
-    private readonly HttpListener _listener = new();
+    private readonly HttpListener _listener;
     private readonly string _folder;
     private int _requests;
 
@@ -16,11 +16,13 @@ public sealed class LocalServer : IDisposable
         for (var attempt = 0; ; attempt++)
         {
             Port = Random.Shared.Next(20000, 60000);
+            // A listener that fails to start is closed for good, so each try has its own.
+            var listener = new HttpListener();
+            listener.Prefixes.Add($"http://127.0.0.1:{Port}/");
             try
             {
-                _listener.Prefixes.Clear();
-                _listener.Prefixes.Add($"http://127.0.0.1:{Port}/");
-                _listener.Start();
+                listener.Start();
+                _listener = listener;
                 break;
             }
             catch (HttpListenerException) when (attempt < 20)
