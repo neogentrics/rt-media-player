@@ -12,7 +12,17 @@ namespace ReconMediaPlayer.App.Views;
 /// </summary>
 public partial class AboutWindow : Window
 {
-    public AboutWindow() => InitializeComponent();
+    public AboutWindow()
+    {
+        InitializeComponent();
+        Browse = async address =>
+        {
+            if (Launcher is { } launcher) await launcher.LaunchUriAsync(address);
+        };
+    }
+
+    /// <summary>Hands an address to the person's own browser. A test puts its own here.</summary>
+    public Action<Uri> Browse { get; set; }
 
     public AboutWindow(string version, bool portable, string? engineVersion, Action whatsNew) : this()
     {
@@ -33,6 +43,7 @@ public partial class AboutWindow : Window
         {
             if (Clipboard is { } clipboard) await clipboard.SetTextAsync(details);
         };
+        PatreonButton.Click += (_, _) => Open(AppInfo.Patreon);
         CloseButton.Click += (_, _) => Close();
     }
 
@@ -63,8 +74,5 @@ public partial class AboutWindow : Window
         Links.Children.Add(words);
     }
 
-    private async void Open(string address)
-    {
-        if (Launcher is { } launcher) await launcher.LaunchUriAsync(new Uri(address));
-    }
+    private void Open(string address) => Browse(new Uri(address));
 }

@@ -172,6 +172,26 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void TheSupportButtonInAboutOpensThePatreonPageFromTheKeyboard()
+    {
+        var window = Open();
+        Run(window, "About RT Media Player");
+        var about = window.OpenAbout!;
+        var opened = new List<string>();
+        about.Browse = address => opened.Add(address.AbsoluteUri);
+        var button = about.FindControl<Button>("PatreonButton")!;
+        Assert.Equal("Support us on Patreon", button.Content);
+        Assert.Empty(opened); // nothing is opened until it is pressed
+
+        button.Focus();
+        about.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+
+        Assert.Equal(["https://www.patreon.com/ReconTowersSoftware"], opened);
+        about.Close();
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task TheTourIsOfferedOnceThenSkippedResumedFinishedAndLeavesNoPracticeSound()
     {
         var first = OpenRemembering();
