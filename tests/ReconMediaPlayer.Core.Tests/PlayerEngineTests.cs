@@ -155,12 +155,17 @@ public sealed class PlayerEngineTests : IDisposable
         return null;
     }
 
-    private static async Task Until(Func<bool> condition)
+    // A time-out says what the player was doing, for the failures that only happen now and then.
+    private async Task Until(Func<bool> condition)
     {
-        var end = DateTime.UtcNow.AddSeconds(20);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var seen = new List<string>();
         while (!condition())
         {
-            Assert.True(DateTime.UtcNow < end, "Timed out");
+            var at = $"{Colour() ?? "-"}@{(int)_engine.Position.TotalSeconds}";
+            if (seen.Count == 0 || seen[^1] != at) seen.Add(at);
+            Assert.True(clock.Elapsed.TotalSeconds < 20,
+                $"Timed out: {_engine.State} at {_engine.Position} of {_engine.Duration}, decoded {_engine.Decoded}, seen {string.Join(' ', seen)}");
             await Task.Delay(20);
         }
     }

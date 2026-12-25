@@ -67,6 +67,9 @@ public sealed class FormatTests : IDisposable
             Assert.Equal(0, sound);
             return;
         }
+        // A short file can end between two readings, so the count is read once more.
+        var last = engine.Decoded;
+        (sound, pictures) = (Math.Max(sound, last.Sound), Math.Max(pictures, last.Pictures));
         Assert.True(sound > 0, "No sound was decoded");
         if (picture) Assert.True(pictures > 0, "No picture was decoded");
     }
