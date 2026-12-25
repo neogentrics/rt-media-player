@@ -552,22 +552,25 @@ public sealed class PlayerEngine : IDisposable
 
     private void ApplySettings(int start)
     {
-        // The tracks can appear a moment after playing starts, so try for a while.
-        for (var attempt = 0; attempt < 30; attempt++)
+        // The tracks can appear a moment after playing starts, and the sound output opens later
+        // still: until then a volume or a mute can be let go by. So both are said again, often at
+        // first, until the sound has had time to start.
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (clock.Elapsed < TimeSpan.FromSeconds(5))
         {
             lock (_shutdown)
             {
                 if (_disposed || start != _starts) return;
                 _player.Volume = Heard;
                 _player.Mute = _muted;
-                _player.SetRate((float)_speed);
+                if (Math.Abs(_player.Rate - (float)_speed) > 0.001f) _player.SetRate((float)_speed);
 
                 var done = true;
                 if (_soundChoice is { } sound && _player.AudioTrack != sound) done &= _player.SetAudioTrack(sound);
                 if (_subtitleChoice is { } subtitle && _player.Spu != subtitle) done &= _player.SetSpu(subtitle);
-                if (done) return;
+                if (done && clock.Elapsed > TimeSpan.FromSeconds(2)) return;
             }
-            Thread.Sleep(100);
+            Thread.Sleep(clock.Elapsed < TimeSpan.FromSeconds(1) ? 20 : 100);
         }
     }
 

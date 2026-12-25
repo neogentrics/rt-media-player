@@ -476,13 +476,6 @@ public partial class MainViewModel : ObservableObject
         settings.Layout = ((PlayerLayout)Math.Max(0, LayoutIndex)).ToString();
 
         var resuming = _resume is not null && _resume == Queue.Current;
-        var active = Engine.State is PlayerState.Playing or PlayerState.Paused or PlayerState.Opening;
-        var position = resuming ? TimeSpan.FromSeconds(PositionSeconds) : active ? Engine.Position : TimeSpan.Zero;
-        var duration = resuming || !active ? TimeSpan.FromSeconds(DurationSeconds) : Engine.Duration;
-        settings.Queue = SavedQueue.From(Queue, position, duration);
-        settings.PlaylistPath = Playlist.Path;
-        settings.PlaylistStamp = Playlist.Stamp;
-        settings.PlaylistHeld = Playlist.Held.ToList();
         settings.OutputDevice = OutputDevice;
         settings.Skin = SkinChoice;
         KeepSound(settings);
@@ -499,11 +492,10 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Brings the last run back, without playing: the queue is there and Play carries on from
-    /// the same second.
+    /// Brings back how the player was set up. The play queue is not brought back: it is empty at
+    /// every start, and only playlists that were saved are kept.
     /// </summary>
-    /// <param name="queue">False when the app was started to open something else.</param>
-    public void Restore(Settings settings, bool queue)
+    public void Restore(Settings settings)
     {
         Volume = Math.Clamp(settings.Volume, 0, 100);
         Muted = settings.Muted;
@@ -539,26 +531,6 @@ public partial class MainViewModel : ObservableObject
         // A theme that was taken out is said once: what is saved from now on is the one that replaced it.
         if (ReconThemes.RemovedName(settings.Theme) is { } gone)
             Message = Words.F("{0} is now {1}. You can change it under Theme.", gone, SelectedTheme.Label);
-
-        if (!queue || settings.Queue is not { Items: not null } saved) return;
-        saved.RestoreTo(Queue);
-        // Settings from before 1.4.1 didn't say: what comes back is taken as needing no saving.
-        if (settings.PlaylistHeld is null) Playlist.Hold(Queue.Items);
-        else Playlist.Restore(settings.PlaylistPath, settings.PlaylistStamp, settings.PlaylistHeld);
-        if (Queue.Current is not { } current) return;
-
-        Show(current);
-        var duration = Seconds(saved.Duration);
-        var position = Seconds(saved.Position);
-        // Stopped right at the end: start that one again.
-        if (position > duration - TimeSpan.FromSeconds(2)) position = TimeSpan.Zero;
-        _resume = current;
-        SetTime(position, duration);
-        // A file on another computer isn't looked at until Play is pressed.
-        if (current.Problem == QueueProblem.None && !current.Path.StartsWith(@"\") && !current.Path.StartsWith("//"))
-            ReadTags(current);
-
-        static TimeSpan Seconds(double value) => TimeSpan.FromSeconds(value is > 0 and < 10_000_000 ? value : 0);
     }
 
     public void PlayChosen(QueueItem item)

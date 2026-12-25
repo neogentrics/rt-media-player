@@ -218,19 +218,24 @@ public sealed class SaveOnCloseTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void TheUnsavedPlaylistComesBackStillUnsaved()
+    public void TheNextRunStartsEmptyAndTheSavedPlaylistIsUntouched()
     {
         var list = List("list.m3u8", Song("one.wav"));
         var window = Open(remember: true);
         window.Model.Open([list]);
         Assert.True(Closes(window));
 
-        // The next run still knows the file, so a change goes back to it.
+        var written = File.ReadAllText(list);
+
         var again = Open(remember: true);
+        Assert.Empty(again.Model.Queue.Items);
+        // What is put in now is a new playlist, not the old file's: nothing is written over it.
         again.Model.Add([Song("two.wav")]);
+        Assert.False(Closes(again));
+        Assert.Equal(1, _asked);
+        Assert.Equal(written, File.ReadAllText(list));
+        again.Model.ClearQueueCommand.Execute(null);
         Assert.True(Closes(again));
-        Assert.Contains("two.wav", File.ReadAllText(list));
-        Assert.Equal(0, _asked);
     }
 
     [AvaloniaFact]

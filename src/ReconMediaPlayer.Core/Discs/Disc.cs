@@ -9,6 +9,13 @@ public sealed record DiscSong(int Number, TimeSpan Length, string Location);
 /// <summary>An Audio CD in a drive: its tracks, any media files also on it, and a name for that very disc.</summary>
 public sealed record Disc(string Drive, string Id, IReadOnlyList<DiscSong> Songs, IReadOnlyList<string> Files);
 
+/// <summary>What kind a disc that isn't an Audio CD is, from the folders on it.</summary>
+public enum DiscKind { Dvd, BluRay, Data }
+
+/// <param name="Name">The disc's own name, where it has one.</param>
+/// <param name="Root">The folder its files are in.</param>
+public sealed record DiscContents(DiscKind Kind, string? Name, string Root);
+
 /// <summary>One line of a disc's table of contents. Sectors are 1/75 of a second.</summary>
 public sealed record TocTrack(int Number, int Start, bool Data);
 

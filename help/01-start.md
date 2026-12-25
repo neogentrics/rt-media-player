@@ -18,4 +18,4 @@ A file opened from your computer's file manager while the player is running open
 
 ## Where you stopped
 
-When you close the player it remembers the playlist and the place you were at, and puts them back next time. It waits for you to press Play.
+The play queue is empty each time the player starts. What you want to keep, save as a playlist. Your settings, Recent and your place in audiobooks are remembered.

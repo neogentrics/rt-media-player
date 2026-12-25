@@ -159,18 +159,43 @@ check "Preferences grows with the maximised player" wider 1100
 xdotool key Escape; sleep 1.5
 check "The close button closes the player again" quit
 
+# --- mute from the first moment: everything the card is given while a muted player starts
+loudest() { python3 - "$1" <<'PY'
+import array, sys
+data = open(sys.argv[1], 'rb').read()
+s = array.array('h', data[:len(data) // 2 * 2])
+print(max([int((sum(v * v for v in s[i:i + 2205]) / 2205) ** 0.5) for i in range(0, len(s) - 2204, 2205)] or [0]))
+PY
+}
+quiet_throughout() { local n; n=$(loudest "$1"); echo "loudest twentieth of a second was $n" > "$work/last"; [ "$n" -lt 60 ]; }
+sed -i 's/"Muted": *false/"Muted": true/' "$work/data/settings.json"
+grep -q '"Muted": *true' "$work/data/settings.json" || echo "      mute could not be set" | tee -a "$report"
+timeout 12 parec -d rec.monitor --format=s16le --rate=44100 --channels=1 --raw > "$work/muted.raw" 2>/dev/null & rec=$!
+start "$@" "$work/songs/1 first.mp3" "$work/songs/2 second.mp3"
+wait "$rec" 2>/dev/null
+check "A player closed muted starts its song without a sound" quiet_throughout "$work/muted.raw"
+quit >/dev/null
+sed -i 's/"Muted": *true/"Muted": false/' "$work/data/settings.json"
+start "$@" "$work/songs/1 first.mp3" "$work/songs/2 second.mp3"
+# Next, and mute straight after it, while that song is still starting.
+xdotool key n; xdotool key m; sleep 2
+check "Mute pressed as a song starts silences it" silent
+xdotool key m; sleep 1.5
+check "Mute again brings it back" sounds
+quit >/dev/null
+
 # --- and again, with nothing named
 start "$@"
 shot 17-reopened
 xdotool key space; sleep 2
-check "Play after reopening plays what was there" sounds
+check "The play queue is empty after reopening" silent
 quit >/dev/null
 
 # --- the colour-safe buttons, to be looked at
 sed -i 's/"ColourSafe": *false/"ColourSafe": true/' "$work/data/settings.json"
 grep -q '"ColourSafe": *true' "$work/data/settings.json" || echo "      colour-safe could not be set" | tee -a "$report"
-start "$@"
-xdotool key space; sleep 2; shot 18-colour-safe-playing
+start "$@" "$work/songs/1 first.mp3"
+shot 18-colour-safe-playing
 xdotool key space; sleep 1.5; shot 19-colour-safe-paused
 quit >/dev/null
 

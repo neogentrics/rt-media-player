@@ -5,7 +5,7 @@
 #   New: ReconTowers.RTMediaPlayer, what a fresh download installs.
 # Both are installed at once and both must start. The new one is also played, updated to a newer
 # test build and then to a plain 1.0.0, checked to leave a later test build alone, and
-# uninstalled. Settings and the queue must survive all of it.
+# uninstalled. Settings and what was played lately must survive all of it.
 # Nothing is published. It installs and uninstalls the app for the current person, so don't run
 # it on a computer where you use the app.
 param(
@@ -109,18 +109,17 @@ function Shortcuts($app) {
     Where-Object { $shell.CreateShortcut($_.FullName).TargetPath -eq $app.Exe }
 }
 
-function QueueKept {
+function DataKept {
   $saved = Get-Content $settings -Raw | ConvertFrom-Json
-  if ($saved.Queue.Items[0].Title -ne 'Kept through updates' -or $saved.Volume -ne 37) {
-    throw "The settings or the queue were lost: $(Get-Content $settings -Raw)"
+  if ($saved.Recent[0].Title -ne 'Kept through updates' -or $saved.Volume -ne 37) {
+    throw "The settings or what was played lately were lost: $(Get-Content $settings -Raw)"
   }
 }
 
-function WriteQueue {
+function WriteData {
   @'
 { "Volume": 37, "CheckUpdates": false,
-  "Queue": { "Items": [ { "Path": "C:\\nowhere\\song.mp3", "Title": "Kept through updates", "Problem": 0 } ],
-             "Current": 0, "Position": 12, "Duration": 60 } }
+  "Recent": [ { "Path": "C:\\nowhere\\song.mp3", "Title": "Kept through updates" } ] }
 '@ | Set-Content $settings -Encoding utf8
 }
 
@@ -142,9 +141,9 @@ Start-Sleep -Seconds 5
 Stop $old
 if (-not (Shortcuts $old)) { throw 'The old install has no shortcut' }
 New-Item -ItemType Directory -Force (Split-Path $settings) | Out-Null
-WriteQueue
+WriteData
 Starts $old
-QueueKept
+DataKept
 
 # ---- It updates in place. Done before the new one is installed: both are titled "RT Media
 # Player", so they share a shortcut name, and the one installed or updated last owns it.
@@ -157,7 +156,7 @@ $kept = @(Shortcuts $old)
 if ($kept.Count -lt 1) { throw 'The old install lost its shortcut' }
 Write-Host "Shortcuts for the old install: $(($kept | ForEach-Object Name) -join ', ')"
 Starts $old
-QueueKept
+DataKept
 if (-not (AssociationWorks)) { throw 'Open With names a program that is not there after the update in place' }
 if (-not (Announced $old)) { throw 'The installed file is missing or wrong after the update in place' }
 
@@ -179,27 +178,24 @@ $missing = @($texts | Where-Object { -not (Test-Path (Join-Path $new.Install "cu
 if ($missing) { throw "Not installed: $($missing -join ', ')" }
 Write-Host "$($texts.Count) licence and notice files installed"
 
-# Opened the way "Open with" does it. The app notes its place every few seconds, and notes zero
-# unless the engine is playing, so a place past the start means it really plays.
+# Opened the way "Open with" does it. The clip is an audiobook by its name, so the app notes its
+# place every few seconds while the engine plays: a place past the start means it really plays.
 Write-Host '== The new install plays a file'
-$clip = Join-Path $env:RUNNER_TEMP 'rmp-clip.mp4'
-ffmpeg -hide_banner -loglevel error -y -f lavfi -i testsrc=size=320x240:rate=25 `
-  -f lavfi -i sine=frequency=440 -t 60 -c:v mpeg4 -c:a aac $clip
+$clip = Join-Path $env:RUNNER_TEMP 'rmp-clip.m4b'
+ffmpeg -hide_banner -loglevel error -y -f lavfi -i sine=frequency=440 -t 60 -c:a aac $clip
 if ($LASTEXITCODE -ne 0) { throw 'ffmpeg could not make the test clip' }
 # No looking for updates, or a real release newer than this test build would be installed.
 '{ "CheckUpdates": false }' | Set-Content $settings -Encoding utf8
+$books = Join-Path (Split-Path $settings) 'books.json'
 function Place {
-  try {
-    $queue = (Get-Content $settings -Raw | ConvertFrom-Json).Queue
-    if ($queue.Items[$queue.Current].Path -eq $clip) { return $queue.Position }
-  } catch { }
-  return 0
+  try { return [double](Get-Content $books -Raw | ConvertFrom-Json -AsHashtable).Files[$clip].Place } catch { return 0 }
 }
 $app = Start-Process $new.Exe -ArgumentList "`"$clip`"" -PassThru
 try {
   WaitFor { (Place) -gt 3 } 'the position to move'
 } catch {
   Get-Content $settings -Raw
+  if (Test-Path $books) { Get-Content $books -Raw }
   throw
 }
 Write-Host "Playing: $(Place) seconds in"
@@ -208,27 +204,27 @@ if (-not $app.CloseMainWindow()) { throw 'The window would not close' }
 if (-not $app.WaitForExit(30000)) { throw 'The app did not exit' }
 Remove-Item $clip
 
-WriteQueue
-Write-Host '== Both installs start, keep their place and close'
+WriteData
+Write-Host '== Both installs start, keep their data and close'
 Starts $old
 Starts $new
-QueueKept
+DataKept
 if (-not (AssociationWorks)) { throw 'Open With names a program that is not there' }
 if (-not (Announced $new)) { throw 'The installed file is missing or wrong' }
 
 Write-Host '== The new install updates to a newer test build'
 Update $new '0.1.0-alpha.1'
 Starts $new
-QueueKept
+DataKept
 
 Write-Host '== Both update to 1.0.0'
 Pack '1.0.0'
 Update $new '1.0.0'
-QueueKept
+DataKept
 Update $old '1.0.0'
 if (-not (Test-Path $old.Exe)) { throw 'The old install lost its program, or moved' }
 Starts $old
-QueueKept
+DataKept
 
 Write-Host '== 1.0.0 is not offered a later test build'
 Pack '1.1.0-alpha.1'
@@ -251,5 +247,5 @@ Start-Process (Join-Path $old.Install 'Update.exe') -ArgumentList 'uninstall', '
 WaitFor { -not (Test-Path $old.Exe) } 'the uninstall of the old one'
 if (Offered) { throw 'The Open With entry was left behind' }
 if (Test-Path $found) { throw 'The installed file was left behind' }
-QueueKept
+DataKept
 Write-Host 'Installers, updates and the update in place: all good.'

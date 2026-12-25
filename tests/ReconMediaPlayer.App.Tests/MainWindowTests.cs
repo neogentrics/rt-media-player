@@ -43,10 +43,10 @@ public sealed class MainWindowTests : IDisposable
         return window;
     }
 
-    private MainWindow OpenRemembering(bool restoreQueue = true)
+    private MainWindow OpenRemembering()
     {
         var store = new SessionStore(Path.Combine(_folder, "data"));
-        var window = new MainWindow(new PlayerEngine("--aout=dummy"), store, restoreQueue);
+        var window = new MainWindow(new PlayerEngine("--aout=dummy"), store);
         window.Show();
         return window;
     }
@@ -91,8 +91,7 @@ public sealed class MainWindowTests : IDisposable
         Assert.Contains("web address in a playlist", window.Model.Message);
         window.Close();
 
-        // A pasted address is kept in the queue, and a new start only reads it back: no request,
-        // no tags, until the person plays.
+        // A pasted address that was played is not asked for again by the next start.
         window = OpenRemembering();
         window.Model.AddressText = server.Address("radio.wav");
         window.Model.OpenAddress();
@@ -103,7 +102,7 @@ public sealed class MainWindowTests : IDisposable
 
         var again = OpenRemembering();
         await Task.Delay(1500);
-        Assert.Equal(server.Address("radio.wav"), again.Model.Queue.Items.Single().Path);
+        Assert.Empty(again.Model.Queue.Items);
         Assert.Equal(before, server.Requests);
         again.Close();
     }
@@ -238,7 +237,7 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task ReopeningLandsAtTheSameSecondAndWaitsForPlay()
+    public async Task ReopeningKeepsTheSettingsAndStartsWithAnEmptyQueue()
     {
         MediaFactory.WriteWav(Path.Combine(_folder, "one.wav"), seconds: 3);
         MediaFactory.WriteWav(Path.Combine(_folder, "two.wav"), seconds: 60);
@@ -260,9 +259,9 @@ public sealed class MainWindowTests : IDisposable
 
         var second = OpenRemembering();
 
-        Assert.Equal(["one", "two"], second.Model.Queue.Items.Select(i => i.Title));
-        Assert.Equal("two", second.Model.Queue.Current!.Title);
-        Assert.InRange(second.Model.PositionSeconds, 29.5, 33);
+        Assert.Empty(second.Model.Queue.Items);
+        Assert.Equal(0, second.Model.PositionSeconds);
+        Assert.False(second.Model.HasUnsavedPlaylist);
         Assert.Equal(35, second.Model.Volume);
         Assert.Equal(1, second.Model.SubtitleColourIndex);
         Assert.True(second.Model.HardwareDecoding);
@@ -270,33 +269,10 @@ public sealed class MainWindowTests : IDisposable
         Assert.Equal((900, 600), (second.Width, second.Height));
         Assert.Equal(PlayerState.Stopped, second.Model.Engine.State); // quiet until asked
 
-        // Closing again without playing keeps the place.
-        second.Close();
-        var third = OpenRemembering();
-        Assert.InRange(third.Model.PositionSeconds, 29.5, 33);
-
-        third.Model.PlayPauseCommand.Execute(null);
-
-        await Until(() => third.Model.IsPlaying);
-        await Task.Delay(500);
-        Assert.InRange(third.Model.Engine.Position.TotalSeconds, 29.5, 36);
-        third.Close();
-    }
-
-    [AvaloniaFact]
-    public async Task StartingWithAFileKeepsTheSettingsButNotTheOldQueue()
-    {
-        MediaFactory.WriteWav(Path.Combine(_folder, "one.wav"), seconds: 20);
-        var first = OpenRemembering();
-        first.Model.Open([Path.Combine(_folder, "one.wav")]);
-        await Until(() => first.Model.IsPlaying);
-        first.Model.Muted = true;
-        first.Close();
-
-        var second = OpenRemembering(restoreQueue: false);
-
-        Assert.Empty(second.Model.Queue.Items);
-        Assert.True(second.Model.Muted);
+        // Play has nothing to carry on with.
+        second.Model.PlayPauseCommand.Execute(null);
+        await Task.Delay(300);
+        Assert.False(second.Model.IsPlaying);
         second.Close();
     }
 

@@ -30,8 +30,7 @@ public partial class MainWindow : Window
     }
 
     /// <param name="store">Where the last run is kept. None: nothing is remembered.</param>
-    /// <param name="restoreQueue">False when the app was started to open something else.</param>
-    public MainWindow(PlayerEngine engine, SessionStore? store = null, bool restoreQueue = true, IUpdater? updater = null)
+    public MainWindow(PlayerEngine engine, SessionStore? store = null, IUpdater? updater = null)
     {
         InitializeComponent();
         Localizer.Follow(this);
@@ -90,7 +89,7 @@ public partial class MainWindow : Window
         if (store is null) RestoreSize();
         if (store is not null)
         {
-            Restore(restoreQueue);
+            Restore();
             // Often, not only on closing, so a crash or a power cut loses little.
             _keep.Tick += (_, _) => Keep();
             _keep.Start();
@@ -121,9 +120,9 @@ public partial class MainWindow : Window
 
     public bool IsFullScreen => WindowState == WindowState.FullScreen;
 
-    private void Restore(bool queue)
+    private void Restore()
     {
-        Model.Restore(_settings, queue);
+        Model.Restore(_settings);
         RestoreSize(); // the layout says which size
         if (_settings.Maximized) WindowState = WindowState.Maximized;
         // A size from a bigger screen is brought back inside this one.

@@ -252,7 +252,7 @@ public sealed class AccessTests
             Assert.Equal("de", kept.Language);
 
             var other = new MainWindow(new PlayerEngine("--aout=dummy"));
-            other.Model.Restore(new ReconMediaPlayer.Core.Session.Settings { Language = "fr" }, queue: false);
+            other.Model.Restore(new ReconMediaPlayer.Core.Session.Settings { Language = "fr" });
             Assert.Equal("fr", Words.Code);
             Assert.Equal(3, other.Model.LanguageIndex);
             other.Close();

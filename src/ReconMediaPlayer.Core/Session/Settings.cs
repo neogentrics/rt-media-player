@@ -1,5 +1,4 @@
 using System.Text;
-using ReconMediaPlayer.Core.Queue;
 
 namespace ReconMediaPlayer.Core.Session;
 
@@ -64,77 +63,4 @@ public sealed class Settings
     public string EvenVolume { get; set; } = "off";
     /// <summary>Whether other Recon apps may link with this one. Off until the person turns it on.</summary>
     public bool AppLink { get; set; }
-    public SavedQueue? Queue { get; set; }
-    // The playlist file the queue belongs to, and the entries that needed no saving (see
-    // Queue/PlaylistFile.cs). Null in settings written before 1.4.1.
-    public string? PlaylistPath { get; set; }
-    public string? PlaylistStamp { get; set; }
-    public List<string>? PlaylistHeld { get; set; }
-}
-
-public sealed record SavedItem(
-    string Path,
-    string Title,
-    QueueProblem Problem,
-    string? Computer,
-    IReadOnlyList<string>? Lines,
-    string? Written,
-    string? WrittenFrom,
-    string? Cue = null);
-
-public sealed record SavedStyle(
-    IReadOnlyList<string> Header,
-    IReadOnlyList<string> Trailer,
-    string NewLine,
-    bool FinalNewLine,
-    int CodePage,
-    bool Mark);
-
-/// <summary>The queue, which entry was current, and where in it.</summary>
-public sealed record SavedQueue(
-    List<SavedItem> Items,
-    int Current,
-    double Position,
-    double Duration,
-    SavedStyle? Style)
-{
-    /// <summary>Keeps all that is needed to save a loaded playlist again unchanged.</summary>
-    public static SavedQueue From(PlayQueue queue, TimeSpan position, TimeSpan duration) => new(
-        queue.Items
-            .Select(i => new SavedItem(i.Path, i.Title, i.Problem, i.Computer, i.Lines, i.Written, i.WrittenFrom, i.Cue))
-            .ToList(),
-        queue.Current is null ? -1 : queue.Items.IndexOf(queue.Current),
-        position.TotalSeconds,
-        duration.TotalSeconds,
-        queue.Style is { } s
-            ? new SavedStyle(s.Header, s.Trailer, s.NewLine, s.FinalNewLine, s.Encoding.CodePage, s.Encoding.Preamble.Length > 0)
-            : null);
-
-    /// <summary>Puts it back. Nothing the entries name is looked at.</summary>
-    public void RestoreTo(PlayQueue queue)
-    {
-        var items = Items
-            .Where(i => !string.IsNullOrEmpty(i?.Path))
-            .Select(i => new QueueItem(i.Path, i.Title)
-            {
-                Problem = i.Problem,
-                Computer = i.Computer,
-                Lines = i.Lines,
-                Written = i.Written,
-                WrittenFrom = i.WrittenFrom,
-                Cue = i.Cue
-            })
-            .ToList();
-        queue.Replace(items, Restored(Style));
-        if (Current >= 0 && Current < items.Count) queue.Select(items[Current]);
-    }
-
-    private static M3uStyle? Restored(SavedStyle? style)
-    {
-        if (style is null) return null;
-        var encoding = style.CodePage == Encoding.UTF8.CodePage
-            ? new UTF8Encoding(style.Mark, true)
-            : CodePagesEncodingProvider.Instance.GetEncoding(style.CodePage) ?? new UTF8Encoding(false, true);
-        return new M3uStyle(style.Header, style.Trailer, style.NewLine, style.FinalNewLine, encoding);
-    }
 }

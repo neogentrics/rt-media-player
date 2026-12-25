@@ -422,7 +422,12 @@ An Audio CD was put in.	Se ha introducido un CD de audio.	Un CD audio a été in
 {0} track	{0} pista	{0} piste	{0} Titel
 {0} tracks	{0} pistas	{0} pistes	{0} Titel
 This disc isn't in the drive. Put it in to play it.	Este disco no está en la unidad. Introdúcelo para reproducirlo.	Ce disque n’est pas dans le lecteur. Insérez-le pour le lire.	Dieser Datenträger liegt nicht im Laufwerk. Legen Sie ihn ein, um ihn abzuspielen.
-No Audio CD in the drive.	No hay ningún CD de audio en la unidad.	Aucun CD audio dans le lecteur.	Keine Audio-CD im Laufwerk.
+No disc in the drive.	No hay ningún disco en la unidad.	Aucun disque dans le lecteur.	Kein Datenträger im Laufwerk.
+This is a DVD. DVDs can't be played from this page yet.	Es un DVD. Todavía no se pueden reproducir DVD desde esta página.	C’est un DVD. Les DVD ne peuvent pas encore être lus depuis cette page.	Das ist eine DVD. DVDs können von dieser Seite aus noch nicht abgespielt werden.
+This is a Blu-ray. Blu-rays can't be played yet.	Es un Blu-ray. Todavía no se pueden reproducir los Blu-ray.	C’est un Blu-ray. Les Blu-ray ne peuvent pas encore être lus.	Das ist eine Blu-ray. Blu-rays können noch nicht abgespielt werden.
+This is a data disc. Open its files with Open file.	Es un disco de datos. Abre sus archivos con Abrir archivo.	C’est un disque de données. Ouvrez ses fichiers avec Ouvrir un fichier.	Das ist eine Daten-Disc. Öffne ihre Dateien mit Datei öffnen.
+The disc in the drive can't be read.	No se puede leer el disco de la unidad.	Le disque dans le lecteur est illisible.	Der Datenträger im Laufwerk kann nicht gelesen werden.
+Eject {0}	Expulsar {0}	Éjecter {0}	{0} auswerfen
 Play all the tracks	Reproducir todas las pistas	Lire toutes les pistes	Alle Titel abspielen
 Shuffle and play the disc	Reproducir el disco en orden aleatorio	Lire le disque en aléatoire	Datenträger zufällig abspielen
 Add the disc to the play queue	Añadir el disco a la cola	Ajouter le disque à la file	Datenträger zur Warteschlange hinzufügen
