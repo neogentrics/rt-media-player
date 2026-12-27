@@ -125,7 +125,7 @@ jobs:
     - name: Engine cache (Linux)
       if: runner.os == 'Linux'
       id: engine
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         path: engine-out
         key: engine-linux-${{ hashFiles('scripts/build-engine-linux.sh') }}
