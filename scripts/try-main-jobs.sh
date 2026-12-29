@@ -191,6 +191,29 @@ xdotool key space; sleep 2
 check "The play queue is empty after reopening" silent
 quit >/dev/null
 
+# --- the visualiser: on the Now playing page it has the page, elsewhere the words sit on a plate
+ffmpeg -v error -f lavfi -i anoisesrc=color=pink:amplitude=0.5 -t 60 "$work/noise.mp3"
+setting() { sed -i "s/\"$1\": *[^,}]*/\"$1\": $2/" "$work/data/settings.json"
+  grep -q "\"$1\": *$2" "$work/data/settings.json" || echo "      $1 could not be set" | tee -a "$report"; }
+stage_moves() { import -window "$win" -crop 850x420+230+90 "$work/v1.png"; sleep 1; import -window "$win" -crop 850x420+230+90 "$work/v2.png"
+  local n; n=$(compare -metric AE "$work/v1.png" "$work/v2.png" null: 2>&1 | awk '{printf "%d", $1}'); echo "$n pixels changed" > "$work/last"; [ "$n" -gt 2000 ]; }
+setting CalmVisuals false
+setting ShowQueue false
+start "$@" "$work/noise.mp3"
+shot 20-visualiser-now-playing
+check "The visualiser moves on the Now playing page" stage_moves
+quit >/dev/null
+setting ShowQueue true
+start "$@" "$work/noise.mp3"
+shot 21-visualiser-over-the-queue
+quit >/dev/null
+setting Layout '"Classic"'
+start "$@" "$work/noise.mp3"
+shot 22-visualiser-classic
+quit >/dev/null
+setting Layout '"Library"'
+setting CalmVisuals true
+
 # --- the colour-safe buttons, to be looked at
 sed -i 's/"ColourSafe": *false/"ColourSafe": true/' "$work/data/settings.json"
 grep -q '"ColourSafe": *true' "$work/data/settings.json" || echo "      colour-safe could not be set" | tee -a "$report"
