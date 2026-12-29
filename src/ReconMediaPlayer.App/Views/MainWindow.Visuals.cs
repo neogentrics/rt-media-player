@@ -1,7 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using ReconMediaPlayer.App.ViewModels;
-using ReconMediaPlayer.Core.Visuals;
 
 namespace ReconMediaPlayer.App.Views;
 
@@ -44,13 +44,15 @@ public partial class MainWindow
         ShowStageName();
     }
 
-    // Where the bar below already names the song, the drawing has the page to itself, at full strength.
-    // With words over it, it is faint, so the words stay easy to read.
+    // Where the bar below already names the song, the drawing has the page to itself. Any words still
+    // over it sit on a plate of the screen's own darkest colour, so the drawing never runs behind them.
     private void ShowStageName()
     {
         var view = StageView;
         NameBlock.IsVisible = view is null || !_barNamesIt;
-        if (view is not null) view.Opacity = NameBlock.IsVisible || Model.SpokenLine.Length > 0 ? VisualColours.BehindWords : 1;
+        var plate = view is not null && (NameBlock.IsVisible || Model.SpokenLine.Length > 0);
+        NowPlate.Background = !plate || _depth is null ? null : _depth.Flat ? Brushes.Black : Brush(_depth.ScreenEdge);
+        NowPlate.Padding = plate ? new Thickness(16, 10) : default;
     }
 
     public void ShowVisualiser()

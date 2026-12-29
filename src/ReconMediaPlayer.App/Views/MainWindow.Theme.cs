@@ -345,6 +345,7 @@ public partial class MainWindow
         TitleText.Foreground = SpokenText.Foreground = Brush(d.ScreenText);
         NowLabel.Foreground = BigTime.Foreground = Brush(d.ScreenAccent);
         DetailsText.Foreground = BigLength.Foreground = Brush(d.ScreenSoft);
+        ShowStageName();
     }
 
     // Slanted facets are drawn across the bar's real size, so they are worked out again when it changes.

@@ -207,33 +207,30 @@ public class ThemeTests
     }
 
     /// <summary>
-    /// The visualiser's several colours stand out on the screen of every theme and look (3:1), and,
-    /// drawn faint behind the title, leave the title readable.
+    /// The visualiser's several colours stand out on the screen of every theme and look (3:1), and
+    /// every kind of word on the screen reads on the plate that keeps the drawing out from behind it.
     /// </summary>
     [Fact]
-    public void TheVisualisersColoursShowOnEveryScreen()
+    public void TheVisualisersColoursShowOnEveryScreenAndTheWordsReadOnTheirPlate()
     {
         var failures = new List<string>();
         foreach (var theme in ReconThemes.All)
         foreach (var look in Enum.GetValues<Look>())
         {
-            var skin = Skin.For(theme, look);
-            var depth = Depth.For(theme, skin, look);
+            var depth = Depth.For(theme, Skin.For(theme, look), look);
             var screen = depth.Flat ? [Rgba.Black] : new[] { depth.ScreenCentre, depth.ScreenMiddle, depth.ScreenEdge };
             foreach (var colour in Enumerable.Range(0, 49).Select(i => VisualColours.At(i / 48.0)))
             foreach (var behind in screen)
             {
                 var clear = Rgba.Contrast(colour, behind);
                 if (clear < 3) failures.Add($"{theme.Id} {look} #{colour.R:X2}{colour.G:X2}{colour.B:X2} on the screen: {clear:F2}");
-                var under = Rgba.Contrast(depth.ScreenText, colour.WithAlpha(VisualColours.BehindWords).Over(behind));
-                if (under < 4.5) failures.Add($"{theme.Id} {look} #{colour.R:X2}{colour.G:X2}{colour.B:X2} under the title: {under:F2}");
             }
 
-            // "Match the theme" draws in the accent, behind the same words.
-            foreach (var behind in screen)
+            var plate = depth.Flat ? Rgba.Black : depth.ScreenEdge;
+            foreach (var (what, words) in new[] { ("title", depth.ScreenText), ("details", depth.ScreenSoft), ("label", depth.ScreenAccent) })
             {
-                var under = Rgba.Contrast(depth.ScreenText, skin.Accent.WithAlpha(VisualColours.BehindWords).Over(behind));
-                if (under < 4.5) failures.Add($"{theme.Id} {look} accent under the title: {under:F2}");
+                var read = Rgba.Contrast(words.Over(plate), plate);
+                if (read < 4.5) failures.Add($"{theme.Id} {look} {what} on the plate: {read:F2}");
             }
         }
         Assert.True(failures.Count == 0, $"{failures.Count} too faint:\n" + string.Join("\n", failures.Take(40)));

@@ -204,28 +204,30 @@
                                        AutomationProperties.Name="Cover"/>
                             </Border>
                         </Border>
-                        <StackPanel Name="NowText" Grid.Row="1" Spacing="6" Margin="0,12,0,0">
-                            <StackPanel Name="NameBlock" Spacing="6">
-                                <TextBlock Name="NowLabel" Text="NOW PLAYING" FontSize="12" FontWeight="SemiBold" LetterSpacing="2"/>
-                                <TextBlock Name="TitleText" Text="{Binding Title}" FontSize="22" FontWeight="SemiBold"
-                                           TextAlignment="Center" TextWrapping="Wrap"/>
-                                <TextBlock Name="DetailsText" Text="{Binding Details}" FontSize="14"
-                                           TextAlignment="Center" TextWrapping="Wrap"
-                                           IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                        <Border Name="NowPlate" Grid.Row="1" CornerRadius="10">
+                            <StackPanel Name="NowText" Spacing="6" Margin="0,12,0,0">
+                                <StackPanel Name="NameBlock" Spacing="6">
+                                    <TextBlock Name="NowLabel" Text="NOW PLAYING" FontSize="12" FontWeight="SemiBold" LetterSpacing="2"/>
+                                    <TextBlock Name="TitleText" Text="{Binding Title}" FontSize="22" FontWeight="SemiBold"
+                                               TextAlignment="Center" TextWrapping="Wrap"/>
+                                    <TextBlock Name="DetailsText" Text="{Binding Details}" FontSize="14"
+                                               TextAlignment="Center" TextWrapping="Wrap"
+                                               IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                </StackPanel>
+                                <TextBlock Name="SpokenText" Text="{Binding SpokenLine}" FontSize="{Binding SpokenSize}"
+                                           TextAlignment="Center" TextWrapping="Wrap" MaxLines="5"
+                                           IsVisible="{Binding SpokenLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                <StackPanel Name="BigClock" Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Name="BigTime" Text="{Binding PositionText}" FontSize="36" FontWeight="Light"/>
+                                    <TextBlock Name="BigLength" Text="{Binding DurationText, StringFormat='of {0}'}" FontSize="13"
+                                               VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                                </StackPanel>
+                                <StackPanel Name="HeaderButtons" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                                    <Button Name="HeaderAddButton" Classes="pill" Content="Add files" AutomationProperties.Name="Add files"/>
+                                    <Button Name="HeaderSaveButton" Classes="pill" Content="Save playlist" AutomationProperties.Name="Save playlist"/>
+                                </StackPanel>
                             </StackPanel>
-                            <TextBlock Name="SpokenText" Text="{Binding SpokenLine}" FontSize="{Binding SpokenSize}"
-                                       TextAlignment="Center" TextWrapping="Wrap" MaxLines="5"
-                                       IsVisible="{Binding SpokenLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                            <StackPanel Name="BigClock" Orientation="Horizontal" Spacing="8">
-                                <TextBlock Name="BigTime" Text="{Binding PositionText}" FontSize="36" FontWeight="Light"/>
-                                <TextBlock Name="BigLength" Text="{Binding DurationText, StringFormat='of {0}'}" FontSize="13"
-                                           VerticalAlignment="Bottom" Margin="0,0,0,8"/>
-                            </StackPanel>
-                            <StackPanel Name="HeaderButtons" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
-                                <Button Name="HeaderAddButton" Classes="pill" Content="Add files" AutomationProperties.Name="Add files"/>
-                                <Button Name="HeaderSaveButton" Classes="pill" Content="Save playlist" AutomationProperties.Name="Save playlist"/>
-                            </StackPanel>
-                        </StackPanel>
+                        </Border>
                     </Grid>
                     <Border Name="Recess" CornerRadius="14" IsHitTestVisible="False"/>
                     <StackPanel VerticalAlignment="Top" Margin="12" Spacing="8">

@@ -236,10 +236,12 @@ public partial class MainWindow
         NowPanel.RowDefinitions = new RowDefinitions(strip ? "Auto" : "Auto,Auto");
         var low = header && _short;
         NowPanel.Margin = new Thickness(low ? 18 : strip && compact ? 16 : strip ? 22 : 24);
-        Place(NowText, strip ? 0 : 1, strip ? 1 : 0, 1, 1);
+        Place(NowPlate, strip ? 0 : 1, strip ? 1 : 0, 1, 1);
+        // No wider than its words, so the plate behind them covers no more of the drawing than it must.
+        NowPlate.HorizontalAlignment = strip ? HorizontalAlignment.Left : HorizontalAlignment.Center;
         // Without a cover there is no gap to leave for one.
-        NowText.Margin = !strip ? new Thickness(0, 12, 0, 0) : new Thickness(Model.Cover is null ? 0 : compact ? 16 : 22, 0, 0, 0);
-        NowText.VerticalAlignment = strip ? VerticalAlignment.Center : VerticalAlignment.Top;
+        NowPlate.Margin = !strip ? new Thickness(0, 12, 0, 0) : new Thickness(Model.Cover is null ? 0 : compact ? 16 : 22, 0, 0, 0);
+        NowPlate.VerticalAlignment = strip ? VerticalAlignment.Center : VerticalAlignment.Top;
         NowText.Spacing = compact ? 4 : 6;
         NowLabel.IsVisible = header && !low;
         HeaderButtons.IsVisible = header;

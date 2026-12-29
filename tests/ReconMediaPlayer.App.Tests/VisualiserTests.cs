@@ -100,13 +100,15 @@ public sealed class VisualiserTests : IDisposable
         }
         Assert.NotNull(window.StageView);
         Assert.False(name.IsVisible);
-        Assert.Equal(1, window.StageView.Opacity);
+        var plate = window.FindControl<Border>("NowPlate")!;
+        Assert.Null(plate.Background); // no words over it, so nothing covers the drawing
         Assert.True(window.StageView.Several());
 
-        // Words being said are still shown, so the drawing goes faint behind them.
+        // Words being said are still shown, on a plate that keeps the drawing out from behind them.
         model.SpokenLine = "A made-up line.";
-        Assert.True(window.StageView.Opacity < 0.5);
+        Assert.NotNull(plate.Background);
         model.SpokenLine = "";
+        Assert.Null(plate.Background);
 
         // Calm mode takes the drawing away, and the name comes back.
         model.CalmVisuals = true;
@@ -121,7 +123,7 @@ public sealed class VisualiserTests : IDisposable
         model.LayoutIndex = 1;
         Dispatcher.UIThread.RunJobs();
         Assert.True(name.IsVisible);
-        Assert.True(window.StageView!.Opacity < 0.5);
+        Assert.NotNull(plate.Background);
 
         model.VisualColourIndex = 1;
         Assert.False(window.StageView.Several());
