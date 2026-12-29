@@ -6,7 +6,9 @@
 #   put in     a short yellow opening video, then the title menu
 #   title menu (magenta, a still) "Play" plays the film, "Scenes" opens the scene menu
 #   scene menu (cyan, goes round and round) scene 1, scene 2, back to the title menu
-#   the film   red for 8 seconds, then green for 8, then back to the title menu
+#   the film   red for 6 seconds, then green for 6, then back to the title menu
+#
+# The tests keep a copy of its VIDEO_TS (without the .BUP files) so that they need none of these tools.
 #
 #   scripts/make-test-menu-dvd.sh <folder to hold VIDEO_TS>
 set -euo pipefail
@@ -18,7 +20,7 @@ im=$(command -v magick || command -v convert)
 video() { # name colour seconds tone [boxes]
   ffmpeg -loglevel error -y -f lavfi -i "color=c=$2:s=720x480:r=30000/1001:d=$3" \
     -f lavfi -i "sine=frequency=$4:sample_rate=48000:d=$3" ${5:+-vf "$5"} \
-    -map 0:v -map 1:a -target ntsc-dvd -b:v 3M "$1.mpg"
+    -map 0:v -map 1:a -target ntsc-dvd -b:v 1M -b:a 96k "$1.mpg"
 }
 
 # Button places, in the picture's own pixels.
@@ -66,11 +68,11 @@ button() { # name "x0 y0 x1 y1" up down left right
   echo "    <button name=\"$1\" x0=\"$x0\" y0=\"$y0\" x1=\"$x1\" y1=\"$y1\" up=\"$3\" down=\"$4\" left=\"$5\" right=\"$6\" />"
 }
 
-video intro yellow 4 300
-video red red 8 440
-video green green 8 550
+video intro yellow 2 300
+video red red 6 440
+video green green 6 550
 video title magenta 1 700 "$(boxes "$box1" "$box2")"
-video scenes cyan 3 880 "$(boxes "$box1" "$box2" "$box3")"
+video scenes cyan 2 880 "$(boxes "$box1" "$box2" "$box3")"
 
 subtitled title "$(button 1 "$box1" 1 1 2 2)
 $(button 2 "$box2" 2 2 1 1)" "$box1" "$box2"

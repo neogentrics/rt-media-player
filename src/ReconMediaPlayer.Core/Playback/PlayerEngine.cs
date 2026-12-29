@@ -22,7 +22,7 @@ public enum PlayerState
 /// <see cref="Dispose"/>, so everything is safe to call then: the native player is gone, and
 /// touching it would crash the app.
 /// </summary>
-public sealed class PlayerEngine : IDisposable
+public sealed partial class PlayerEngine : IDisposable
 {
     public const double MinSpeed = 0.5;
     public const double MaxSpeed = 3.0;
@@ -115,8 +115,16 @@ public sealed class PlayerEngine : IDisposable
         };
         _player.EndReached += (_, _) =>
         {
+            if (player != _player) return;
             // A DVD that stopped because it couldn't be read didn't come to its end.
-            if (player == _player) Change(_dvd is { Stream.CantPlay: true } ? PlayerState.Failed : PlayerState.Ended);
+            if (_dvd is { Stream.CantPlay: true }) Change(PlayerState.Failed);
+            else if (_disc is not null)
+            {
+                // On a disc with menus one stretch ends and the next begins; the disc hasn't ended.
+                var number = _sceneNumber;
+                Post(() => SceneEnded(number));
+            }
+            else Change(PlayerState.Ended);
         };
         _player.EncounteredError += (_, _) =>
         {
@@ -159,9 +167,10 @@ public sealed class PlayerEngine : IDisposable
     // The engine's own clock is wrong on a DVD, where the time inside the video starts again at
     // every join. Its place in the file is right, and the disc's index says what time that is.
     public TimeSpan Position => _disposed ? TimeSpan.Zero
+        : InDiscMenu ? TimeSpan.Zero
         : _heading ?? (_dvd is { } dvd ? dvd.Stream.Title?.TimeAt(_player.Position) ?? TimeSpan.Zero : FromMilliseconds(_player.Time));
 
-    public TimeSpan Duration => _disposed ? TimeSpan.Zero
+    public TimeSpan Duration => _disposed || InDiscMenu ? TimeSpan.Zero
         : _dvd is { } dvd ? dvd.Stream.Title?.Length ?? TimeSpan.Zero : FromMilliseconds(_player.Length);
 
     /// <summary>How many blocks of sound and pictures have been decoded from the current file.</summary>
@@ -481,6 +490,7 @@ public sealed class PlayerEngine : IDisposable
     public void Stop()
     {
         if (_disposed) return;
+        LeaveDisc();
         StopPlayer();
         _heading = null;
         Change(PlayerState.Stopped);
@@ -488,7 +498,8 @@ public sealed class PlayerEngine : IDisposable
 
     public void Seek(TimeSpan position)
     {
-        if (_disposed) return;
+        // There is no place to seek to in a menu.
+        if (_disposed || InDiscMenu) return;
         if (position < TimeSpan.Zero) position = TimeSpan.Zero;
         _heading = null;
         if (State is PlayerState.Playing or PlayerState.Paused)
@@ -518,6 +529,11 @@ public sealed class PlayerEngine : IDisposable
 
     private void Start(TimeSpan from)
     {
+        if (DvdAddress.TryParse(Path, out var folder, out var named) && named == 0)
+        {
+            StartDisc(folder);
+            return;
+        }
         if (State is PlayerState.Playing or PlayerState.Paused && from > TimeSpan.Zero)
         {
             // Starting the same file part way through: keep the tracks as they are.
@@ -563,7 +579,7 @@ public sealed class PlayerEngine : IDisposable
         else _media = web ? new Media(_vlc, new Uri(Path!)) : new Media(_vlc, Path!, FromType.FromPath);
         foreach (var subtitle in AllSubtitles())
             _media.AddSlave(MediaSlaveType.Subtitle, 4, SubtitleFiles.Address(subtitle));
-        if (from > TimeSpan.Zero && dvdTitle == 0)
+        if (from > TimeSpan.Zero && _dvd is null)
             _media.AddOption(FormattableString.Invariant($":start-time={from.TotalSeconds:F3}"));
         if (!(web || _onDisc || File.Exists(Path)) || !_player.Play(_media)) Change(PlayerState.Failed);
     }
@@ -646,7 +662,8 @@ public sealed class PlayerEngine : IDisposable
                     else done = false;
                 }
                 if (_soundChoice is { } sound && _player.AudioTrack != sound) done &= _player.SetAudioTrack(sound);
-                if (_subtitleChoice is { } subtitle && _player.Spu != subtitle) done &= _player.SetSpu(subtitle);
+                if (_subtitleChoice is { } subtitle && !InDiscMenu && _player.Spu != subtitle) done &= _player.SetSpu(subtitle);
+                done &= ApplyDiscTracks();
                 if (done && clock.Elapsed > TimeSpan.FromSeconds(2)) return;
             }
             Thread.Sleep(clock.Elapsed < TimeSpan.FromSeconds(1) ? 20 : 100);

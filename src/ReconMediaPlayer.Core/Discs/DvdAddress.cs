@@ -4,7 +4,7 @@ namespace ReconMediaPlayer.Core.Discs;
 
 /// <summary>
 /// How a video on a DVD is written where the app keeps a file's path: "dvd:D:\#2" or
-/// "dvd:/media/me/FILM#2". Only a drive or folder on this computer can be named, never another
+/// "dvd:/media/me/FILM#2". Number 0 is the disc from the start, with its menus. Only a drive or folder on this computer can be named, never another
 /// computer, so a playlist from somewhere else can't use it to make this one look there.
 /// </summary>
 public static class DvdAddress
@@ -24,7 +24,7 @@ public static class DvdAddress
         if (mark <= Start.Length || !int.TryParse(path.AsSpan(mark + 1), NumberStyles.None, CultureInfo.InvariantCulture, out title))
             return false;
         root = path[Start.Length..mark];
-        return title is >= 1 and <= 99 && Path.IsPathFullyQualified(root)
+        return title is >= 0 and <= 99 && Path.IsPathFullyQualified(root)
             && !root.Replace('/', '\\').StartsWith(@"\\", StringComparison.Ordinal);
     }
 }

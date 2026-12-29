@@ -69,6 +69,19 @@ public sealed class DvdMachine
         _system[20] = (ushort)(1 << (Math.Clamp(region, 1, 8) - 1));
     }
 
+    /// <summary>The DVD region a player sold in a country would have.</summary>
+    public static int RegionOf(string country) => country switch
+    {
+        "US" or "CA" => 1,
+        "JP" or "GB" or "IE" or "FR" or "DE" or "ES" or "IT" or "NL" or "BE" or "PT" or "SE" or "NO" or "DK" or "FI"
+            or "PL" or "CH" or "AT" or "GR" or "CZ" or "HU" or "RO" or "ZA" or "TR" or "IL" or "SA" or "AE" or "EG" => 2,
+        "TW" or "KR" or "HK" or "TH" or "VN" or "ID" or "MY" or "PH" or "SG" => 3,
+        "MX" or "BR" or "AR" or "CL" or "CO" or "PE" or "VE" or "AU" or "NZ" => 4,
+        "RU" or "UA" or "IN" or "PK" or "NG" or "KE" => 5,
+        "CN" => 6,
+        _ => 1
+    };
+
     public int System(int number) => _system[number];
     public void SetSystem(int number, int value) => _system[number] = (ushort)value;
 
