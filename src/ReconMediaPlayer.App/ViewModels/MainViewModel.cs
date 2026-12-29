@@ -121,6 +121,8 @@ public partial class MainViewModel : ObservableObject
         WatchPlaylist();
         WatchDiscs();
         SetUpSound(data);
+        // What follows on a disc with menus is run on the window's thread, like everything else asked of the player.
+        engine.Post = work => Dispatcher.UIThread.Post(work);
         engine.StateChanged += () => Dispatcher.UIThread.Post(OnStateChanged);
         engine.TimeChanged += () => Dispatcher.UIThread.Post(OnTimeChanged);
     }
@@ -485,6 +487,7 @@ public partial class MainViewModel : ObservableObject
         settings.ColourSafe = ColourSafe;
         settings.VisualsOnStage = VisualsOnStage;
         settings.RememberRecent = RememberRecent;
+        settings.StartDvds = StartDvds;
         settings.AppLink = AppLinkOn;
         settings.Recent = Library.Recent.ToList();
         // Where it is this moment, which the last report of the time may be behind.
@@ -517,6 +520,7 @@ public partial class MainViewModel : ObservableObject
         TypefaceIndex = Math.Max(0, Typefaces.All.ToList().FindIndex(t => t.Id == settings.Typeface));
 
         RememberRecent = settings.RememberRecent;
+        StartDvds = settings.StartDvds;
         AppLinkOn = settings.AppLink;
         OutputDevice = settings.OutputDevice ?? "";
         SkinChoice = settings.Skin ?? "";

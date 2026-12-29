@@ -23,6 +23,7 @@ public partial class MainWindow
         Named("PlayDiscButton").Click += (_, _) => Model.PlayDisc();
         Named("ShuffleDiscButton").Click += (_, _) => Model.PlayDisc(shuffle: true);
         Named("PlayDvdButton").Click += (_, _) => Model.PlayDvd();
+        Named("PlayDvdFilmButton").Click += (_, _) => Model.PlayDvdFilm();
         OnChosen(view.FindControl<ListBox>("VideoList")!, row => Model.PlayDvd(((DvdRow)row).Number));
         Named("QueueDiscButton").Click += (_, _) => Model.QueueDisc();
         Named("EjectButton").Click += async (_, _) => await Model.EjectDisc();

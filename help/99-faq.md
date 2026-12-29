@@ -2,7 +2,7 @@
 
 ## Does it play DVDs or CDs?
 
-Yes. It plays Audio CDs, and DVDs that aren't copy-protected: put one in and open its drive in the side bar. Most shop-bought films are protected and are not opened. A DVD's own menu is not shown yet, and Blu-rays can't be played yet.
+Yes. It plays Audio CDs, and DVDs that aren't copy-protected: put one in and open its drive in the side bar. Most shop-bought films are protected and are not opened. A DVD's own menus work. Blu-rays can't be played yet.
 
 ## Does it send anything about me?
 

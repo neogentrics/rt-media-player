@@ -14,7 +14,12 @@ Some discs also carry files, such as a video or extra songs. They are listed und
 
 Put a DVD in and choose its drive. The page shows the disc's name.
 
-- **Play the DVD** plays the main video, with one time bar for the whole of it. Its chapters and sound languages are where they are for any video.
+- **Play the DVD** plays it as a DVD player would: its opening, then its own menus. A DVD without menus plays its main video.
+- **Play the main video** goes straight to it, past the menus, with one time bar for the whole of it. Its chapters and sound languages are where they are for any video.
+
+On a DVD's menu, point and click, or use the arrow keys and Enter. *Disc menu* (the D key, or the File menu) goes to the menu while the film plays, and from the menu back to where you were.
+
+A DVD starts by itself when you put it in and nothing else is playing. It is added to the play queue; nothing there is taken away. Preferences, *Start a DVD when it is put in*, turns that off.
 - The disc's other videos are listed under it: double-click one (or press Enter on it).
 - The disc's own menu is not shown yet.
 

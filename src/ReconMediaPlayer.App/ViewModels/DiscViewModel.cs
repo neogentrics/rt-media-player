@@ -34,6 +34,7 @@ public sealed partial class DiscViewModel : ObservableObject
     private (string Drive, DiscContents? Contents)? _other;
     // The videos of the DVD in a drive, where they could be read.
     private (string Drive, DvdDisc Disc)? _dvd;
+    private bool _dvdHasMenus;
     // Discs and USB sticks are full of clips a few seconds long; they aren't listed.
     private static readonly TimeSpan ShortestListed = TimeSpan.FromSeconds(10);
     // The name of the disc last read in each drive, while that disc is still in it.
@@ -92,6 +93,10 @@ public sealed partial class DiscViewModel : ObservableObject
     /// <summary>The DVD on the page can be played.</summary>
     public bool CanPlayDvd => _dvd is not null && Looking is null && Disc is null;
 
+    /// <summary>The DVD on the page has menus of its own, so it can be played from its start or
+    /// straight to its main video.</summary>
+    public bool HasDvdMenus => CanPlayDvd && _dvdHasMenus;
+
     public bool CanQueue => CanPlay || CanPlayDvd;
 
     public bool ShowTracks => !CanPlayDvd;
@@ -105,11 +110,19 @@ public sealed partial class DiscViewModel : ObservableObject
     public QueueItem? DvdEntry(int? number = null)
     {
         if (_dvd is not { } dvd || _other?.Contents is not { } contents) return null;
+        // Number 0 is the disc from its start, menus and all.
+        if (number == 0)
+        {
+            var whole = WholeDisc();
+            return new QueueItem(DvdAddress.Address(contents.Root, 0), whole.Title!) { Details = whole };
+        }
         var title = number is null ? dvd.Disc.Main : dvd.Disc.Titles.FirstOrDefault(t => t.Number == number);
         if (title is null) return null;
         var details = DvdDetails(dvd.Disc, title);
         return new QueueItem(DvdAddress.Address(contents.Root, title.Number), details.Title) { Details = details };
     }
+
+    private TrackDetails WholeDisc() => new(DvdName, null, Words.T("DVD"), TimeSpan.Zero);
 
     // The main video goes by the disc's own name.
     private TrackDetails DvdDetails(DvdDisc dvd, DvdTitle title) => new(
@@ -169,8 +182,12 @@ public sealed partial class DiscViewModel : ObservableObject
             ? (there[0].Drive, await Task.Run(() => drives.Contents(there[0].Drive)))
             : null;
         _dvd = null;
+        _dvdHasMenus = false;
         if (_other is { Contents: { Kind: DiscKind.Dvd } video } other && await Task.Run(() => DvdDisc.Read(video.Root)) is { } found)
+        {
+            _dvdHasMenus = await Task.Run(() => DvdStructure.Read(video.Root)?.HasMenus() == true);
             _dvd = (other.Drive, found);
+        }
         OnPropertyChanged(nameof(Heading));
         if (disc?.Id == Disc?.Id && disc?.Drive == Disc?.Drive)
         {
@@ -274,7 +291,7 @@ public sealed partial class DiscViewModel : ObservableObject
     public TrackDetails? DetailsOf(string location)
     {
         if (DvdAddress.TryParse(location, out var root, out var number))
-            return _dvd is { } dvd && _other?.Contents?.Root == root && dvd.Disc.Titles.FirstOrDefault(t => t.Number == number) is { } video
+            return number == 0 ? _dvd is not null && _other?.Contents?.Root == root ? WholeDisc() : null : _dvd is { } dvd && _other?.Contents?.Root == root && dvd.Disc.Titles.FirstOrDefault(t => t.Number == number) is { } video
                 ? DvdDetails(dvd.Disc, video) : null;
         if (Disc?.Songs.FirstOrDefault(s => s.Location == location) is not { } song) return null;
         var (title, artist, album) = NameOf(Disc, song);
@@ -367,7 +384,7 @@ public sealed partial class DiscViewModel : ObservableObject
         foreach (var name in new[]
                  {
                      nameof(HasDisc), nameof(CanPlay), nameof(HasFiles), nameof(HasSeen), nameof(ShowBack), nameof(Available),
-                     nameof(Heading), nameof(CanEject), nameof(CanPlayDvd), nameof(CanQueue), nameof(ShowTracks)
+                     nameof(Heading), nameof(CanEject), nameof(CanPlayDvd), nameof(HasDvdMenus), nameof(CanQueue), nameof(ShowTracks)
                  })
             OnPropertyChanged(name);
     }

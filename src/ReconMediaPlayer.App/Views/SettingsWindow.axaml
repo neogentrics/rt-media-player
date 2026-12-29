@@ -106,6 +106,8 @@
                 </Grid>
                 <CheckBox Content="Remember what was played, and show it on Home" IsChecked="{Binding RememberRecent}"
                           AutomationProperties.Name="Remember what was played"/>
+                <CheckBox Content="Start a DVD when it is put in" IsChecked="{Binding StartDvds}"
+                          AutomationProperties.Name="Start a DVD when it is put in"/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

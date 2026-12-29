@@ -27,6 +27,8 @@
                         IsVisible="{Binding CanPlay}"/>
                 <Button Name="PlayDvdButton" Content="Play the DVD" AutomationProperties.Name="Play the DVD"
                         IsVisible="{Binding CanPlayDvd}"/>
+                <Button Name="PlayDvdFilmButton" Content="Play the main video" AutomationProperties.Name="Play the main video"
+                        IsVisible="{Binding HasDvdMenus}"/>
                 <Button Name="QueueDiscButton" Content="Add to the play queue" AutomationProperties.Name="Add the disc to the play queue"
                         IsVisible="{Binding CanQueue}"/>
                 <Button Name="EjectButton" Content="Eject" AutomationProperties.Name="Eject the disc" IsVisible="{Binding CanEject}"/>

@@ -93,6 +93,13 @@ public sealed class DvdStructure
         catch (Exception error) when (DvdDisc.IsBadData(error)) { return null; }
     }
 
+    /// <summary>The disc has at least one menu with something to show.</summary>
+    public bool HasMenus(string language = "en") =>
+        Shows(0, language, 2) || Titles.Select(t => t.TitleSet).Distinct().Any(set => Shows(set, language, 3));
+
+    private bool Shows(int titleSet, string language, int kind) =>
+        MenuEntry(titleSet, language, kind) is > 0 and var number && Menu(titleSet, language, number) is { Parts.Count: > 0 };
+
     /// <summary>A video file of the disc by its name, or null. Title set 0 is the disc's own menus.</summary>
     public static string MenuVideo(int titleSet) => titleSet == 0 ? "VIDEO_TS.VOB" : $"VTS_{titleSet:00}_0.VOB";
 

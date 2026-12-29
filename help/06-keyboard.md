@@ -20,6 +20,7 @@ Press Ctrl+K and type a few letters to find any command by name. The keys:
 ## Video
 
 - F: full screen. V: subtitles on or off. Shift+V: next subtitle track. B: next sound track.
+- D: a DVD's menu. On a menu the arrow keys and Enter choose.
 
 ## The rest
 

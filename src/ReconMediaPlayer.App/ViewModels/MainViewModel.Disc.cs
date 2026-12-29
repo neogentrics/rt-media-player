@@ -1,5 +1,7 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using ReconMediaPlayer.Core.Discs;
 using ReconMediaPlayer.Core.Language;
+using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Queue;
 using ReconMediaPlayer.Core.Session;
 
@@ -21,6 +23,7 @@ public partial class MainViewModel
                 if (!IsPlaying && Library.Page is LibraryPageKind.None or LibraryPageKind.Home) Library.Page = LibraryPageKind.Discs;
             }
             else if (Message.Length == 0) Message = Words.T("A DVD was put in.");
+            StartPutInDvd();
         };
         Discs.Inserted += _ =>
         {
@@ -38,17 +41,41 @@ public partial class MainViewModel
 
     public void QueueDisc() => QueueEntries(Discs.CanPlayDvd && Discs.DvdEntry() is { } video ? [video] : Discs.Entries());
 
-    /// <summary>Plays the DVD's main video, or the one named, in place of the queue.</summary>
+    /// <summary>Plays the DVD as it asks to be played, menus and all, or the video named, in place
+    /// of the queue. A DVD without menus plays its main video.</summary>
     public void PlayDvd(int? title = null)
     {
-        if (Discs.DvdEntry(title) is { } video) PlayEntries([video]);
+        if (Discs.DvdEntry(title ?? (Discs.HasDvdMenus ? 0 : null)) is { } video) PlayEntries([video]);
+    }
+
+    /// <summary>Straight to the main video, past a disc's menus.</summary>
+    public void PlayDvdFilm()
+    {
+        if (Discs.DvdEntry() is { } video) PlayEntries([video]);
+    }
+
+    /// <summary>A DVD starts by itself when it is put in, as in a DVD player.</summary>
+    [ObservableProperty] private bool _startDvds = true;
+
+    // Only when nothing else is playing, and the queue is added to, never replaced: putting a disc
+    // in mustn't lose what was lined up.
+    private void StartPutInDvd()
+    {
+        if (!StartDvds || Engine.State is PlayerState.Playing or PlayerState.Paused or PlayerState.Opening ||
+            Discs.DvdEntry(Discs.HasDvdMenus ? 0 : null) is not { } video) return;
+        if (Queue.Items.FirstOrDefault(item => item.Path == video.Path) is { } there) PlayChosen(there);
+        else
+        {
+            Queue.Add([video]);
+            PlayChosen(video);
+        }
     }
 
     public async Task EjectDisc(string? drive = null)
     {
         if ((drive ?? Discs.Current) is not { } at) return;
         // The drive can't let go of a disc that is being read.
-        if (Engine.Path is { } playing && Engine.State is not Core.Playback.PlayerState.Stopped &&
+        if (Engine.Path is { } playing && Engine.State is not PlayerState.Stopped &&
             (Discs.Disc is { } disc && disc.Drive == at && OnDisc(disc, playing) ||
              Discs.FolderOf(at) is { } folder && DvdAddress.TryParse(playing, out var root, out _) &&
              string.Equals(System.IO.Path.TrimEndingDirectorySeparator(root), System.IO.Path.TrimEndingDirectorySeparator(folder), StringComparison.OrdinalIgnoreCase) ||

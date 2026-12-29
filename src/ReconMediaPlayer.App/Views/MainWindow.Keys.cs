@@ -1,3 +1,4 @@
+using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Theming;
 using Avalonia;
 using Avalonia.Controls;
@@ -56,6 +57,7 @@ public partial class MainWindow
             new("Show what's new", "", ShowWhatsNew),
             new("Show the Audio CD", "", () => ShowPage(LibraryPageKind.Discs)),
             new("Play audio CD", "", PlayDiscOrShow),
+            new("Disc menu", "D", () => _engine.OpenDiscMenu(), Key.D),
             new("Eject the disc", "", EjectOrShow),
             new("Volume up", "Up", () => Louder(5), Key.Up),
             new("Volume down", "Down", () => Louder(-5), Key.Down),
@@ -157,6 +159,19 @@ public partial class MainWindow
         if (e.Source is Visual source && (source.GetVisualRoot() != this || source == MainMenu || MainMenu.IsVisualAncestorOf(source))) return;
         if (MainMenu.IsOpen) return;
 
+        // On a disc's menu the arrows and Enter are the disc's, as on a DVD player's remote control.
+        if (_engine.DiscWaits && e.KeyModifiers == KeyModifiers.None && ForTheDisc(e.Source as Control))
+        {
+            if (e.Key is Key.Up or Key.Down or Key.Left or Key.Right)
+                _engine.MoveInMenu(e.Key switch { Key.Up => MenuArrow.Up, Key.Down => MenuArrow.Down, Key.Left => MenuArrow.Left, _ => MenuArrow.Right });
+            else if (e.Key == Key.Enter) _engine.PressMenu();
+            if (e.Key is Key.Up or Key.Down or Key.Left or Key.Right or Key.Enter)
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+
         var with = e.KeyModifiers;
         // On a Mac the Command key does what Ctrl does elsewhere.
         if (with.HasFlag(KeyModifiers.Meta) && OperatingSystem.IsMacOS()) with = (with & ~KeyModifiers.Meta) | KeyModifiers.Control;
@@ -168,6 +183,11 @@ public partial class MainWindow
     }
 
     private bool _spaceTaken;
+
+    // Not where someone is typing, in a list, or moving about with Tab.
+    private bool ForTheDisc(Control? focused) => focused is null || focused == Stage ||
+        focused is not TextBox && !focused.Classes.Contains(":focus-visible") &&
+        focused.FindAncestorOfType<ListBox>(includeSelf: true) is null;
 
     // Someone moving about with Tab expects Space and the arrows to work the thing they are on.
     // After a mouse click they mean the player.

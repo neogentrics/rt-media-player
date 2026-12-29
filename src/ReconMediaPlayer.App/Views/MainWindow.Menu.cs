@@ -19,6 +19,7 @@ public partial class MainWindow
             // Only where there is a drive, or a disc has been seen.
             .. Model.Discs.Available ? new Control[] { Run("Play audio C_D", "Play audio CD") } : [],
             .. Model.Discs.HasDrive ? new Control[] { Run("E_ject the disc", "Eject the disc") } : [],
+            .. _engine.OnDiscWithMenus ? new Control[] { Run("Disc _menu", "Disc menu") } : [],
             new Separator(),
             Run("_Add files to the playlist…", "Add files to the playlist"),
             Run("Add a folder to the playlist…", "Add a folder to the playlist"),

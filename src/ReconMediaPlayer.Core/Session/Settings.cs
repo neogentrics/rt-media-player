@@ -24,6 +24,7 @@ public sealed class Settings
     /// <summary>Where the sound goes; empty for the computer's own choice.</summary>
     public string OutputDevice { get; set; } = "";
     public bool RememberRecent { get; set; } = true;
+    public bool StartDvds { get; set; } = true;
     public List<ReconMediaPlayer.Core.Library.RecentEntry>? Recent { get; set; }
 
     /// <summary>"auto" (the computer's own), or a language's code: en, es, fr, de.</summary>
