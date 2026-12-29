@@ -44,10 +44,13 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [v1.14](#v114--usb-drives) | USB drives ([#104](https://github.com/neogentrics/rt-media-player/issues/104)) | Playing from them is out (1.14.0); copying to them is planned |
 | [v1.15](#v115--shared-theme) | Colour families and redrawn looks, shared with the other apps | Out (1.15.0) |
 | [v1.16](#v116--support-button) | A Support us on Patreon button in About | Out (1.16.0) |
-| [v1.17](#v117--copying-cds) | Copying Audio CDs to files | Planned, 🛡️ |
-| [v1.18](#v118--tracker-and-game-music) | Tracker and game music | Planned |
-| [v1.19](#v119--watched-folders-and-album-information) | Watched folders and album information ([#95](https://github.com/neogentrics/rt-media-player/issues/95), [#99](https://github.com/neogentrics/rt-media-player/issues/99), [#100](https://github.com/neogentrics/rt-media-player/issues/100)) | Planned |
-| [v1.20](#v120--more-visualisers) | More visualisers ([#98](https://github.com/neogentrics/rt-media-player/issues/98)) | Planned |
+| [v1.17](#v117--dvds-play) | DVDs play from the drive ([#126](https://github.com/neogentrics/rt-media-player/issues/126)) | Out (1.17.0) |
+| [v1.18](#v118--visualiser-colours) | Visualiser colours, shared theme 0.14.1 ([#125](https://github.com/neogentrics/rt-media-player/issues/125)) | Built, not yet published |
+| [v1.19](#v119--dvd-menus) | The DVD's own menu ([#126](https://github.com/neogentrics/rt-media-player/issues/126)) | Planned |
+| [v1.20](#v120--copying-cds) | Copying Audio CDs to files | Planned, 🛡️ |
+| [v1.21](#v121--tracker-and-game-music) | Tracker and game music | Planned |
+| [v1.22](#v122--watched-folders-and-album-information) | Watched folders and album information ([#95](https://github.com/neogentrics/rt-media-player/issues/95), [#99](https://github.com/neogentrics/rt-media-player/issues/99), [#100](https://github.com/neogentrics/rt-media-player/issues/100)) | Planned |
+| [v1.23](#v123--more-visualisers) | More visualisers ([#98](https://github.com/neogentrics/rt-media-player/issues/98)) | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
 | [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |
 
@@ -292,9 +295,19 @@ Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and ar
 
 **1.16.1 (25 December).** The play queue starts empty ([#128](https://github.com/neogentrics/rt-media-player/issues/128)), mute counts from the first moment of a song ([#124](https://github.com/neogentrics/rt-media-player/issues/124)), a DVD, Blu-ray or data disc is named for what it is ([#123](https://github.com/neogentrics/rt-media-player/issues/123)), any disc can be ejected ([#122](https://github.com/neogentrics/rt-media-player/issues/122)) and pop-up windows show the look's texture ([#119](https://github.com/neogentrics/rt-media-player/issues/119)).
 
+## v1.17 — DVDs play
+
 **1.17.0 (25 December).** An unprotected DVD plays from its drive in one press: the main video as one piece, with its chapters and sound languages, and the disc's other videos listed. The player reads the disc's own index itself. A protected disc gets a "can't play" message. The disc's menu, DVD folders and images, and Blu-rays are not in it. ([#126](https://github.com/neogentrics/rt-media-player/issues/126))
 
-## v1.17 — Copying CDs
+## v1.18 — Visualiser colours
+
+**Built 28 December, not yet published.** The visualiser is drawn in several colours, or the theme's one; on the Now playing page of the Library layout the song's name leaves it to the drawing, and elsewhere words over it sit on a dark plate. It also takes the shared theme 0.14.1. ([#125](https://github.com/neogentrics/rt-media-player/issues/125))
+
+## v1.19 — DVD menus
+
+The disc's own menu, worked with the mouse, the arrow keys and Enter, written by us from public descriptions of the format, never from GPL code. ([#126](https://github.com/neogentrics/rt-media-player/issues/126))
+
+## v1.20 — Copying CDs
 
 🛡️ Copying your own Audio CDs to files. The code that reads raw sectors is different on each system and can't use the common free CD libraries, which are GPL. 🙋 **Plan, 9 December:** our own raw-sector reading, as planned. The owner chose to stay proprietary, so no GPL ripping code is read, ported or pasted.
 
@@ -306,7 +319,7 @@ Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and ar
 
 **Test:** a real disc copied twice on each system gives identical files; a scratched disc finishes with a report instead of freezing.
 
-## v1.18 — Tracker and game music
+## v1.21 — Tracker and game music
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -318,7 +331,7 @@ C64 `.sid` files wait on a player of our own (see Later).
 
 **Test:** a short made-up module of each kind plays to the end and the length matches.
 
-## v1.19 — Watched folders and album information
+## v1.22 — Watched folders and album information
 
 Asked for in [#95](https://github.com/neogentrics/rt-media-player/issues/95), [#99](https://github.com/neogentrics/rt-media-player/issues/99) and [#100](https://github.com/neogentrics/rt-media-player/issues/100).
 
@@ -332,7 +345,7 @@ Asked for in [#95](https://github.com/neogentrics/rt-media-player/issues/95), [#
 
 **Test:** copy a made-up file into a watched folder and see it listed; turn the lookup on against a stand-in service and see what it saved, and that nothing is sent while it is off.
 
-## v1.20 — More visualisers
+## v1.23 — More visualisers
 
 Asked for in [#98](https://github.com/neogentrics/rt-media-player/issues/98).
 
@@ -348,7 +361,7 @@ Ideas with no date. The reason each one waits is stated.
 
 | Feature | Size | Details |
 |---|:-:|---|
-| Disc images and 1:1 backups | L | Making an `.iso` of a data disc or an unprotected DVD, with a checksum. Needs v1.17's disc-reading code first. |
+| Disc images and 1:1 backups | L | Making an `.iso` of a data disc or an unprotected DVD, with a checksum. Needs v1.20's disc-reading code first. |
 | Scratched-disc recovery | L | Research first: reading slower and backwards helps on some drives and does nothing on others. |
 | Commercial DVDs and Blu-ray | L | Needs copy-protection keys (AACS for Blu-ray, and BD+ on some) and legal advice in each country (decision 3). Not planned, even with a drive that reads them. |
 | Copying Blu-rays | L | Not planned. The disc-reading code in v1.17 is for Audio CDs. |

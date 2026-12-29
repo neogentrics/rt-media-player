@@ -5,6 +5,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-28
+
+### In short
+
+- The visualiser is drawn in several colours. **Visualiser colours** can set it back to the theme's one colour.
+- In the Library layout, the Now playing page is left to the visualiser: the song's name is in the bar below.
+- Where words still lie over the drawing, they sit on a dark plate, so they are easy to read.
+- Each colour theme now has one colour on its bars.
+
+### Added
+- **Visualiser colours:** several colours, or match the theme, from the View menu, Preferences or the visualiser's own window. A skin keeps the colour it was made with. ([#125](https://github.com/neogentrics/rt-media-player/issues/125))
+
+### Changed
+- While the visualiser moves on the Now playing page in the Library layout, the song's name is not drawn over it. ([#125](https://github.com/neogentrics/rt-media-player/issues/125))
+- The shared theme (recon-theme 0.14.1): one colour on each theme's bars, and Storm dark is a plain grey.
+
+### Fixed
+- The smaller line under the song's name could be hard to read over the moving visualiser in some themes.
+
 ## [1.17.0] - 2026-12-25
 
 ### In short
