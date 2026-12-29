@@ -15,7 +15,7 @@ public static class VisualColours
     /// How strong the drawing is when words lie over it. Faint enough that the title stays at 4.5:1
     /// over the brightest of the colours, in every theme.
     /// </summary>
-    public const double BehindWords = 0.35;
+    public const double BehindWords = 0.3;
 
     /// <summary>The colour at a place across the drawing, 0 to 1, blended from the two either side.</summary>
     public static Rgba At(double place)
