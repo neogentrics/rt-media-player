@@ -205,12 +205,14 @@
                             </Border>
                         </Border>
                         <StackPanel Name="NowText" Grid.Row="1" Spacing="6" Margin="0,12,0,0">
-                            <TextBlock Name="NowLabel" Text="NOW PLAYING" FontSize="12" FontWeight="SemiBold" LetterSpacing="2"/>
-                            <TextBlock Name="TitleText" Text="{Binding Title}" FontSize="22" FontWeight="SemiBold"
-                                       TextAlignment="Center" TextWrapping="Wrap"/>
-                            <TextBlock Name="DetailsText" Text="{Binding Details}" FontSize="14"
-                                       TextAlignment="Center" TextWrapping="Wrap"
-                                       IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                            <StackPanel Name="NameBlock" Spacing="6">
+                                <TextBlock Name="NowLabel" Text="NOW PLAYING" FontSize="12" FontWeight="SemiBold" LetterSpacing="2"/>
+                                <TextBlock Name="TitleText" Text="{Binding Title}" FontSize="22" FontWeight="SemiBold"
+                                           TextAlignment="Center" TextWrapping="Wrap"/>
+                                <TextBlock Name="DetailsText" Text="{Binding Details}" FontSize="14"
+                                           TextAlignment="Center" TextWrapping="Wrap"
+                                           IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                            </StackPanel>
                             <TextBlock Name="SpokenText" Text="{Binding SpokenLine}" FontSize="{Binding SpokenSize}"
                                        TextAlignment="Center" TextWrapping="Wrap" MaxLines="5"
                                        IsVisible="{Binding SpokenLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>

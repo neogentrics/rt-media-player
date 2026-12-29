@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using ReconMediaPlayer.Core.Theming;
+using ReconMediaPlayer.Core.Visuals;
 
 namespace ReconMediaPlayer.Core.Tests;
 
@@ -203,6 +204,32 @@ public class ThemeTests
             }
         }
         Assert.True(failures.Count == 0, $"{failures.Count} too close:\n" + string.Join("\n", failures));
+    }
+
+    /// <summary>
+    /// The visualiser's several colours stand out on the screen of every theme and look (3:1), and,
+    /// drawn faint behind the title, leave the title readable.
+    /// </summary>
+    [Fact]
+    public void TheVisualisersColoursShowOnEveryScreen()
+    {
+        const double faint = 0.38; // as the window draws it behind words
+        var failures = new List<string>();
+        foreach (var theme in ReconThemes.All)
+        foreach (var look in Enum.GetValues<Look>())
+        {
+            var depth = Depth.For(theme, Skin.For(theme, look), look);
+            var screen = depth.Flat ? [Rgba.Black] : new[] { depth.ScreenCentre, depth.ScreenMiddle, depth.ScreenEdge };
+            foreach (var colour in Enumerable.Range(0, 49).Select(i => VisualColours.At(i / 48.0)))
+            foreach (var behind in screen)
+            {
+                var clear = Rgba.Contrast(colour, behind);
+                if (clear < 3) failures.Add($"{theme.Id} {look} #{colour.R:X2}{colour.G:X2}{colour.B:X2} on the screen: {clear:F2}");
+                var under = Rgba.Contrast(depth.ScreenText, colour.WithAlpha(faint).Over(behind));
+                if (under < 4.5) failures.Add($"{theme.Id} {look} #{colour.R:X2}{colour.G:X2}{colour.B:X2} under the title: {under:F2}");
+            }
+        }
+        Assert.True(failures.Count == 0, $"{failures.Count} too faint:\n" + string.Join("\n", failures.Take(40)));
     }
 
     [Fact]

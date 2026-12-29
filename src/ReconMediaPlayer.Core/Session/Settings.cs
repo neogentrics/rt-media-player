@@ -49,6 +49,8 @@ public sealed class Settings
     public string Skin { get; set; } = "";
     /// <summary>0 bars, 1 scope, 2 flow.</summary>
     public int VisualiserStyle { get; set; }
+    /// <summary>The visualiser in the theme's one colour. Off: several colours of its own.</summary>
+    public bool VisualiserInThemeColour { get; set; }
     /// <summary>No movement in the visualiser. Null: as the system's animation setting says.</summary>
     public bool? CalmVisuals { get; set; }
 

@@ -480,6 +480,7 @@ public partial class MainViewModel : ObservableObject
         settings.Skin = SkinChoice;
         KeepSound(settings);
         settings.VisualiserStyle = VisualStyleIndex;
+        settings.VisualiserInThemeColour = VisualColourIndex == 1;
         settings.CalmVisuals = _calmChosen;
         settings.ColourSafe = ColourSafe;
         settings.VisualsOnStage = VisualsOnStage;
@@ -521,6 +522,7 @@ public partial class MainViewModel : ObservableObject
         SkinChoice = settings.Skin ?? "";
         RestoreSound(settings);
         VisualsOnStage = settings.VisualsOnStage;
+        VisualColourIndex = settings.VisualiserInThemeColour ? 1 : 0;
         ColourSafe = settings.ColourSafe;
         RestoreVisuals(settings.VisualiserStyle, settings.CalmVisuals,
             OperatingSystem.IsWindows() && !Views.WindowShape.Animations());

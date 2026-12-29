@@ -79,6 +79,58 @@ public sealed class VisualiserTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task WhereTheBarNamesTheSongTheDrawingHasThePage()
+    {
+        Store.Save(new Settings { TutorialSkipped = true, SeenVersion = "9.0.0", CalmVisuals = false, ShowQueue = false });
+        var window = new MainWindow(new PlayerEngine("--aout=dummy"), Store);
+        window.PickPlaylistPath = () => Task.FromResult<string?>(null);
+        window.OfferSaveAs = _ => Task.FromResult(false);
+        window.Show();
+        var model = (MainViewModel)window.DataContext!;
+        var name = window.FindControl<StackPanel>("NameBlock")!;
+        Assert.True(name.IsVisible);
+        Assert.Equal(0, model.VisualColourIndex); // several colours unless chosen otherwise
+
+        model.Open([Tone()]);
+        var waited = Stopwatch.StartNew();
+        while (window.StageView is null && waited.Elapsed < TimeSpan.FromSeconds(20))
+        {
+            await Task.Delay(50);
+            Dispatcher.UIThread.RunJobs();
+        }
+        Assert.NotNull(window.StageView);
+        Assert.False(name.IsVisible);
+        Assert.Equal(1, window.StageView.Opacity);
+        Assert.True(window.StageView.Several());
+
+        // Words being said are still shown, so the drawing goes faint behind them.
+        model.SpokenLine = "A made-up line.";
+        Assert.True(window.StageView.Opacity < 0.5);
+        model.SpokenLine = "";
+
+        // Calm mode takes the drawing away, and the name comes back.
+        model.CalmVisuals = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(window.StageView);
+        Assert.True(name.IsVisible);
+        model.CalmVisuals = false;
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(name.IsVisible);
+
+        // The Classic layout's bar has no name in it, so the page keeps it.
+        model.LayoutIndex = 1;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(name.IsVisible);
+        Assert.True(window.StageView!.Opacity < 0.5);
+
+        model.VisualColourIndex = 1;
+        Assert.False(window.StageView.Several());
+        window.Close();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(Store.Load().VisualiserInThemeColour);
+    }
+
+    [AvaloniaFact]
     public void WithNoMusicTheWindowPreviewsEachStyle()
     {
         var folder = Path.Combine(Path.GetTempPath(), "rmp-preview-" + Guid.NewGuid().ToString("N"));

@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.Threading;
 using ReconMediaPlayer.Core.Visuals;
 
@@ -17,6 +18,10 @@ public enum VisualStyle
 public sealed class VisualiserView : Control
 {
     private const int Fall = 14; // of 255, each thirtieth of a second
+    private static readonly IBrush[] BarColours =
+        [.. Enumerable.Range(0, Spectrum.Bands).Select(i => Solid(i / (Spectrum.Bands - 1.0)))];
+    private static readonly IBrush[] RingColours = [Solid(0), Solid(1.0 / 3), Solid(2.0 / 3)];
+    private static readonly IBrush LineColours = Across();
     private readonly VisualFeed _feed;
     private readonly Func<VisualStyle> _style;
     private readonly Func<bool> _calm;
@@ -39,6 +44,25 @@ public sealed class VisualiserView : Control
 
     /// <summary>True while a made-up sound is to be drawn, to show the style with no music.</summary>
     public Func<bool> Preview { get; init; } = () => false;
+
+    /// <summary>True to draw in the visualiser's own colours instead of the one given.</summary>
+    public Func<bool> Several { get; init; } = () => false;
+
+    private static ImmutableSolidColorBrush Solid(double place)
+    {
+        var c = VisualColours.At(place);
+        return new ImmutableSolidColorBrush(Color.FromRgb(c.R, c.G, c.B));
+    }
+
+    // Left to right over whatever it paints.
+    private static ImmutableLinearGradientBrush Across()
+    {
+        var count = VisualColours.Several.Count;
+        var stops = VisualColours.Several.Select((c, i) =>
+            new ImmutableGradientStop((double)i / (count - 1), Color.FromRgb(c.R, c.G, c.B))).ToList();
+        return new ImmutableLinearGradientBrush(stops,
+            startPoint: new RelativePoint(0, 0.5, RelativeUnit.Relative), endPoint: new RelativePoint(1, 0.5, RelativeUnit.Relative));
+    }
 
     /// <summary>One step of the movement.</summary>
     public void Tick()
@@ -80,22 +104,24 @@ public sealed class VisualiserView : Control
     {
         var (width, height) = (Bounds.Width, Bounds.Height);
         if (width < 1 || height < 1) return;
+        var several = Several();
         var colour = _colour();
         switch (_style())
         {
             case VisualStyle.Bars:
-                Bars(context, colour, width, height);
+                Bars(context, i => several ? BarColours[i] : colour, width, height);
                 break;
             case VisualStyle.Scope:
-                Scope(context, colour, width, height);
+                Scope(context, several ? LineColours : colour, width, height);
                 break;
             default:
-                Flow(context, colour, width, height);
+                // Rings of one colour are told apart by how faint they are; rings of their own colours needn't be.
+                Flow(context, ring => several ? (RingColours[ring], 1) : (colour, 1 - ring * 0.28), width, height);
                 break;
         }
     }
 
-    private void Bars(DrawingContext context, IBrush colour, double width, double height)
+    private void Bars(DrawingContext context, Func<int, IBrush> colour, double width, double height)
     {
         var each = width / Shown.Length;
         var bar = Math.Max(1, each * 0.72);
@@ -103,7 +129,7 @@ public sealed class VisualiserView : Control
         {
             // A sliver stays in silence, so the row is still there to see.
             var tall = Math.Max(2, Shown[i] / 255.0 * height);
-            context.FillRectangle(colour, new Rect(i * each + (each - bar) / 2, height - tall, bar, tall), (float)Math.Min(2, bar / 2));
+            context.FillRectangle(colour(i), new Rect(i * each + (each - bar) / 2, height - tall, bar, tall), (float)Math.Min(2, bar / 2));
         }
     }
 
@@ -121,7 +147,7 @@ public sealed class VisualiserView : Control
     }
 
     // Three rings, each pushed out by its own part of the range, turning with the loudness.
-    private void Flow(DrawingContext context, IBrush colour, double width, double height)
+    private void Flow(DrawingContext context, Func<int, (IBrush Colour, double Strength)> look, double width, double height)
     {
         var centre = new Point(width / 2, height / 2);
         var size = Math.Min(width, height) / 2;
@@ -147,7 +173,8 @@ public sealed class VisualiserView : Control
                 }
                 to.EndFigure(true);
             }
-            using (context.PushOpacity(1 - ring * 0.28))
+            var (colour, strength) = look(ring);
+            using (context.PushOpacity(strength))
                 context.DrawGeometry(null, new Pen(colour, Math.Clamp(size / 60, 1, 4), lineJoin: PenLineJoin.Round), shape);
         }
     }

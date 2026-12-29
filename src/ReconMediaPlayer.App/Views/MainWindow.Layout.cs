@@ -181,6 +181,9 @@ public partial class MainWindow
         Controls.VerticalAlignment = full ? VerticalAlignment.Bottom : VerticalAlignment.Stretch;
         ArrangeControls(layout);
         ArrangeNowPlaying(layout, strip, header);
+        // In full screen the bar comes and goes, so the name stays on the page there.
+        _barNamesIt = library && !header && !full;
+        ShowStageName();
 
         // Compact is one body of brushed metal around its screen and list.
         Root.Background = compact && _depth is not null ? Brush(_depth.Menu) : null;

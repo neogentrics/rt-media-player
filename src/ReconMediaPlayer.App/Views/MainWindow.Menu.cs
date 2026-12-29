@@ -45,6 +45,7 @@ public partial class MainWindow
             Tick("Visualiser in the _window", Model.VisualsOnStage, () => Model.VisualsOnStage = !Model.VisualsOnStage,
                 "Visualiser in the window"),
             Choices("Visualiser st_yle", Model.VisualStyles, Model.VisualStyleIndex, i => Model.VisualStyleIndex = i),
+            Choices("Visualiser c_olours", Model.VisualColourChoices, Model.VisualColourIndex, i => Model.VisualColourIndex = i),
             Run("Visuali_ser…", "Open the visualiser"),
             new Separator(),
             Choices("S_kin", Model.SkinNames, Model.SkinIndex, i => Model.SkinIndex = i),

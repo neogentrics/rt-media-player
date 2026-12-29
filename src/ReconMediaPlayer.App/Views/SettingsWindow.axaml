@@ -82,6 +82,11 @@
                     <ComboBox Grid.Column="1" AutomationProperties.Name="Visualiser style"
                               ItemsSource="{Binding VisualStyles}" SelectedIndex="{Binding VisualStyleIndex}"/>
                 </Grid>
+                <Grid ColumnDefinitions="110,*">
+                    <TextBlock Classes="label" Text="Colours"/>
+                    <ComboBox Grid.Column="1" AutomationProperties.Name="Visualiser colours"
+                              ItemsSource="{Binding VisualColourChoices}" SelectedIndex="{Binding VisualColourIndex}"/>
+                </Grid>
                 <WrapPanel ItemSpacing="8" LineSpacing="8">
                     <Button Name="VisualiserButton" Content="Visualiser…" AutomationProperties.Name="Open the visualiser"/>
                     

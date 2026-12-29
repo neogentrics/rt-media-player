@@ -16,7 +16,8 @@ public partial class VisualiserWindow : Window
         DataContext = model;
         View = new VisualiserView(feed, () => (VisualStyle)model.VisualStyleIndex, () => model.CalmVisuals, colour)
         {
-            Preview = () => !model.IsPlaying
+            Preview = () => !model.IsPlaying,
+            Several = () => model.VisualColourIndex != 1
         };
         Stage.Child = View;
         void Tell()
@@ -31,6 +32,9 @@ public partial class VisualiserWindow : Window
         {
             if (e.PropertyName is nameof(MainViewModel.CalmVisuals) or nameof(MainViewModel.Title) or nameof(MainViewModel.LanguageSetting)
                 or nameof(MainViewModel.IsPlaying)) Tell();
+            // Calm mode draws nothing new by itself, so a new choice is drawn here.
+            if (e.PropertyName is nameof(MainViewModel.VisualStyleIndex) or nameof(MainViewModel.VisualColourIndex))
+                View.InvalidateVisual();
         }
         model.PropertyChanged += Changed;
         Closed += (_, _) => model.PropertyChanged -= Changed;

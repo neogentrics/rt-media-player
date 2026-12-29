@@ -8,6 +8,7 @@ public partial class MainWindow
 {
     private VisualiserWindow? _visualiserWindow;
     private VisualFeed _visuals = null!;
+    private bool _barNamesIt;
 
     public VisualiserWindow? OpenVisualiser => _visualiserWindow;
 
@@ -21,6 +22,8 @@ public partial class MainWindow
             if (e.PropertyName is nameof(MainViewModel.SoundToDraw) or nameof(MainViewModel.HasPicture)
                 or nameof(MainViewModel.CalmVisuals) or nameof(MainViewModel.VisualsOnStage))
                 ShowStageVisual();
+            else if (e.PropertyName == nameof(MainViewModel.SpokenLine))
+                ShowStageName();
         };
         PropertyChanged += (_, e) =>
         {
@@ -36,7 +39,17 @@ public partial class MainWindow
         if (!on) StageVisual.Child = null;
         else if (StageVisual.Child is null)
             StageVisual.Child = new VisualiserView(_visuals, () => (VisualStyle)Model.VisualStyleIndex, () => Model.CalmVisuals,
-                () => Behind);
+                () => VisualColour) { Several = () => Model.VisualColourIndex != 1 };
+        ShowStageName();
+    }
+
+    // Where the bar below already names the song, the drawing has the page to itself, at full strength.
+    // With words over it, it is faint, so the words stay easy to read.
+    private void ShowStageName()
+    {
+        var view = StageView;
+        NameBlock.IsVisible = view is null || !_barNamesIt;
+        if (view is not null) view.Opacity = NameBlock.IsVisible || Model.SpokenLine.Length > 0 ? Faint : 1;
     }
 
     public void ShowVisualiser()
@@ -53,8 +66,7 @@ public partial class MainWindow
         window.Show((Window?)_skinWindow ?? this);
     }
 
-    // Behind the title, so thin enough that the words stay easy to read.
-    private IBrush Behind => new SolidColorBrush((VisualColour as ISolidColorBrush)?.Color ?? Colors.Gray, 0.38);
+    private const double Faint = 0.38;
 
     // The theme's accent, on the dark stage.
     private IBrush VisualColour => Brush(Skin.Accent);
