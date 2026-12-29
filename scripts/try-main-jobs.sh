@@ -256,6 +256,40 @@ check "Jumping back on the time bar reaches the first part" sounds 440
 quit >/dev/null
 unset RMP_DISC_VOLUMES
 
+# --- a made-up DVD with menus: its opening and menus, as a DVD player plays it
+im=$(command -v magick || command -v convert)
+# The places on the screen of one colour, as a mask; how many there are; and the box round them.
+picture() { import -window root "$work/screen.png"
+  "$im" "$work/screen.png" -alpha off -fuzz 18% -fill black +opaque "$1" -fill white -opaque "$1" -morphology Open Square:2 "$work/mask.png"; }
+shows() { local n; picture "$1"; n=$("$im" "$work/mask.png" -format '%[fx:int(mean*w*h)]' info:); echo "$n places of $1" > "$work/last"; [ "${n:-0}" -gt "${2:-40000}" ]; }
+box() { picture "$1"; "$im" "$work/mask.png" -trim -format '%w %h %X %Y' info: | tr -d '+'; }
+# A click at a place in the disc's picture (720 by 480), found by the colour that fills it.
+click_in() { local w h x y; read -r w h x y <<<"$(box "$1")"; xdotool mousemove $((x + $2 * w / 720)) $((y + $3 * h / 480)) click 1; sleep 1; xdotool mousemove 5 5; }
+lit_on_the_right() { local w h x y lw lh lx ly; read -r w h x y <<<"$(box '#ff00ff')"; shows '#ffff00' 1500 || return 1
+  read -r lw lh lx ly <<<"$(box '#ffff00')"; echo "lit from $lx, picture from $x, $w wide" > "$work/last"; [ "$lx" -gt $((x + w / 2)) ]; }
+RMP_TEST_SCENE_SECONDS=30 bash "$(dirname "$0")/make-test-menu-dvd.sh" "$work/menus/MENU_FILM"
+export RMP_DISC_VOLUMES="$work/menus"
+start "$@"
+click 60 213; sleep 2
+click 240 129; sleep 6; shot 32-dvd-title-menu
+check "A DVD with menus shows its title menu after its opening" shows '#ff00ff'
+xdotool key Right; sleep 1; shot 33-dvd-button-two
+check "The arrow key lights the next button" lit_on_the_right
+xdotool key Return; sleep 4; shot 34-dvd-scene-menu
+check "Enter on Scenes opens the scene menu" shows '#00ffff'
+sleep 7
+check "The scene menu goes round" shows '#00ffff'
+click_in '#00ffff' 520 330; sleep 5; shot 35-dvd-scene-two
+check "A click on the second scene plays the film from there" sounds 550
+xdotool key d; sleep 4; shot 36-dvd-disc-menu
+check "D opens the disc's menu during the film" shows '#00ffff'
+xdotool key d; sleep 5
+check "D again goes back to the film" sounds 550
+sleep 30; shot 37-dvd-title-menu-again
+check "The film's end leads back to the title menu" shows '#ff00ff'
+quit >/dev/null
+unset RMP_DISC_VOLUMES
+
 # --- a made-up USB stick: its entry, playing from it, and taking it out
 mkdir -p "$work/usb/CAR STICK/Music"
 ffmpeg -v error -f lavfi -i sine=frequency=770 -t 40 "$work/usb/CAR STICK/Music/Road Song.mp3"

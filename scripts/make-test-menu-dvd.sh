@@ -70,7 +70,7 @@ button() { # name "x0 y0 x1 y1" up down left right
 
 video intro yellow 2 300
 video red red 6 440
-video green green 6 550
+video green green "${RMP_TEST_SCENE_SECONDS:-6}" 550
 video title magenta 1 700 "$(boxes "$box1" "$box2")"
 video scenes cyan 2 880 "$(boxes "$box1" "$box2" "$box3")"
 
