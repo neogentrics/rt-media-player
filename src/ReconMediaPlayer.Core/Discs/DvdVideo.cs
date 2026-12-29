@@ -19,6 +19,10 @@ public sealed record DvdTitle(int Number, int TitleSet, TimeSpan Length, IReadOn
     /// and from the disc's time map where it has one. In order of both.</summary>
     public IReadOnlyList<(long Sector, TimeSpan Time)> Marks { get; init; } = [];
 
+    /// <summary>The one file the video is in, for a menu; null for a video, which is in the title
+    /// set's numbered files.</summary>
+    public string? VobName { get; init; }
+
     /// <summary>The time at a place in the file, given as a part of the whole from 0 to 1.</summary>
     public TimeSpan TimeAt(double fraction)
     {
@@ -86,7 +90,39 @@ public sealed record DvdDisc(string Folder, IReadOnlyList<DvdTitle> Titles)
         catch (Exception error) when (IsBadData(error)) { return null; }
     }
 
-    private static bool IsBadData(Exception error) =>
+    /// <summary>A stretch of a disc with menus, as a video to play: its parts, chapters and tracks.</summary>
+    internal static DvdTitle Stretch(DvdStructure disc, DvdScene scene)
+    {
+        var cells = scene.Parts.Select(part => new DvdCell(part.FirstSector, part.LastSector, part.Length)).ToList();
+        var length = cells.Aggregate(TimeSpan.Zero, (sum, cell) => sum + cell.Length);
+        if (scene.IsMenu)
+            return new DvdTitle(0, scene.TitleSet, length, [], cells, [], []) { VobName = DvdStructure.MenuVideo(scene.TitleSet) };
+
+        var chapters = new List<TimeSpan>();
+        foreach (var program in scene.Chain.Programs.Where(p => p >= scene.FirstPart && p <= scene.LastPart))
+            chapters.Add(scene.Chain.Parts.Skip(scene.FirstPart - 1).Take(program - scene.FirstPart)
+                .Where(part => !part.OtherAngle).Aggregate(TimeSpan.Zero, (sum, part) => sum + part.Length));
+
+        string[] sound = [], subtitles = [];
+        var map = new List<(long Sector, TimeSpan Time)>();
+        if (disc.Index(scene.TitleSet) is { } ifo)
+        {
+            try
+            {
+                sound = ByStream(Languages(ifo, 0x202, 0x204, 8, 8),
+                    i => scene.Chain.Sound.Count > i && scene.Chain.Sound[i] >= 0 ? [scene.Chain.Sound[i]] : []);
+                subtitles = ByStream(Languages(ifo, 0x254, 0x256, 6, 32),
+                    i => scene.Chain.Subtitles.Count > i && scene.Chain.Subtitles[i].Plain >= 0
+                        ? [scene.Chain.Subtitles[i].Plain, scene.Chain.Subtitles[i].Wide] : []);
+            }
+            catch (Exception error) when (IsBadData(error)) { }
+            // The time map covers a whole chain, so it only fits a stretch that is all of it.
+            if (scene.FirstPart == 1 && scene.LastPart == scene.Chain.Parts.Count) map = TimeMap(ifo, scene.ChainNumber);
+        }
+        return new DvdTitle(scene.Title, scene.TitleSet, length, chapters, cells, sound, subtitles) { Marks = Marks(cells, length, map) };
+    }
+
+    internal static bool IsBadData(Exception error) =>
         error is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or IndexOutOfRangeException or OverflowException;
 
     public static string? VideoFolder(string path)
@@ -101,7 +137,7 @@ public sealed record DvdDisc(string Folder, IReadOnlyList<DvdTitle> Titles)
     internal static string? FindFile(string folder, string name) =>
         Directory.EnumerateFiles(folder).FirstOrDefault(file => string.Equals(Path.GetFileName(file), name, StringComparison.OrdinalIgnoreCase));
 
-    private static byte[] Load(string path, string magic)
+    internal static byte[] Load(string path, string magic)
     {
         using var file = File.OpenRead(path);
         // A real index is some tens of kilobytes; refuse one that could only be damage.
@@ -240,7 +276,7 @@ public sealed record DvdDisc(string Folder, IReadOnlyList<DvdTitle> Titles)
 
     // Hours, minutes, seconds and frames, each written as two decimal digits; the frame byte's
     // top two bits give the frame rate.
-    private static TimeSpan Time(byte[] data, int at)
+    internal static TimeSpan Time(byte[] data, int at)
     {
         static int Digits(int value) => (value >> 4) * 10 + (value & 15);
         var rate = data[at + 3] >> 6 == 1 ? 25.0 : 30000.0 / 1001;
@@ -268,6 +304,8 @@ public sealed class DvdTitleStream : Stream
     private volatile int[] _sound = [], _subtitles = [];
 
     public DvdTitleStream(DvdDisc disc, DvdTitle title) : this(() => (disc, title)) { }
+
+    internal DvdTitleStream(string folder, DvdTitle title) : this(new DvdDisc(folder, [title]), title) { }
 
     public DvdTitleStream(string root, int title) : this(() =>
         DvdDisc.Read(root) is { } disc && disc.Titles.FirstOrDefault(t => t.Number == title) is { } found ? (disc, found) : null) { }
@@ -301,9 +339,10 @@ public sealed class DvdTitleStream : Stream
                 }
                 var (disc, title) = found;
                 long start = 0;
-                for (var part = 1; part <= 9; part++)
+                var names = title.VobName is { } one ? [one] : Enumerable.Range(1, 9).Select(n => $"VTS_{title.TitleSet:00}_{n}.VOB");
+                foreach (var name in names)
                 {
-                    if (DvdDisc.FindFile(disc.Folder, $"VTS_{title.TitleSet:00}_{part}.VOB") is not { } path) break;
+                    if (DvdDisc.FindFile(disc.Folder, name) is not { } path) break;
                     var size = new FileInfo(path).Length;
                     _files.Add((start, size, path));
                     start += size;
