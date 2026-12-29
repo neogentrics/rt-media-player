@@ -126,7 +126,7 @@ public sealed class VisualiserTests : IDisposable
         Assert.NotNull(plate.Background);
 
         model.VisualColourIndex = 1;
-        Assert.False(window.StageView.Several());
+        Assert.False(window.StageView!.Several());
         window.Close();
         Dispatcher.UIThread.RunJobs();
         Assert.True(Store.Load().VisualiserInThemeColour);
