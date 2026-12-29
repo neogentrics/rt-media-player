@@ -213,7 +213,6 @@ public class ThemeTests
     [Fact]
     public void TheVisualisersColoursShowOnEveryScreen()
     {
-        const double faint = 0.38; // as the window draws it behind words
         var failures = new List<string>();
         foreach (var theme in ReconThemes.All)
         foreach (var look in Enum.GetValues<Look>())
@@ -225,7 +224,7 @@ public class ThemeTests
             {
                 var clear = Rgba.Contrast(colour, behind);
                 if (clear < 3) failures.Add($"{theme.Id} {look} #{colour.R:X2}{colour.G:X2}{colour.B:X2} on the screen: {clear:F2}");
-                var under = Rgba.Contrast(depth.ScreenText, colour.WithAlpha(faint).Over(behind));
+                var under = Rgba.Contrast(depth.ScreenText, colour.WithAlpha(VisualColours.BehindWords).Over(behind));
                 if (under < 4.5) failures.Add($"{theme.Id} {look} #{colour.R:X2}{colour.G:X2}{colour.B:X2} under the title: {under:F2}");
             }
         }

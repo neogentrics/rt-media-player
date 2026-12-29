@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Media;
 using ReconMediaPlayer.App.ViewModels;
+using ReconMediaPlayer.Core.Visuals;
 
 namespace ReconMediaPlayer.App.Views;
 
@@ -49,7 +50,7 @@ public partial class MainWindow
     {
         var view = StageView;
         NameBlock.IsVisible = view is null || !_barNamesIt;
-        if (view is not null) view.Opacity = NameBlock.IsVisible || Model.SpokenLine.Length > 0 ? Faint : 1;
+        if (view is not null) view.Opacity = NameBlock.IsVisible || Model.SpokenLine.Length > 0 ? VisualColours.BehindWords : 1;
     }
 
     public void ShowVisualiser()
@@ -65,8 +66,6 @@ public partial class MainWindow
         TakeKeys(window);
         window.Show((Window?)_skinWindow ?? this);
     }
-
-    private const double Faint = 0.38;
 
     // The theme's accent, on the dark stage.
     private IBrush VisualColour => Brush(Skin.Accent);
