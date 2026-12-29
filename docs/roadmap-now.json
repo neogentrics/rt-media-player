@@ -9,7 +9,7 @@
       },
       {
         "title": "Next",
-        "text": "1.18.0, with the visualiser in several colours, is built and waits to be published. Then the DVD's own menu. Blu-rays later, and copying music to USB drives. Gapless playback and crossfade, once decided."
+        "text": "1.18.0 (the visualiser in several colours) and 1.19.0 (the DVD's own menus) are built and wait to be published. Blu-rays later, and copying music to USB drives. Gapless playback and crossfade, once decided."
       },
       {
         "title": "Later",
@@ -40,7 +40,7 @@
     },
     {
       "q": "Will DVD menus work?",
-      "a": "Not yet. The common part that draws them is GPL, and the owner chose to stay proprietary, so we are writing our own. DVDs play with one press from 1.17.0; their menus come next."
+      "a": "Yes, from 1.19.0, which is built but not yet published. The common part that draws them is GPL, and the owner chose to stay proprietary, so this is our own."
     },
     {
       "q": "Why won't a lone .ac3 file play on Windows?",

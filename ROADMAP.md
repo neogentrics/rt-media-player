@@ -46,7 +46,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [v1.16](#v116--support-button) | A Support us on Patreon button in About | Out (1.16.0) |
 | [v1.17](#v117--dvds-play) | DVDs play from the drive ([#126](https://github.com/neogentrics/rt-media-player/issues/126)) | Out (1.17.0) |
 | [v1.18](#v118--visualiser-colours) | Visualiser colours, shared theme 0.14.1 ([#125](https://github.com/neogentrics/rt-media-player/issues/125)) | Built, not yet published |
-| [v1.19](#v119--dvd-menus) | The DVD's own menu ([#126](https://github.com/neogentrics/rt-media-player/issues/126)) | Planned |
+| [v1.19](#v119--dvd-menus) | The DVD's own menu ([#126](https://github.com/neogentrics/rt-media-player/issues/126)) | Built, not yet published |
 | [v1.20](#v120--copying-cds) | Copying Audio CDs to files | Planned, 🛡️ |
 | [v1.21](#v121--tracker-and-game-music) | Tracker and game music | Planned |
 | [v1.22](#v122--watched-folders-and-album-information) | Watched folders and album information ([#95](https://github.com/neogentrics/rt-media-player/issues/95), [#99](https://github.com/neogentrics/rt-media-player/issues/99), [#100](https://github.com/neogentrics/rt-media-player/issues/100)) | Planned |
@@ -305,7 +305,7 @@ Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and ar
 
 ## v1.19 — DVD menus
 
-The disc's own menu, worked with the mouse, the arrow keys and Enter, written by us from public descriptions of the format, never from GPL code. ([#126](https://github.com/neogentrics/rt-media-player/issues/126))
+**Built 28 December, not yet published.** An unprotected DVD plays with its own opening, menus and buttons, with the mouse or the keys, and starts by itself when put in. The player reads and runs the disc's instructions itself, with no DVD library. Tried only with small DVDs made for testing. Not yet in it: angle choice, the disc's own "you can't skip this" rules, buttons that appear over the film itself, and menus on the video track of a disc image or folder. ([#126](https://github.com/neogentrics/rt-media-player/issues/126))
 
 ## v1.20 — Copying CDs
 

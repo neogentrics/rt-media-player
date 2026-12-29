@@ -5,6 +5,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-28
+
+### In short
+
+- **A DVD now plays with its own menus**, as in a DVD player: its opening first, then its menus and buttons.
+- Point and click on a menu, or use the arrow keys and Enter. **Disc menu** (the D key) goes to the menu and back.
+- A DVD starts by itself when you put it in and nothing else is playing. Preferences can turn that off.
+- **Play the main video** still goes straight to the film.
+
+### Added
+- DVD menus: the disc's opening, menus, buttons and scene choices work the way the disc says, with the mouse or the arrow keys and Enter. ([#126](https://github.com/neogentrics/rt-media-player/issues/126))
+- **Disc menu**, on the D key and in the File menu, goes to the menu while the film plays and back to the same place.
+- **Play the main video**, on the disc's page, goes past the menus.
+- **Start a DVD when it is put in**, in Preferences (on). The disc is added to the play queue; nothing in it is removed.
+
+### Changed
+- **Play the DVD** plays a disc that has menus from its start. A disc without menus plays its main video, as before.
+
 ## [1.18.0] - 2026-12-28
 
 ### In short
