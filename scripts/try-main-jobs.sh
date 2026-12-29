@@ -44,7 +44,7 @@ narrower() { local n; n=$(width); echo "the window in front is $n wide" > "$work
 
 # What is coming out of the sound card right now: "<loudness> <pitch in Hz>".
 hear() {
-  timeout 1.5 parec -d rec.monitor --format=s16le --rate=44100 --channels=1 --raw > "$work/heard.raw" 2>/dev/null
+  timeout 1.5 parec -d rec.monitor --latency-msec=50 --format=s16le --rate=44100 --channels=1 --raw > "$work/heard.raw" 2>/dev/null
   python3 - "$work/heard.raw" <<'PY'
 import array, sys
 data = open(sys.argv[1], 'rb').read()
@@ -170,7 +170,7 @@ PY
 quiet_throughout() { local n; n=$(loudest "$1"); echo "loudest twentieth of a second was $n" > "$work/last"; [ "$n" -lt 60 ]; }
 sed -i 's/"Muted": *false/"Muted": true/' "$work/data/settings.json"
 grep -q '"Muted": *true' "$work/data/settings.json" || echo "      mute could not be set" | tee -a "$report"
-timeout 12 parec -d rec.monitor --format=s16le --rate=44100 --channels=1 --raw > "$work/muted.raw" 2>/dev/null & rec=$!
+timeout 12 parec -d rec.monitor --latency-msec=50 --format=s16le --rate=44100 --channels=1 --raw > "$work/muted.raw" 2>/dev/null & rec=$!
 start "$@" "$work/songs/1 first.mp3" "$work/songs/2 second.mp3"
 wait "$rec" 2>/dev/null
 check "A player closed muted starts its song without a sound" quiet_throughout "$work/muted.raw"
