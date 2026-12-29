@@ -199,7 +199,11 @@ public sealed class DvdVideoTests : IDisposable
 
         Assert.True(DvdAddress.TryParse(address, out var root, out var title));
         Assert.Equal((_folder, 2), (root, title));
-        foreach (var other in new[] { "dvd:#1", "dvd:film#1", @"dvd:\\server\share#1", "dvd://server/share#1", $"dvd:{_folder}#0", $"dvd:{_folder}", _folder })
+        // Number 0 is the disc from its start, with its menus.
+        Assert.True(DvdAddress.TryParse(DvdAddress.Address(_folder, 0), out root, out title));
+        Assert.Equal((_folder, 0), (root, title));
+        foreach (var other in new[] { "dvd:#1", "dvd:film#1", @"dvd:\\server\share#1", "dvd://server/share#1", @"dvd:\\server\share#0",
+                     $"dvd:{_folder}#100", $"dvd:{_folder}#-1", $"dvd:{_folder}", _folder })
             Assert.False(DvdAddress.Is(other), other);
     }
 
