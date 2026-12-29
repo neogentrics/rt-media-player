@@ -129,11 +129,12 @@ xdotool key 67; sleep 3; shot 10b-f1
 check "F1 opens Help on a freshly opened player" front "Help Center"
 front "Help Center" && { xdotool key Escape; sleep 1.5; }
 click 631 623
-check "Next plays the second" sounds 990
+# Sound can reach a container's virtual card a few seconds late, so these wait before they listen.
+sleep 3; check "Next plays the second" sounds 990
 click 469 623
 check "Previous starts the song again when it is under way" sounds 990
 click 469 623; click 469 623
-check "Previous twice goes back to the first" sounds 660
+sleep 3; check "Previous twice goes back to the first" sounds 660
 click 427 623; click 673 623; shot 11-shuffle-repeat
 click 427 623; click 673 623; click 673 623
 click 893 16; sleep 1; shot 12-theme
@@ -170,7 +171,7 @@ PY
 quiet_throughout() { local n; n=$(loudest "$1"); echo "loudest twentieth of a second was $n" > "$work/last"; [ "$n" -lt 60 ]; }
 sed -i 's/"Muted": *false/"Muted": true/' "$work/data/settings.json"
 grep -q '"Muted": *true' "$work/data/settings.json" || echo "      mute could not be set" | tee -a "$report"
-timeout 12 parec -d rec.monitor --format=s16le --rate=44100 --channels=1 --raw > "$work/muted.raw" 2>/dev/null & rec=$!
+sleep 5; timeout 12 parec -d rec.monitor --format=s16le --rate=44100 --channels=1 --raw > "$work/muted.raw" 2>/dev/null & rec=$!
 start "$@" "$work/songs/1 first.mp3" "$work/songs/2 second.mp3"
 wait "$rec" 2>/dev/null
 check "A player closed muted starts its song without a sound" quiet_throughout "$work/muted.raw"
