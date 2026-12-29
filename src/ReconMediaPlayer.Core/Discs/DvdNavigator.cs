@@ -76,7 +76,7 @@ public sealed class DvdNavigator(DvdStructure disc, DvdMachine machine)
     {
         if (Scene is not { } scene) return;
         _moves = 0;
-        var last = scene.Chain.Parts.Count >= scene.LastPart ? scene.Chain.Parts[scene.LastPart - 1] : null;
+        var last = scene.LastPart >= 1 && scene.LastPart <= scene.Chain.Parts.Count ? scene.Chain.Parts[scene.LastPart - 1] : null;
         var command = last?.Command ?? 0;
         if (command > 0 && command <= scene.Chain.PartCommands.Count && machine.Run(scene.Chain.PartCommands[command - 1]) is { } go)
         {
